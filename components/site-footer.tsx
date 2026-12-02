@@ -8,12 +8,12 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import type { IconType } from "react-icons"
 import { FaGithub, FaLinkedin } from "react-icons/fa6"
-
 import { Button } from "@/components/ui/button"
 import { withBasePath } from "@/lib/base-path"
 import { hrefForRoute, NAV_ORDER, PAGE } from "@/lib/pages"
 import { person } from "@/lib/person"
 import { useAchievements } from "@/providers/achievements-provider"
+import { useGlobalStates } from "@/providers/global-state-provider"
 import { useLocale } from "@/providers/locale-provider"
 
 const SOCIAL_ICONS: Record<string, IconType> = {
@@ -56,6 +56,9 @@ export function SiteFooter() {
   const followers = useGithubFollowers(person.githubUsername)
   const { markSocialVisited } = useAchievements()
   const { locale, translate } = useLocale()
+  const { isHelloEffectAnimationComplete } = useGlobalStates()
+
+  if (!isHelloEffectAnimationComplete) return null
 
   // Three columns on sm+ (legal · site nav · socials), stacked and centred on
   // mobile. The outer columns are 1fr each so the nav sits truly centred.

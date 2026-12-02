@@ -88,7 +88,7 @@ function strokeTransition(index: number, speed: number): Transition {
 }
 
 // Seconds the finished lettering lingers on screen before it fades out.
-const HOLD_SECONDS = 3
+const HOLD_SECONDS = 1
 
 // Shared completion wiring for both effects: flips `done` once the final stroke
 // has drawn (driving a state-based fade-out) and forwards the caller's optional
@@ -201,7 +201,7 @@ function AppleHelloEnglishEffect({
 }
 
 // Milliseconds the fully-revealed intro holds before handing off to content.
-const INTRO_HOLD_MS = 1200
+const INTRO_HOLD_MS = 1000
 
 // Rotate a horizontal writing-axis viewBox ("minX minY W H") into its vertical
 // (tategaki — 縦書き) counterpart by swapping width and height. Orientation is a
@@ -267,7 +267,7 @@ type AppleHelloIntroProps = {
   // Multiplies every beat's timing (and the greeting's), matching the effects'
   // convention: larger = slower/longer, smaller = snappier.
   speed?: number
-  onAnimationComplete?: () => void
+  onAnimationComplete: () => void
   forceVisibleAlways?: boolean
 }
 
@@ -365,7 +365,7 @@ function AppleHelloIntro({
 
   return (
     <div
-      className={`mb-100 flex min-h-120 md:min-w-200 ${locale === "ja" ? "flex-row-reverse justify-between text-right" : "flex-col items-center text-center"}`}
+      className={`mb-100 flex max-h-120 md:min-w-200 ${locale === "ja" ? "flex-row-reverse justify-between text-right" : "flex-col items-center text-center"}`}
     >
       <HelloEffect
         forceVisibleAlways={forceVisibleAlways}

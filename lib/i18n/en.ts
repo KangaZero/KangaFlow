@@ -58,6 +58,42 @@ const en = {
       turnOn: "Turn on",
       volume: "Volume",
     },
+    // Translatable prose for lib/person.ts, keyed by each entry's `id` there.
+    profile: {
+      intro: [
+        "Frontend Developer specialized in React and TypeScript.",
+        "Also works with: Swift, Lua, Nix, Rust, Python",
+      ],
+      studies: {
+        usyd: {
+          description:
+            "Majored in Classical Piano, minored in Fullstack Web Development",
+          name: "University of Sydney",
+          title: "Bachelor of Arts",
+        },
+      },
+      work: {
+        accenture: {
+          achievements: [
+            "Own the frontend architecture: stack, structure and the patterns the team builds on.",
+            "Designed the chat: streamed replies, code highlighting, a model picker and a live view of the agent at work.",
+            "Designed a sandboxed side panel to preview and edit HTML, Mermaid and BPMN files.",
+            "Shaped team spaces: files, shared skills, a knowledge library and an admin console.",
+            "Made shared building blocks, like one accessible table and guided tours, used across the app.",
+            "Led the frontend side of the move to Azure and the AI and DevOps platform integrations, and set the security rules (strict headers, sandboxing).",
+          ],
+          pitch:
+            "I lead the frontend of an internal web app for working with an AI coding agent in the browser: architecture, tech choices and how it's built.",
+        },
+        timewitch: {
+          achievements: [
+            "Built a design system that kept the brand consistent across platforms.",
+          ],
+          pitch:
+            "A company-wide app for tracking what every team is doing. I worked on frontend and backend.",
+        },
+      },
+    },
     project: "Project",
     projects: {
       cards: {

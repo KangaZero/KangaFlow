@@ -1,20 +1,15 @@
 // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
 import { getLocalTimeZone } from "@/lib/timezone"
 
-// Single source of truth for personal / about content, ported verbatim from the
-// portfolio's `person` + `about` i18n dictionaries. Prose lives here as data
-// (not i18n keys) by design decision; only the section labels go through i18n.
+// Single source of truth for personal / about structure: which jobs, studies,
+// links and tech exist, plus proper nouns. Translatable prose (intro, pitches,
+// achievements, study details) lives in lib/i18n under `about.profile`, keyed by
+// each entry's `id` — a missing key fails typecheck at the call site.
 export const person = {
   avatar: "/images/avatar.png",
   email: "samuelyongw@gmail.com",
   firstName: "Samuel Wai Weng",
   githubUsername: "KangaZero",
-
-  // Intro paragraphs shown under the name (verbatim from about.intro).
-  intro: [
-    "Senior Frontend Developer specialized in React and TypeScript.",
-    "Also works with: Swift, Lua, Nix, Rust, Python",
-  ],
   lastName: "Yong",
 
   // IANA time zone (falls back to Asia/Tokyo); used for the weather forecast.
@@ -23,10 +18,10 @@ export const person = {
   locationCoordinates: [35.660504, 139.724981],
   name: "Samuel Wai Weng Yong",
 
-  // Portfolio projects surfaced in the About "Project" carousel. Descriptions
-  // live here as data (same call as intro/work/studies above); only the link
-  // button labels go through i18n. `kind` maps to an icon + i18n label in
-  // about-section; project names are proper nouns and stay literal.
+  // Portfolio projects. `description` is English on purpose: only the WebMCP
+  // profile tool (agent-facing) reads it; the visible cards use
+  // about.projects.cards.*. `kind` maps to an icon + i18n link label; project
+  // names are proper nouns and stay literal.
   projects: [
     {
       description:
@@ -51,7 +46,7 @@ export const person = {
     },
   ],
 
-  role: "Frontend Developer",
+  role: "Frontend Lead",
   // Hero easter egg: hovering/clicking the first word of `role` decrypts it
   // into this, upside down.
   roleFlip: "Backend",
@@ -77,15 +72,8 @@ export const person = {
     { href: "mailto:samuelyongw@gmail.com", icon: "email", name: "Email" },
   ],
 
-  // Education (verbatim from about.studies).
-  studies: [
-    {
-      description:
-        "Majored in Classical Piano, minored in Fullstack Web Development",
-      name: "University of Sydney",
-      title: "Bachelor of Arts",
-    },
-  ],
+  // Education; copy in about.profile.studies.<id>.
+  studies: [{ id: "usyd" }],
 
   // Tech surfaced as brand logos. `icon` is a Simple Icons slug (react-icons/si);
   // `category` drives the styling accent.
@@ -105,38 +93,25 @@ export const person = {
   ],
 
   // Work section (rendered as a quest log in components/about/quest-log.tsx).
-  // `kind` picks the MAIN / SIDE QUEST tag, `current` the blinking IN
-  // PROGRESS (vs a CLEAR! stamp), `pitch` the plain one-liner shown on the
-  // closed panel; `logo` keys the employer mark.
+  // `id` keys both the employer mark and the copy (about.profile.work.<id>:
+  // pitch + achievements). `kind` picks the MAIN / SIDE QUEST tag, `current`
+  // the blinking IN PROGRESS (vs a CLEAR! stamp). Titles stay English: see
+  // components/decrypt-role.tsx, which splits `role` on spaces.
   work: {
     experiences: [
       {
-        achievements: [
-          "Chat: streamed replies, syntax-highlighted code, a model picker and live views of what the agent and its helpers are doing.",
-          "Canvas: preview and edit HTML, Mermaid and BPMN files right beside the chat, sandboxed so nothing in a file can touch the app.",
-          "Team spaces: a file explorer, shared skills, a knowledge library and an admin console for teams, roles and usage.",
-          "First-run polish: guided tours of every main feature, a friendly welcome, and one accessible table used across the app.",
-          "Beyond the UI: wired it to internal AI and DevOps platforms, helped move it to Azure, and hardened it with strict security headers and sandboxing.",
-        ],
         company: "Accenture",
         current: true,
+        id: "accenture",
         kind: "main",
-        logo: "accenture",
-        pitch:
-          "I build an internal web app where teams work with an AI coding agent in the browser: chat with it, watch it work, and review what it changes. Mostly frontend, plus the glue to the platforms behind it.",
-        role: "Frontend Developer",
+        role: "Frontend Lead",
         timeframe: "2023 - Present",
       },
       {
-        achievements: [
-          "Developed a design system that unified the brand across multiple platforms, improving design consistency by 40%.",
-        ],
         company: "Timewitch",
         current: false,
+        id: "timewitch",
         kind: "side",
-        logo: "timewitch",
-        pitch:
-          "An internal app for the whole company: one place to see and manage what's going on across teams. I worked on both the screens and the server behind them.",
         role: "Fullstack intern",
         timeframe: "2023",
       },

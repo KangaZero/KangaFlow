@@ -441,7 +441,7 @@ export function AboutSection() {
                   <DecryptRole /> @ {person.workplace}
                 </p>
                 <div className="flex flex-col gap-2 text-sm/relaxed text-pretty">
-                  {person.intro.map((line) => (
+                  {translate("about.profile.intro").map((line) => (
                     <p key={line}>{line}</p>
                   ))}
                 </div>

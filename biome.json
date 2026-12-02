@@ -58,6 +58,9 @@
           "level": "error"
         }
       },
+      "performance": {
+        "noJsxPropsBind": "off"
+      },
       "preset": "recommended",
       "style": {
         "noNonNullAssertion": "error",

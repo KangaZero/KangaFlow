@@ -509,7 +509,8 @@ export function buildSiteTools({
         experience: person.work.experiences.map(
           ({ company, role, timeframe }) => ({ company, role, timeframe })
         ),
-        intro: person.intro,
+        // Agent-facing payload stays English regardless of UI locale.
+        intro: t("about.profile.intro", "en"),
         name: person.name,
         projects: person.projects.map(({ description, links, name }) => ({
           description,
@@ -521,7 +522,11 @@ export function buildSiteTools({
           category,
           name,
         })),
-        studies: person.studies,
+        studies: person.studies.map(({ id }) => ({
+          description: t(`about.profile.studies.${id}.description`, "en"),
+          name: t(`about.profile.studies.${id}.name`, "en"),
+          title: t(`about.profile.studies.${id}.title`, "en"),
+        })),
         workplace: person.workplace,
       }),
     inputSchema: { properties: {}, type: "object" },

@@ -32,7 +32,7 @@ export function AboutWindow(): React.JSX.Element {
             </p>
           </div>
           <div className="flex flex-col gap-2">
-            {person.intro.map((line) => (
+            {translate("about.profile.intro").map((line) => (
               <p className="text-foreground text-sm leading-relaxed" key={line}>
                 {line}
               </p>

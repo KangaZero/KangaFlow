@@ -16,12 +16,10 @@ import type * as React from "react"
 import { useControlledState } from "@/hooks/use-controlled-state"
 import { getStrictContext } from "@/lib/get-strict-context"
 
+// Items only read the open set (to compare against their own `value`), so the
+// context is value-only and stays non-generic: any `Value[]` widens to it.
 type AccordionContextType = {
   value: AccordionValue<unknown>
-  setValue: (
-    value: AccordionValue<unknown>,
-    eventDetails: AccordionRootChangeEventDetails
-  ) => void
 }
 
 type AccordionItemContextType = {
@@ -35,13 +33,15 @@ const [AccordionItemProvider, useAccordionItem] =
   getStrictContext<AccordionItemContextType>("AccordionItemContext")
 
 /** Stable identity so an uncontrolled root never re-seeds state with a new array. */
-const EMPTY_VALUE: AccordionValue<unknown> = []
+const EMPTY_VALUE: never[] = []
 
-type AccordionProps = React.ComponentProps<typeof AccordionPrimitive.Root>
+// Generic over the item value type (Base UI's Root is), so a controlled caller
+// gets `onValueChange(value: Value[])` instead of `any[]`.
+type AccordionProps<Value = unknown> = AccordionPrimitive.Root.Props<Value>
 
-function Accordion(props: AccordionProps) {
+function Accordion<Value>(props: AccordionProps<Value>) {
   const [value, setValue] = useControlledState<
-    AccordionValue<unknown>,
+    AccordionValue<Value>,
     [AccordionRootChangeEventDetails]
   >({
     defaultValue: props.defaultValue ?? EMPTY_VALUE,
@@ -50,7 +50,7 @@ function Accordion(props: AccordionProps) {
   })
 
   return (
-    <AccordionProvider value={{ setValue, value }}>
+    <AccordionProvider value={{ value }}>
       <AccordionPrimitive.Root
         data-slot="accordion"
         {...props}

@@ -24,11 +24,12 @@ import { useLocale } from "@/providers/locale-provider"
 import "@/components/about/about-sections.css"
 
 type Experience = (typeof person.work.experiences)[number]
+type Company = Experience["company"]
 
-// Employer marks keyed by `logo` in person.ts; deriving the key type from
+// Employer marks keyed by `id` in person.ts; deriving the key type from
 // there keeps this map exhaustive.
 const MARKS: Record<
-  Experience["logo"],
+  Experience["id"],
   { image: StaticImageData } | { label: string }
 > = {
   accenture: { image: accentureMark },
@@ -36,13 +37,13 @@ const MARKS: Record<
 }
 
 function QuestMark({
-  logo,
+  id,
   company,
 }: {
-  logo: Experience["logo"]
-  company: string
+  id: Experience["id"]
+  company: Company
 }) {
-  const mark = MARKS[logo]
+  const mark = MARKS[id]
   return (
     <span aria-hidden className="qa-mark relative">
       {"image" in mark ? (
@@ -54,14 +55,15 @@ function QuestMark({
   )
 }
 
-const FIRST_QUEST = person.work.experiences[0]?.company
+// const FIRST_QUEST = person.work.experiences[0]?.company
 
 export function QuestLog({ reduced }: { reduced: boolean }) {
   const { translate } = useLocale()
   // Controlled, so each panel knows when it is closed and can go inert.
-  const [open, setOpen] = useState<readonly unknown[]>(
-    FIRST_QUEST ? [FIRST_QUEST] : []
-  )
+  // const [open, setOpen] = useState<readonly Company[]>(
+  //   FIRST_QUEST ? [FIRST_QUEST] : []
+  // )
+  const [open, setOpen] = useState<readonly Company[]>([])
   return (
     <>
       <div className="qa-tools">
@@ -77,12 +79,15 @@ export function QuestLog({ reduced }: { reduced: boolean }) {
       <Accordion
         className="qa-quests"
         multiple
-        onValueChange={(value) => setOpen(value)}
+        onValueChange={(value) => setOpen(value as unknown as Company[])}
         render={<ol />}
         value={[...open]}
       >
         {person.work.experiences.map((job, k) => {
           const isOpen = open.includes(job.company)
+          const achievements = translate(
+            `about.profile.work.${job.id}.achievements`
+          )
           return (
             <AccordionItem
               className="qa-quest"
@@ -94,7 +99,7 @@ export function QuestLog({ reduced }: { reduced: boolean }) {
             >
               <AccordionHeader className="qa-header">
                 <AccordionTrigger className="qa-trigger">
-                  <QuestMark company={job.company} logo={job.logo} />
+                  <QuestMark company={job.company} id={job.id} />
                   <span>
                     <span className="qa-tag">
                       {translate(
@@ -107,7 +112,9 @@ export function QuestLog({ reduced }: { reduced: boolean }) {
                     </span>
                     <span className="qa-company">{job.company}</span>
                     <span className="qa-role">{job.role}</span>
-                    <span className="qa-pitch">{job.pitch}</span>
+                    <span className="qa-pitch">
+                      {translate(`about.profile.work.${job.id}.pitch`)}
+                    </span>
                   </span>
                   <span className="qa-status">
                     <span
@@ -122,7 +129,7 @@ export function QuestLog({ reduced }: { reduced: boolean }) {
                     </span>
                     <span aria-hidden className="qa-count">
                       {interpolate(translate("about.quest.objectives"), {
-                        count: job.achievements.length,
+                        count: achievements.length,
                       })}{" "}
                       ▾
                     </span>
@@ -143,7 +150,7 @@ export function QuestLog({ reduced }: { reduced: boolean }) {
                 }
               >
                 <ul className="qa-objectives">
-                  {job.achievements.map((achievement, i) => (
+                  {achievements.map((achievement, i) => (
                     <li key={achievement} style={{ "--k": i }}>
                       {achievement}
                     </li>

@@ -70,55 +70,61 @@ export function OriginCard({ reduced }: { reduced: boolean }) {
 
   return (
     <>
-      {person.studies.map((study) => (
-        <div className="qa-origin" key={study.name}>
-          <span className="qa-crest relative">
-            <Image alt={study.name} fill sizes="56px" src={usydCrest} />
-          </span>
-          <span>
-            <span className="qa-class">{translate("about.quest.origin")}</span>
-            <span className="qa-company">{study.name}</span>
-            <span className="qa-role">
-              {study.title} · {study.description}
+      {person.studies.map(({ id }) => {
+        const name = translate(`about.profile.studies.${id}.name`)
+        return (
+          <div className="qa-origin" key={id}>
+            <span className="qa-crest relative">
+              <Image alt={name} fill sizes="56px" src={usydCrest} />
             </span>
-          </span>
-          <div className="qa-strip">
-            <PianoScreen reduced={reduced} />
-            {/* biome-ignore lint/a11y/useSemanticElements: a keyboard of buttons, not a form; <fieldset> adds form semantics and UA border/min-width quirks. */}
-            <div
-              aria-label={translate("about.piano.strip")}
-              className="qa-keys"
-              role="group"
-            >
-              {STRIP_KEYS.map((key) => (
-                <button
-                  aria-label={noteName(key.midi, C_MAJOR)}
-                  data-black={key.black}
-                  data-down={down.has(key.midi)}
-                  data-midi={key.midi}
-                  key={key.midi}
-                  onBlur={() => release(key.midi)}
-                  onKeyDown={(event) => onKeyDown(event, key.midi)}
-                  onKeyUp={(event) => {
-                    if (event.key === "Enter" || event.key === " ")
-                      release(key.midi)
-                  }}
-                  onPointerDown={() => press(key.midi)}
-                  onPointerLeave={() => release(key.midi)}
-                  onPointerUp={() => release(key.midi)}
-                  style={
-                    key.black
-                      ? { "--at": key.whiteIndex - WHITE_OFFSET }
-                      : undefined
-                  }
-                  tabIndex={key.midi === focused ? 0 : -1}
-                  type="button"
-                />
-              ))}
+            <span>
+              <span className="qa-class">
+                {translate("about.quest.origin")}
+              </span>
+              <span className="qa-company">{name}</span>
+              <span className="qa-role">
+                {translate(`about.profile.studies.${id}.title`)} ·{" "}
+                {translate(`about.profile.studies.${id}.description`)}
+              </span>
+            </span>
+            <div className="qa-strip">
+              <PianoScreen reduced={reduced} />
+              {/* biome-ignore lint/a11y/useSemanticElements: a keyboard of buttons, not a form; <fieldset> adds form semantics and UA border/min-width quirks. */}
+              <div
+                aria-label={translate("about.piano.strip")}
+                className="qa-keys"
+                role="group"
+              >
+                {STRIP_KEYS.map((key) => (
+                  <button
+                    aria-label={noteName(key.midi, C_MAJOR)}
+                    data-black={key.black}
+                    data-down={down.has(key.midi)}
+                    data-midi={key.midi}
+                    key={key.midi}
+                    onBlur={() => release(key.midi)}
+                    onKeyDown={(event) => onKeyDown(event, key.midi)}
+                    onKeyUp={(event) => {
+                      if (event.key === "Enter" || event.key === " ")
+                        release(key.midi)
+                    }}
+                    onPointerDown={() => press(key.midi)}
+                    onPointerLeave={() => release(key.midi)}
+                    onPointerUp={() => release(key.midi)}
+                    style={
+                      key.black
+                        ? { "--at": key.whiteIndex - WHITE_OFFSET }
+                        : undefined
+                    }
+                    tabIndex={key.midi === focused ? 0 : -1}
+                    type="button"
+                  />
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      ))}
+        )
+      })}
     </>
   )
 }

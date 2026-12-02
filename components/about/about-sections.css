@@ -106,6 +106,7 @@
 }
 .qa-trigger:hover {
   background: color-mix(in oklch, var(--qc) 16%, transparent);
+  transform: skewX(-6deg);
 }
 .qa-trigger:focus-visible {
   outline: 2px solid var(--qc);
@@ -173,7 +174,7 @@
 .qa-state[data-state="live"] {
   color: var(--qc-on);
   background: var(--qc);
-  animation: qa-blink 1.2s steps(2) infinite;
+  animation: qa-pulse-blink 4s infinite;
 }
 .qa-state[data-state="clear"] {
   color: var(--qc-ink);
@@ -803,9 +804,18 @@
     translate: -16px 0;
   }
 }
-@keyframes qa-blink {
+@keyframes qa-pulse-blink {
+  0% {
+    opacity: 1;
+    scale: 1;
+  }
   50% {
-    opacity: 0.35;
+    opacity: 0.85;
+    scale: 1.05;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
   }
 }
 @keyframes qa-stamp {
