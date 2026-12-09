@@ -9,6 +9,7 @@ import {
   Image as ImageIcon,
   Keyboard,
   Languages,
+  LockKeyhole,
   type LucideIcon,
   Music,
   NotebookPen,
@@ -94,6 +95,7 @@ export function NoctaliaLauncher(props: {
   const {
     theme,
     toggleTheme,
+    setIsLoggedIn,
     isMediaPlayerOpen,
     setIsMediaPlayerOpen,
     isNotesOpen,
@@ -169,6 +171,17 @@ export function NoctaliaLauncher(props: {
           sublabel: translate("settings.actions.toggleLanguage"),
         })
       ),
+      {
+        icon: LockKeyhole,
+        id: "lock",
+        label: translate("nav.lock.label"),
+        onSelect: () => {
+          //! Order is important, else it will not open
+          onClose()
+          setIsLoggedIn("hidden")
+        },
+        sublabel: translate("nav.lock.sublabel"),
+      },
       {
         icon: Settings,
         id: "settings",
@@ -266,6 +279,7 @@ export function NoctaliaLauncher(props: {
       onOpenSettings,
       onOpenWallpaper,
       translate,
+      setIsLoggedIn,
     ]
   )
 

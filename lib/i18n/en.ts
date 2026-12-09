@@ -658,6 +658,7 @@ const en = {
     footer: "Site pages",
     home: "Home",
     language: "Language",
+    lock: { label: "Lock", sublabel: "Lock environment" },
     settings: "Settings",
     timeline: "Timeline",
   },

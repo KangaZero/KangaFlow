@@ -658,6 +658,7 @@ const ja = {
     footer: "サイトのページ",
     home: "ホーム",
     language: "言語",
+    lock: { label: "ロック", sublabel: "環境をロック" },
     settings: "設定",
     timeline: "タイムライン",
   },
