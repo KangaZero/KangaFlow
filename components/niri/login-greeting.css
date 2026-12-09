@@ -1,0 +1,466 @@
+/* [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+   Login greeting ("A · Celestial arc", html-ui-plan mockup): the sky arc, the
+   sun/moon riding it to the real hour, and the greeting, played over the
+   flame burn-out. The KangaFlow skin restyles it in skin-kangaflow.css via the
+   data-env-part hooks.
+
+   Static rules are the FINAL state, so with no animation (reduced motion, a
+   skipped beat) everything is simply where it ends up. Entrances only run
+   under prefers-reduced-motion: no-preference and the app's own motion
+   setting (data-env-reduced), and use `backwards` fill so nothing is left
+   hidden afterwards. The motion gate sits in :where() so the skin's entrance
+   rules always outrank these regardless of stylesheet order.
+
+   Geometry (arc path, circle centre/radius, angles) comes from lib/sky-arc.ts
+   through the --lg-* custom properties set inline. */
+
+.login-greeting {
+  /* Total run, also the skip bar's length (tuned in the mockup). */
+  --lg-total: 3400ms;
+  --lg-wash: 0.55;
+  --lg-glow: 18px;
+  /* Shared by the arc draw and the orbit so the orb stays on the arc's tip. */
+  --lg-ease-out: cubic-bezier(0.33, 1, 0.68, 1);
+  --lg-ease-rise: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Blueprint overlay ink (the KangaFlow skin swaps these). */
+  --lg-math-ink: rgb(255 255 255 / 0.62);
+  --lg-math-dim: rgb(255 255 255 / 0.28);
+  --lg-math-glow: var(--lg-dp);
+  --lg-math-glow-shadow: drop-shadow(0 0 6px var(--lg-dp));
+
+  container: login-greeting / inline-size;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: white;
+  opacity: 0;
+  pointer-events: none;
+
+  &[data-part="morning"] {
+    --lg-dp: var(--daypart-morning);
+    --lg-dp-deep: var(--daypart-morning-deep);
+  }
+  &[data-part="afternoon"] {
+    --lg-dp: var(--daypart-afternoon);
+    --lg-dp-deep: var(--daypart-afternoon-deep);
+  }
+  &[data-part="evening"] {
+    --lg-dp: var(--daypart-evening);
+    --lg-dp-deep: var(--daypart-evening-deep);
+  }
+
+  /* Opacity only, so it also runs with reduced motion. */
+  &[data-env-greeting="playing"] {
+    opacity: 1;
+    animation: lg-fade 0.3s ease-out backwards;
+  }
+}
+
+/* Day-part sky over a dark centre scrim: the burn has consumed the lock
+   screen by the second half, so this is what keeps the text legible over
+   whatever desktop wallpaper shows through. */
+.lg-wash {
+  /* Glow sits over the sun/moon (inline --lg-sun-x); centred on phones. */
+  --lg-wash-x: var(--lg-sun-x, 50%);
+  position: absolute;
+  inset: 0;
+  opacity: var(--lg-wash);
+  background:
+    radial-gradient(
+      90% 70% at var(--lg-wash-x) 30%,
+      color-mix(in oklch, var(--lg-dp) 70%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklch, var(--lg-dp-deep) 80%, transparent),
+      transparent 75%
+    );
+}
+.lg-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    60% 50% at 50% 55%,
+    rgb(0 0 0 / 0.4),
+    transparent
+  );
+}
+
+.lg-sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* pathLength="1": the dash array is a fraction of the arc. The faint track
+   is the full arc; the lit trail runs from the horizon to the orb. */
+.lg-arc-track {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.16);
+  stroke-width: 1.5;
+}
+.lg-arc {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.4);
+  stroke-width: 1.5;
+  stroke-dasharray: var(--lg-stop) 1;
+}
+/* Rotating the track about the circle centre (the pivot's origin) puts the
+   orb on the arc; the body counter-rotates so the crescent stays upright. */
+.lg-track {
+  rotate: var(--lg-angle);
+}
+.lg-body {
+  rotate: calc(-1 * var(--lg-angle));
+  filter: drop-shadow(0 0 var(--lg-glow) var(--lg-dp));
+}
+.lg-orb {
+  fill: var(--lg-dp);
+}
+
+/* ── Blueprint (login-greeting-math.tsx): the arc's construction. Lines and
+   labels sit at their final state; the overlay rests at half strength so
+   the greeting stays the hero. Timings arrive inline as --at / --dur from
+   MATH_BEATS. ── */
+.lg-math,
+.lg-m-radius,
+.lg-orb-label {
+  opacity: 0.5;
+}
+.lg-orb-label {
+  rotate: calc(-1 * var(--lg-angle));
+}
+.lg-m {
+  fill: none;
+  stroke: var(--lg-math-ink);
+  stroke-width: 1.2;
+}
+.lg-m-dash {
+  stroke: var(--lg-math-dim);
+  stroke-dasharray: 4 5;
+}
+.lg-m-text {
+  font: 400 13px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  fill: var(--lg-math-ink);
+  paint-order: stroke;
+  stroke: rgb(0 0 0 / 0.55);
+  stroke-width: 3px;
+}
+.lg-m-key {
+  fill: var(--lg-dp);
+}
+.lg-m-big {
+  font-size: 17px;
+}
+.lg-m-readout {
+  display: none;
+}
+.lg-star {
+  fill: white;
+  opacity: 0.6;
+}
+
+.lg-text {
+  position: absolute;
+  inset-inline: 0;
+  top: 52%;
+  display: grid;
+  justify-items: center;
+  gap: 1.2cqi;
+  padding-inline: 16px;
+  text-align: center;
+}
+/* Each line clips its own rise. */
+.lg-line {
+  display: block;
+  overflow: clip;
+  padding-block: 0.08em;
+}
+.lg-lead {
+  display: inline-block;
+  font: italic 300 clamp(20px, 4.2cqi, 56px) / 1 var(--font-serif);
+  font-variation-settings: "opsz" 144;
+  letter-spacing: -0.01em;
+}
+.lg-name {
+  display: inline-flex;
+  font: 200 clamp(28px, 6.5cqi, 88px) / 1 var(--font-sans);
+  letter-spacing: -0.03em;
+  text-shadow: 0 0 var(--lg-glow)
+    color-mix(in oklch, var(--lg-dp) 60%, transparent);
+  & > span {
+    display: inline-block;
+    white-space: pre;
+  }
+}
+.lg-date {
+  font: 300 clamp(12px, 1.3cqi, 15px) / 1 var(--font-mono);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.8);
+}
+
+/* Bottom-right on wide screens, clear of the blueprint's centre labels;
+   centred on phones (below). */
+.lg-skip {
+  position: absolute;
+  inset-inline: auto 4cqi;
+  bottom: 4cqi;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  font: 400 clamp(12px, 1.1cqi, 13px) / 1 var(--font-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.72);
+}
+/* The bar only means something while it fills, so it is hidden unless the
+   entrance motion runs (see the gate below). */
+.lg-progress {
+  display: block;
+  width: clamp(80px, 12cqi, 160px);
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.18);
+  visibility: hidden;
+  &::before {
+    content: "";
+    display: block;
+    height: 100%;
+    background: var(--lg-dp);
+    transform-origin: left;
+  }
+}
+
+/* ── Phones: the arc overflows a portrait screen, so the sun/moon sits above
+   the text and fades up instead; type steps up to read at arm's length. ── */
+@container login-greeting (max-width: 600px) {
+  .lg-arc,
+  .lg-arc-track,
+  .lg-math,
+  .lg-m-radius,
+  .lg-orb-label {
+    display: none;
+  }
+  .lg-m-readout {
+    display: inline;
+    font-size: 12px;
+  }
+  .lg-wash {
+    --lg-wash-x: 50%;
+  }
+  /* CSS transform overrides the SVG transform attribute. */
+  .lg-pivot {
+    transform: translate(500px, 150px);
+  }
+  .lg-radius {
+    transform: none;
+  }
+  .lg-track,
+  .lg-body {
+    rotate: none;
+  }
+  .lg-body {
+    scale: 1.9;
+  }
+  .lg-text {
+    top: 46%;
+    gap: 3cqi;
+  }
+  .lg-lead {
+    font-size: 36px;
+  }
+  .lg-name {
+    font-size: 60px;
+  }
+  .lg-date {
+    font-size: 13px;
+    letter-spacing: 0.18em;
+  }
+  .lg-skip {
+    inset-inline: 0;
+    justify-items: center;
+    bottom: 8cqi;
+    font-size: 12px;
+  }
+}
+
+/* ── Entrances ── */
+@media (prefers-reduced-motion: no-preference) {
+  :where(:root:not([data-env-reduced="true"]))
+    .login-greeting[data-env-greeting="playing"] {
+    & .lg-wash {
+      animation: lg-fade 1.2s 0.2s ease-out backwards;
+    }
+    /* Same duration and curve for track, trail and orbit: the track sweeps
+       the whole sky while the orb rises to its hour on the trail's tip. */
+    & .lg-arc-track {
+      animation: lg-track-draw 1.4s var(--lg-ease-out) backwards;
+    }
+    & .lg-arc {
+      animation: lg-arc-draw 1.4s var(--lg-ease-out) backwards;
+    }
+    & .lg-track {
+      animation: lg-orbit 1.4s var(--lg-ease-out) backwards;
+    }
+    & .lg-body {
+      animation:
+        lg-counter-orbit 1.4s var(--lg-ease-out) backwards,
+        lg-fade 0.4s ease-out backwards;
+    }
+    /* Blueprint: solid lines draw, dashed ones and labels fade, the
+       triangle and φ glow while their numbers count, then it all settles. */
+    & .lg-math,
+    & .lg-m-radius {
+      animation: lg-m-settle 0.6s 2.2s ease-out backwards;
+    }
+    & .lg-orb-label {
+      animation:
+        lg-counter-orbit 1.4s var(--lg-ease-out) backwards,
+        lg-m-settle 0.6s 2.2s ease-out backwards;
+    }
+    & .lg-m-draw {
+      animation: lg-m-draw var(--dur) var(--at) ease-out backwards;
+    }
+    & .lg-m-draw.lg-m-orbit {
+      animation-timing-function: var(--lg-ease-out);
+    }
+    & .lg-m-draw.lg-m-glow {
+      animation:
+        lg-m-draw var(--dur) var(--at) ease-out backwards,
+        lg-m-glow var(--glow-dur) var(--glow-at) linear backwards;
+    }
+    & .lg-m-fade {
+      animation: lg-fade var(--dur) var(--at) ease-out backwards;
+    }
+
+    /* Stagger by position; --i is the fallback index set inline. */
+    & .lg-star {
+      animation: lg-twinkle 0.9s calc(0.6s + var(--i, 0) * 25ms) ease-out
+        backwards;
+    }
+    & .lg-lead {
+      animation: lg-rise 0.7s 0.9s var(--lg-ease-rise) backwards;
+    }
+    & .lg-name {
+      animation: lg-rise-blur 0.8s 1.15s var(--lg-ease-rise) backwards;
+    }
+    & .lg-date {
+      animation: lg-date-in 0.8s 1.7s ease-out backwards;
+    }
+    & .lg-progress {
+      visibility: visible;
+      &::before {
+        animation: lg-progress var(--lg-total) linear backwards;
+      }
+    }
+
+    @container login-greeting (max-width: 600px) {
+      & .lg-track {
+        animation: none;
+      }
+      & .lg-body {
+        animation:
+          lg-rise-orb 1.1s 0.2s var(--lg-ease-rise) backwards,
+          lg-fade 0.7s 0.2s ease-out backwards;
+      }
+    }
+  }
+
+  @supports (animation-delay: calc(sibling-index() * 1ms)) {
+    :where(:root:not([data-env-reduced="true"]))
+      .login-greeting[data-env-greeting="playing"]
+      .lg-star {
+      animation-delay: calc(0.6s + (sibling-index() - 1) * 25ms);
+    }
+  }
+}
+
+@keyframes lg-m-settle {
+  from {
+    opacity: 1;
+  }
+}
+/* Static stroke is solid (no dash array), so the end needs spelling out. */
+@keyframes lg-m-draw {
+  from {
+    stroke-dasharray: 0 1;
+  }
+  to {
+    stroke-dasharray: 1 0;
+  }
+}
+@keyframes lg-m-glow {
+  from,
+  90% {
+    stroke: var(--lg-math-glow);
+    stroke-width: 2.2;
+    filter: var(--lg-math-glow-shadow);
+  }
+}
+@keyframes lg-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lg-track-draw {
+  from {
+    stroke-dasharray: 0 1;
+  }
+  to {
+    stroke-dasharray: 1 0;
+  }
+}
+@keyframes lg-arc-draw {
+  from {
+    stroke-dasharray: 0 1;
+  }
+}
+@keyframes lg-orbit {
+  from {
+    rotate: var(--lg-start);
+  }
+}
+@keyframes lg-counter-orbit {
+  from {
+    rotate: calc(-1 * var(--lg-start));
+  }
+}
+@keyframes lg-twinkle {
+  from {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.85;
+  }
+}
+@keyframes lg-rise {
+  from {
+    translate: 0 110%;
+  }
+}
+@keyframes lg-rise-blur {
+  from {
+    translate: 0 110%;
+    filter: blur(6px);
+  }
+}
+@keyframes lg-date-in {
+  from {
+    opacity: 0;
+    translate: 0 0.5em;
+  }
+}
+@keyframes lg-rise-orb {
+  from {
+    translate: 0 24px;
+  }
+}
+@keyframes lg-progress {
+  from {
+    scale: 0 1;
+  }
+}

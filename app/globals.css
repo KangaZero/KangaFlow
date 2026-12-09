@@ -250,6 +250,15 @@
   --rarity-rare: oklch(0.62 0.2 285);
   --rarity-legendary: oklch(0.8 0.15 85);
   --rarity-mythic: oklch(0.68 0.25 330);
+  /* Login greeting sky, one pair per day part (lib/login-lock.ts DayPart):
+     the glow colour and the deep wash under it. Afternoon / evening reuse the
+     legendary / rare accents; the theme-independent sky sits over a photo. */
+  --daypart-morning: oklch(0.83 0.13 62);
+  --daypart-morning-deep: oklch(0.62 0.15 25);
+  --daypart-afternoon: var(--rarity-legendary);
+  --daypart-afternoon-deep: oklch(0.66 0.12 235);
+  --daypart-evening: var(--rarity-rare);
+  --daypart-evening-deep: oklch(0.3 0.11 278);
   --sidebar: oklch(0.985 0.001 106.423);
   --sidebar-foreground: oklch(0.147 0.004 49.25);
   --sidebar-primary: oklch(0.596 0.145 163.225);

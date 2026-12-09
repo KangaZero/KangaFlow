@@ -9,6 +9,7 @@ import {
   lockRemainingMs,
   MAX_ATTEMPTS,
   registerFailure,
+  splitGreeting,
 } from "@/lib/login-lock"
 
 describe("lock screen attempts", () => {
@@ -53,5 +54,28 @@ describe("dayPart", () => {
     expect(dayPart(17)).toBe("evening")
     expect(dayPart(23)).toBe("evening")
     expect(dayPart(0)).toBe("evening")
+  })
+})
+
+describe("splitGreeting", () => {
+  it("puts the text before {name} on the lead line, trimmed", () => {
+    expect(splitGreeting("Good morning, {name}", "Samuel")).toEqual({
+      lead: "Good morning,",
+      name: "Samuel",
+    })
+  })
+
+  it("keeps a suffix after {name} on the name line (ja honorific)", () => {
+    expect(splitGreeting("こんばんは、{name}さん", "Samuel")).toEqual({
+      lead: "こんばんは、",
+      name: "Samuelさん",
+    })
+  })
+
+  it("treats a template without the placeholder as all lead", () => {
+    expect(splitGreeting("Welcome back ", "Samuel")).toEqual({
+      lead: "Welcome back",
+      name: "",
+    })
   })
 })

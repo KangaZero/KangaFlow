@@ -489,6 +489,7 @@ const en = {
       pressAnyKey: "Press any key to unlock",
       secondsShort: "s",
       showPassword: "Show password",
+      skipHint: "Press any key to skip",
       tooManyAttempts: "Too many attempts. Try again shortly.",
       unlock: "Unlock",
     },

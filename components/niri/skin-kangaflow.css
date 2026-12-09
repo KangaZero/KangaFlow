@@ -95,7 +95,7 @@
     font-weight: 800;
     text-shadow: 0.08em 0.08em 0 var(--primary);
   }
-  & [data-env-part="hint"] {
+  & :is([data-env-part="hint"], [data-env-part="greet-skip"]) {
     display: inline-block;
     border: 2px solid var(--qa-hi);
     border-radius: 0;
@@ -127,8 +127,9 @@
   }
 
   /* Lock screen: a leaning poster clock; the date stays its own colour (it
-     sits over arbitrary photos) with a gold rule under it. */
-  & [data-env-part="lock-clock"] {
+     sits over arbitrary photos) with a gold rule under it. The login
+     greeting's name and date reuse both. */
+  & :is([data-env-part="lock-clock"], [data-env-part="greet-name"]) {
     font-style: italic;
     font-weight: 800;
     letter-spacing: -0.05em;
@@ -137,7 +138,7 @@
       0.11em 0.11em 0 color-mix(in oklch, var(--foreground) 22%, transparent);
     transform: skewX(var(--kf-skew)) rotate(-2deg);
   }
-  & [data-env-part="lock-date"] {
+  & :is([data-env-part="lock-date"], [data-env-part="greet-date"]) {
     display: inline-block;
     padding-block-end: 2px;
     border-block-end: 2px solid var(--qa-gold);
@@ -1041,5 +1042,152 @@
       [data-env-part="bar-kbl"]
     ) {
     animation: pm-drop 0.55s 0.35s var(--ease-slam) backwards;
+  }
+}
+
+/* ── Login greeting (components/niri/login-greeting.css), "A·K" from the
+   html-ui-plan mockup: the same sky beats in the slab language. Hard gold
+   offset shadows replace the glow, the sky wipes in diagonally, the lead is
+   the slanted title tab, and the name (the poster clock, grouped above)
+   slams in letter by letter. ── */
+:root[data-env-skin="kangaflow"] {
+  & [data-env-part="greet-wash"] {
+    background:
+      linear-gradient(
+        115deg,
+        transparent 0 38%,
+        color-mix(in oklch, var(--lg-dp) 55%, transparent) 38% 46%,
+        transparent 46%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in oklch, var(--lg-dp-deep) 85%, transparent),
+        transparent 80%
+      );
+  }
+  & :is([data-env-part="greet-arc"], [data-env-part="greet-orb"]) {
+    filter: drop-shadow(var(--kf-shadow) var(--kf-shadow) 0 var(--qa-gold));
+  }
+  & [data-env-part="greet-arc"] {
+    stroke: var(--qa-hi);
+    stroke-width: 3;
+  }
+  & [data-env-part="greet-arc-track"] {
+    stroke: color-mix(in oklch, var(--qa-hi) 30%, transparent);
+    stroke-width: 3;
+  }
+  & [data-env-part="greet-orb"] circle {
+    stroke: var(--qa-hi);
+    stroke-width: 3;
+  }
+  /* Stars become gold diamonds. */
+  & [data-env-part="greet-star"] {
+    fill: var(--qa-gold);
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    transform-box: fill-box;
+    transform-origin: center;
+    scale: 1.6;
+  }
+  /* The tab's skew would be cut by the line's rise clip. */
+  & [data-env-part="greet-line"] {
+    overflow: visible;
+  }
+  & [data-env-part="greet-lead"] {
+    padding: 0.35em 1.1em 0.35em 0.7em;
+    font: italic 800 clamp(13px, 2cqi, 26px) / 1 var(--font-sans);
+    font-variation-settings: normal;
+    color: var(--qa-slab);
+    background: var(--qa-hi);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 0.7em) 100%, 0 100%);
+    transform: skewX(var(--kf-skew));
+  }
+  & [data-env-part="greet-name"] {
+    font-size: clamp(34px, 8cqi, 112px);
+  }
+  & [data-env-part="greet-date"] {
+    font-family: var(--font-sans);
+  }
+  & [data-env-part="greet-skip"] {
+    padding: 0.5em 0.9em;
+    color: white;
+    letter-spacing: 0.12em;
+    background: color-mix(in oklch, var(--qa-slab) 70%, transparent);
+  }
+  /* Blueprint: qa-hi ink, gold highlights and glow, the slab label face. */
+  & [data-env-greeting] {
+    --lg-math-ink: var(--qa-hi);
+    --lg-math-dim: color-mix(in oklch, var(--qa-hi) 40%, transparent);
+    --lg-math-glow: var(--qa-gold);
+    --lg-math-glow-shadow: none;
+  }
+  & :is([data-env-part="greet-math-text"], [data-env-part="greet-math-key"]) {
+    font: italic 800 13px var(--font-sans);
+    stroke: var(--qa-slab);
+    stroke-width: 4px;
+  }
+  & [data-env-part="greet-math-key"] {
+    fill: var(--qa-gold);
+  }
+  & [data-env-part="greet-progress"] {
+    height: 4px;
+    border-radius: 0;
+    transform: skewX(var(--kf-skew));
+    &::before {
+      background: var(--qa-gold);
+    }
+  }
+
+  @container login-greeting (max-width: 600px) {
+    & [data-env-part="greet-lead"] {
+      font-size: 22px;
+    }
+    & [data-env-part="greet-name"] {
+      font-size: 58px;
+    }
+    & [data-env-part="greet-date"] {
+      font-size: 13px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-env-skin="kangaflow"]:not([data-env-reduced="true"])
+    [data-env-greeting="playing"] {
+    & [data-env-part="greet-wash"] {
+      animation: pm-wipe 0.45s 0.15s var(--ease-wipe) backwards;
+    }
+    & [data-env-part="greet-lead"] {
+      --slam-from: -60px 0;
+      animation: slab-slam 0.5s 0.85s var(--ease-slam) backwards;
+    }
+    /* The letters drop in, not the line. --i is the fallback index. */
+    & [data-env-part="greet-name"] {
+      animation: none;
+      & > span {
+        animation: pm-drop 0.55s calc(1.1s + var(--i, 0) * 50ms)
+          var(--ease-slam) backwards;
+      }
+    }
+    /* After the last letter (--lg-n = letter count, set inline). */
+    & [data-env-part="greet-date"] {
+      animation: pm-wipe 0.45s calc(1.4s + var(--lg-n, 0) * 50ms)
+        var(--ease-wipe) backwards;
+    }
+
+    @container login-greeting (max-width: 600px) {
+      & [data-env-part="greet-orb"] {
+        --slam-from: 0 24px;
+        animation: slab-slam 0.5s 0.2s var(--ease-slam) backwards;
+      }
+    }
+  }
+
+  @supports (animation-delay: calc(sibling-index() * 1ms)) {
+    :root[data-env-skin="kangaflow"]:not([data-env-reduced="true"])
+      [data-env-greeting="playing"]
+      [data-env-part="greet-name"]
+      > span {
+      animation-delay: calc(1.1s + (sibling-index() - 1) * 50ms);
+    }
   }
 }

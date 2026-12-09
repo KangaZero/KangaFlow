@@ -488,6 +488,7 @@ const ja = {
       pressAnyKey: "いずれかのキーを押してロック解除",
       secondsShort: "秒",
       showPassword: "パスワードを表示",
+      skipHint: "いずれかのキーでスキップ",
       tooManyAttempts:
         "試行回数が上限に達しました。しばらくしてから再試行してください。",
       unlock: "ロック解除",

@@ -35,13 +35,16 @@ import {
   FlameWrap,
   type FlameWrapInstance,
 } from "@/components/canvasui/FlameWrap"
+import {
+  LoginGreeting,
+  type LoginGreetingHandle,
+} from "@/components/niri/login-greeting"
 import { WallpaperBackground } from "@/components/niri/wallpaper-background"
 import { verifyPassword } from "@/lib/auth"
 import { isReducedMotion } from "@/lib/isReducedMotion"
 import { isCommitEnter } from "@/lib/keyboard-events"
 import {
   clearExpiredLock,
-  dayPart,
   INITIAL_LOCK,
   LOCKOUT_MS,
   type LockState,
@@ -102,8 +105,6 @@ const lerp = (a: number, b: number, t: number): number => a + (b - a) * t
 const clamp01 = (v: number): number => Math.min(1, Math.max(0, v))
 const easeInOut = (t: number): number =>
   t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2
-const sleep = (ms: number) =>
-  new Promise<void>((resolve) => window.setTimeout(resolve, ms))
 
 /**
  * The environment lock screen: wallpaper + clock until any key/click wakes it,
@@ -144,18 +145,11 @@ export function LoginScreen({
   const passwordRef = useRef<HTMLInputElement>(null)
   const cardFlameRef = useRef<FlameWrapInstance>(null)
   const screenFlameRef = useRef<FlameWrapInstance>(null)
-  const greetingRef = useRef<HTMLDivElement>(null)
-  const greetingLiveRef = useRef<HTMLParagraphElement>(null)
+  const greetingRef = useRef<LoginGreetingHandle>(null)
   const onBurnCompleteRef = useRef(onBurnComplete)
   onBurnCompleteRef.current = onBurnComplete
 
   const firstName = person.firstName.split(" ")[0] ?? person.firstName
-  const greetingText =
-    now === null
-      ? ""
-      : translate(
-          `environment.login.greeting.${dayPart(new Date(now).getHours())}`
-        ).replace("{name}", firstName)
 
   // Clock: tick often enough for the minute, and every 250ms while locked
   // out so the countdown ring drains smoothly.
@@ -201,8 +195,19 @@ export function LoginScreen({
     setPhase("success")
   }, [])
 
+  // Any key or click while the greeting plays skips to its end.
+  const skipGreeting = useCallback((): void => {
+    greetingRef.current?.skip()
+  }, [])
+
   useEffect(() => {
     function onKey(e: KeyboardEvent): void {
+      if (phase === "success") {
+        if (e.repeat || MODIFIER_KEYS.has(e.key)) return
+        e.preventDefault()
+        skipGreeting()
+        return
+      }
       if (e.ctrlKey && e.altKey && e.key === "q") {
         e.preventDefault()
         startBurn()
@@ -220,38 +225,15 @@ export function LoginScreen({
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [phase, wake, backToLock, startBurn])
+  }, [phase, wake, backToLock, startBurn, skipGreeting])
 
-  // Short type-on greeting, driven imperatively: a React state change here
-  // would re-render the FlameWraps, which re-apply their props every render
-  // and would snap the burn back to idle for a frame.
-  const playGreeting = useCallback(async (): Promise<void> => {
-    const root = greetingRef.current
-    if (!root) return
-    if (greetingLiveRef.current)
-      greetingLiveRef.current.textContent = greetingText
-    root.style.opacity = "1"
-    if (reduced) {
-      await animate(root, { opacity: [0, 1] }, { duration: 0.2 })
-    } else {
-      const letters = root.querySelectorAll<HTMLElement>("[data-letter]")
-      await Promise.all(
-        Array.from(letters, (el, i) =>
-          animate(
-            el,
-            {
-              filter: ["blur(8px)", "blur(0px)"],
-              opacity: [0, 1],
-              y: [10, 0],
-            },
-            { delay: i * 0.008, duration: 0.2, ease: "easeOut" }
-          )
-        )
-      )
-    }
-    await sleep(160)
-    await animate(root, { opacity: 0 }, { duration: 0.3, ease: "easeIn" })
-  }, [greetingText, reduced])
+  // The greeting (login-greeting.tsx) is played through its ref: a React
+  // state change here would re-render the FlameWraps, which re-apply their
+  // props every render and would snap the burn back to idle for a frame.
+  const playGreeting = useCallback(
+    (): Promise<void> => greetingRef.current?.play() ?? Promise.resolve(),
+    []
+  )
 
   // Success: today's burn-out (card ignites, then the whole screen erupts and
   // dies away), with the greeting played over its final phase.
@@ -306,7 +288,7 @@ export function LoginScreen({
         turbulence: lerp(0.5, 0.8, ignite),
       })
 
-      if (t >= 0.7 && greeting === null) greeting = playGreeting()
+      if (t >= 0.6 && greeting === null) greeting = playGreeting()
       if (t < 1) {
         raf = requestAnimationFrame(step)
         return
@@ -426,6 +408,7 @@ export function LoginScreen({
     <div
       className="fixed inset-0"
       data-env-lock=""
+      onPointerDown={phase === "success" ? skipGreeting : undefined}
       ref={rootRef}
       style={{ zIndex: Z_LAYERS.toast + 50 }}
     >
@@ -792,26 +775,10 @@ export function LoginScreen({
         </div>
       ) : null}
 
-      {/* Greeting: played imperatively over the burn-out's final phase. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0"
-        ref={greetingRef}
-      >
-        <p className="text-[clamp(30px,5vw,60px)] font-extralight tracking-tight whitespace-nowrap text-white [text-shadow:0_2px_30px_rgb(0_0_0/0.45)]">
-          {Array.from(greetingText, (char, i) => (
-            <span
-              className="inline-block whitespace-pre opacity-0"
-              data-letter
-              // biome-ignore lint/suspicious/noArrayIndexKey: characters are positional
-              key={i}
-            >
-              {char}
-            </span>
-          ))}
-        </p>
-      </div>
-      <p aria-live="polite" className="sr-only" ref={greetingLiveRef} />
+      {/* Greeting: a sibling ABOVE the burn layer, never inside a FlameWrap
+          (its shader would warp and melt it). Played over the burn's final
+          phase through the ref. */}
+      <LoginGreeting name={firstName} now={now} ref={greetingRef} />
     </div>
   )
 }
