@@ -103,7 +103,7 @@ export function HeaderStatus({ className }: { className?: string }) {
     <span
       aria-hidden
       className={cn(
-        "text-muted-foreground min-w-[15ch] text-right font-[family-name:var(--font-heading-ja)] text-sm tabular-nums",
+        "text-scene-muted-foreground min-w-[15ch] text-right font-[family-name:var(--font-heading-ja)] text-sm tabular-nums",
         className
       )}
     >

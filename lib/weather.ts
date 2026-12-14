@@ -100,22 +100,32 @@ export function getWeatherIconKey(
   return isDay ? pair.day : pair.night
 }
 
-// Map a Celsius temperature to a colour token, cold (blue) → hot (red). Values
-// live in globals.css (`--temp-*`); this stays pure and bucketed so it is
-// trivially unit-testable. `switch (true)` matches top-down, so each case only
-// needs its upper bound; default catches NaN (missing forecast data).
-export function getTemperatureColor(celsius: number): string {
+// Temperature bands, cold → hot. The colours live in globals.css (`--temp-*`,
+// each a fill + a contrasting edge) keyed by the band name, so this stays a
+// pure, trivially testable bucket and CSS owns every colour.
+export const TEMPERATURE_BANDS = [
+  "cold",
+  "cool",
+  "warm",
+  "hot",
+  "unknown",
+] as const
+export type TemperatureBand = (typeof TEMPERATURE_BANDS)[number]
+
+// `switch (true)` matches top-down, so each case only needs its upper bound;
+// default catches NaN (missing forecast data).
+export function getTemperatureBand(celsius: number): TemperatureBand {
   switch (true) {
     case celsius <= 0:
-      return "var(--temp-cold)"
+      return "cold"
     case celsius <= 15:
-      return "var(--temp-cool)"
+      return "cool"
     case celsius <= 25:
-      return "var(--temp-warm)"
+      return "warm"
     case celsius > 25:
-      return "var(--temp-hot)"
+      return "hot"
     default:
-      return "var(--temp-unknown)"
+      return "unknown"
   }
 }
 

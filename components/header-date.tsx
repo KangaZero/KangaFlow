@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { WorkplaceCard } from "@/components/workplace-card"
 import { person } from "@/lib/person"
 import {
-  getTemperatureColor,
+  getTemperatureBand,
   getWeatherIconKey,
   WEATHER_ICON,
 } from "@/lib/weather"
@@ -77,7 +77,7 @@ const HeaderDate = () => {
     `weather.conditions.${code}.${isDay ? "day" : "night"}`
   )
 
-  const gradient = getTemperatureColor(temperature)
+  const temperatureBand = getTemperatureBand(temperature)
 
   // Reveal the P5 date box: replay the jelly animation and grant the easter-egg
   // achievement. Opening/closing the card itself is HoverPopover's job — this
@@ -204,27 +204,18 @@ const HeaderDate = () => {
                 </span>
                 {weather && (
                   <>
+                    {/* Colours come from the band in header-date.css: a fill
+                        plus a contrasting edge, so the reading stays legible
+                        on the light sky as well as the dark scenes. */}
                     <span
                       className="p5Temperature bounceIn"
-                      // Idle: temperature-coloured glow. Hovered: the inline
-                      // fill is dropped so the CSS accent sticker can show.
-                      style={
-                        isHovered
-                          ? undefined
-                          : {
-                              textShadow: `0 0 3px ${gradient}`,
-                              WebkitTextFillColor: gradient,
-                            }
-                      }
+                      data-temp={temperatureBand}
                     >
                       {temperature}
                     </span>
                     <span
                       className="p5Celsius bounceIn"
-                      style={{
-                        textShadow: `0 0 3px ${gradient}`,
-                        WebkitTextFillColor: gradient,
-                      }}
+                      data-temp={temperatureBand}
                     >
                       °C
                     </span>

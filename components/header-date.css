@@ -244,6 +244,33 @@
   );
 }
 
+/* Temperature readout: a fill plus a second, contrasting edge colour per
+   band (tokens in globals.css). paint-order puts the stroke UNDER the fill,
+   so it reads as an outline rather than eating the glyphs; that outline is
+   what keeps the blue bands from vanishing into the light theme's sky. */
+.p5DateBox [data-temp] {
+  color: var(--temp-fill);
+  -webkit-text-fill-color: var(--temp-fill);
+  -webkit-text-stroke: 0.18em var(--temp-edge);
+  paint-order: stroke fill;
+  text-shadow: 0 0 3px var(--temp-fill);
+}
+[data-temp="cold"] {
+  --temp-fill: var(--temp-cold);
+}
+[data-temp="cool"] {
+  --temp-fill: var(--temp-cool);
+}
+[data-temp="warm"] {
+  --temp-fill: var(--temp-warm);
+}
+[data-temp="hot"] {
+  --temp-fill: var(--temp-hot);
+}
+[data-temp="unknown"] {
+  --temp-fill: var(--temp-unknown);
+}
+
 /* Hover state enhancement */
 .header-date-popover:hover {
   z-index: 9999;
@@ -322,5 +349,6 @@
   background: var(--tooltip-shadow);
   color: var(--tooltip);
   -webkit-text-fill-color: var(--tooltip);
+  -webkit-text-stroke: 0;
   text-shadow: none;
 }
