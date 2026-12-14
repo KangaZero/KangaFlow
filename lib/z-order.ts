@@ -4,6 +4,8 @@
 //
 // Bands, low → high:
 //   bar               desktop chrome; content and windows sit above it
+//   nudge             home-page neko nudge: above the site header (z-40) and
+//                     the phone dock (z-50), below every window and dialog
 //   window..windowMax  floating widgets — click-to-front counts up in this band
 //   keyboard          the on-screen keyboard: above every window it types into
 //   panel             full-screen modal panels (launcher, desktop settings)
@@ -26,6 +28,7 @@ export const Z_LAYERS = {
   hint: 1200,
   intro: 1180,
   keyboard: 850,
+  nudge: 60,
   panel: 900,
   popover: 1100,
   toast: 1150,

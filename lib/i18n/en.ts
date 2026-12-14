@@ -581,6 +581,42 @@ const en = {
       fullscreen: "Toggle fullscreen",
     },
   },
+  environmentNudge: {
+    // Visually hidden rest of the bubble's heading: "neko: wants to show you…".
+    headingRest: ": wants to show you the Environment page",
+    letGo: "Let go to dismiss",
+    lines: [
+      "psst… i'll show you something cooler.",
+      "this page is nice. the next one's cooler.",
+      "i found something. wanna see?",
+      "you haven't seen the best part yet.",
+      "there's more to this site. way more.",
+      "out here i'm just a shadow. come meet the real me.",
+      "follow me. it's better back there.",
+      "one click. that's all. promise.",
+      "curious? you look curious.",
+      "no spoilers. you have to see it.",
+    ],
+    // Accessible name of the cat itself (a drag handle button).
+    moveCat:
+      "Move neko. Drag it, tap it then tap a spot, or use the arrow keys.",
+    // Live-region note after the cat is put down; {place} is one of `places`.
+    movedTo: "neko moved to the {place}.",
+    next: "Next line",
+    notNow: "Not now",
+    places: {
+      bottomLeft: "bottom left",
+      bottomRight: "bottom right",
+      topLeft: "top left",
+      topRight: "top right",
+    },
+    settled: "ok. this spot's nice.",
+    show: "Show me →",
+    trash: "Trash",
+    welcomeBack: "oh, you're back. still want to see?",
+    whereTo: "where to? tap a spot.",
+    who: "neko",
+  },
   headerCard: {
     basedIn: "Based in",
     city: "Tokyo",

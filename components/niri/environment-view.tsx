@@ -42,6 +42,7 @@ import type { AppId, NiriWindow } from "@/components/niri/types"
 import { WallpaperBackground } from "@/components/niri/wallpaper-background"
 import { WallpaperDialog } from "@/components/niri/wallpaper-dialog"
 import { DraggableWindow } from "@/components/widgets/draggable-window"
+import { NUDGE_FLAG_ON, NUDGE_STORAGE_KEYS } from "@/lib/environment-nudge"
 import { useStoredString } from "@/lib/hooks/use-safe-storage"
 import { isReducedMotion } from "@/lib/isReducedMotion"
 import {
@@ -61,6 +62,7 @@ import {
 } from "@/lib/niri-overview"
 import { loadNiriState, saveNiriState } from "@/lib/niri-persistence"
 import { hrefForRoute, PAGE } from "@/lib/pages"
+import { safeLocalStorage } from "@/lib/safe-storage"
 import { playSfx } from "@/lib/sfx/play"
 import { matrixToGlyphRain } from "@/lib/terminal/cmatrix"
 import { SOURCE_FILES } from "@/lib/terminal/source"
@@ -410,6 +412,13 @@ export function EnvironmentView() {
       : DEFAULT_THEME
   const pathname = usePathname()
   const reduceMotion = useReducedMotion()
+
+  // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+  // The home page's neko nudge (components/environment-nudge) points here:
+  // once the page has been seen, it stops for good.
+  useEffect(() => {
+    safeLocalStorage.setItem(NUDGE_STORAGE_KEYS.visited, NUDGE_FLAG_ON)
+  }, [])
 
   const [state, dispatch] = useReducer(niriReducer, undefined, initialNiriState)
   const {

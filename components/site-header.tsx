@@ -235,7 +235,10 @@ export function SiteHeader() {
             size="icon"
             variant={isEnvironment ? "secondary" : "ghost"}
           >
-            <Link href={hrefForRoute(locale, PAGE.environment.route)}>
+            <Link
+              data-nav-link="environment"
+              href={hrefForRoute(locale, PAGE.environment.route)}
+            >
               <PillHover>
                 <Monitor />
               </PillHover>

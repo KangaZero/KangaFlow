@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 
 import { RootDocument } from "@/app/root-document"
 import { AchievementToast } from "@/components/achievement-toast"
+import { EnvironmentNudge } from "@/components/environment-nudge"
 import { HintOverlay } from "@/components/hint-overlay"
 import { IntroCurtain } from "@/components/intro/intro-curtain"
 import { TitleIntro } from "@/components/intro/title-intro"
@@ -68,6 +69,7 @@ export default async function LangLayout({
                   {/* Global: the settings-title N (and the terminal's `oneko`)
                     summon the cat on every page, not just the environment. */}
                   <Neko />
+                  <EnvironmentNudge />
                 </IntroCurtain>
                 <TitleIntro />
               </AchievementsProvider>
