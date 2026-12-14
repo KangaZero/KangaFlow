@@ -106,9 +106,7 @@ function TrackRow({
         )}
       </button>
       <button
-        aria-label={translate(
-          isFavorite ? "mediaPlayer.unfavorite" : "mediaPlayer.favorite"
-        )}
+        aria-label={translate("mediaPlayer.favorite")}
         aria-pressed={isFavorite}
         className={cn(
           "relative mr-1 flex size-7 shrink-0 items-center justify-center rounded-lg transition-opacity",

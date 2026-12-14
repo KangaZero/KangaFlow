@@ -680,7 +680,6 @@ const en = {
     previous: "Previous track",
     seek: "Seek",
     title: "Media player",
-    unfavorite: "Unfavorite",
     volume: "Volume",
   },
   meta: {

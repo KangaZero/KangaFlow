@@ -668,7 +668,7 @@ const ja = {
   mediaPlayer: {
     allTracks: "全トラック",
     close: "プレーヤーを閉じる",
-    favorite: "お気に入りに追加",
+    favorite: "お気に入り",
     favorites: "お気に入り",
     list: "トラック一覧",
     loop: "ループ",
@@ -680,7 +680,6 @@ const ja = {
     previous: "前の曲",
     seek: "シーク",
     title: "メディアプレーヤー",
-    unfavorite: "お気に入りを解除",
     volume: "音量",
   },
   meta: {
