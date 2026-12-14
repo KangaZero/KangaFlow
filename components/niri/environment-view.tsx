@@ -816,7 +816,7 @@ export function EnvironmentView() {
                 "--primary": ACCENT_COLORS[settings.accent],
                 "--qa-hi": ACCENT_COLORS[settings.accent],
               }),
-          // Read by the KangaFlow skin's window frames (Default keeps the
+          // Read by the KangaFlow skin's window frames (Simple keeps the
           // tiles' fixed rounded-lg).
           "--env-window-radius": `${settings.windowRadius}px`,
         } as CSSProperties
@@ -1020,7 +1020,7 @@ export function EnvironmentView() {
                                   </span>
                                   {/* Real buttons (they were bare icons with
                                       onClick: no keyboard access, no name).
-                                      Unstyled here, so Default looks the
+                                      Unstyled here, so Simple looks the
                                       same; the KangaFlow skin draws keycaps. */}
                                   <button
                                     aria-label={translate(

@@ -844,11 +844,7 @@ export function NoctaliaSettings(props: {
                       >
                         <Segmented<EnvSkin>
                           format={(skin) =>
-                            translate(
-                              skin === "kangaflow"
-                                ? "environment.settings.skinKangaflow"
-                                : "environment.settings.skinDefault"
-                            )
+                            translate(`environment.settings.skins.${skin}`)
                           }
                           label={translate("environment.settings.skin")}
                           onSelect={(skin) => set("skin", skin)}
