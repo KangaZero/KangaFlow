@@ -114,7 +114,6 @@ export function SiteHeader() {
     animationPref,
     setIsSettingsOpen,
     shortcuts,
-    isHelloEffectAnimationComplete,
     showChromeInEnvironment,
   } = useGlobalStates()
   const reduced = isReducedMotion(animationPref, useReducedMotion())
@@ -146,7 +145,7 @@ export function SiteHeader() {
   if (isEnvironment && !showChromeInEnvironment) return null
 
   return (
-    <header className="sticky top-0 z-40 flex items-center px-6 py-4">
+    <header className="site-header sticky top-0 z-40 flex items-center px-6 py-4">
       <HeaderDate />
 
       <HeaderStatus className="ml-auto hidden sm:block" />
@@ -254,10 +253,6 @@ export function SiteHeader() {
           <Button
             aria-label={translate("nav.language")}
             className="group relative overflow-hidden"
-            disabled={
-              !isHelloEffectAnimationComplete &&
-              (currentPath === "/en/" || currentPath === "/ja/")
-            }
             onClick={() => setLocale(other)}
             size="icon"
             variant="ghost"

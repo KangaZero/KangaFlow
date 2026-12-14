@@ -134,7 +134,10 @@ run the `modern-web-guidance` skill (search → retrieve) and follow it.
 - **Sound:** app effects go through `playSfx` / `gatedSharedAudio` (Sound
   effects setting + first gesture). Instruments the user plays (the piano)
   use `getSharedAudio` directly and always sound; their own volume is the
-  off switch.
+  off switch. The title-screen waltz (`useIntroMusic`) is the same kind of
+  exception: `getSharedAudio` directly, started by the visitor's first press,
+  its deck (play/pause, volume) is the off switch. Gating it on Sound effects
+  (off by default) would silence it for every new visitor.
 
 ## AI policy (see AI_POLICY.md)
 

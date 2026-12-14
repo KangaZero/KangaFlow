@@ -7,7 +7,6 @@ import {
   AnimatePresence,
   motion,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
 } from "motion/react"
 import { useLayoutEffect, useRef, useState } from "react"
@@ -31,6 +30,7 @@ import { OriginCard } from "@/components/about/origin-card"
 import { QuestLog } from "@/components/about/quest-log"
 import { DecryptRole } from "@/components/decrypt-role"
 import { HeroAvatar } from "@/components/hero-avatar"
+import { IntroWordmark } from "@/components/intro/intro-view-transitions"
 import { LocaleTransition } from "@/components/locale-transition"
 import { PageHeader } from "@/components/page-header"
 import { ProjectCards } from "@/components/projects/project-cards"
@@ -38,14 +38,14 @@ import { AnimatedTooltip } from "@/components/ui/animated-tooltip"
 import { Button } from "@/components/ui/button"
 import { MorphText, morphGlyphCount } from "@/components/ui/morph-text"
 import { avatarEnteredAtTime, leadDelayMs } from "@/lib/hero-interaction"
+import { useOsReducedMotion } from "@/lib/hooks/use-os-reduced-motion"
 import type { TranslationKey } from "@/lib/i18n"
 import { isReducedMotion } from "@/lib/isReducedMotion"
 import { person } from "@/lib/person"
 import { cn } from "@/lib/utils"
 import { useLocale } from "@/providers/locale-provider"
 import "@/components/about-section.css"
-import { AppleHelloIntro } from "@/components/ui/apple-hello-effect"
-import { KangaFlowLogo } from "@/components/ui/kangaflow-logo"
+import { KangaFlowLogo, KangaFlowLogoInk } from "@/components/ui/kangaflow-logo"
 import type { Mutable } from "@/lib/typescript-hooks/mutable"
 import { useAchievements } from "@/providers/achievements-provider"
 import { useGlobalStates } from "@/providers/global-state-provider"
@@ -159,9 +159,12 @@ type HeroAnchor = { left: number; top: number }
 // (start) state lines up exactly with the in-flow logo it replaces.
 function FloatingLogo({
   anchor,
+  drawOn,
   viewportWidth,
 }: {
   anchor: HeroAnchor
+  /** Trace the stroke on mount; off when it arrives through the intro morph. */
+  drawOn: boolean
   viewportWidth: number
 }) {
   const { scrollY } = useScroll()
@@ -189,12 +192,15 @@ function FloatingLogo({
           : { scale: 1, x: anchor.left, y: anchor.top }
       }
       aria-hidden
-      className="pointer-events-none fixed top-0 left-0 z-30"
+      // Sized like the full logo: the ink box inside is absolutely placed.
+      className="pointer-events-none fixed top-0 left-0 z-30 h-50 w-100"
       initial={false}
       style={{ transformOrigin: "top left" }}
       transition={{ damping: 30, stiffness: 260, type: "spring" }}
     >
-      <KangaFlowLogo />
+      <IntroWordmark>
+        <KangaFlowLogoInk animated={drawOn} />
+      </IntroWordmark>
     </motion.div>,
     document.body
   )
@@ -203,12 +209,23 @@ function FloatingLogo({
 // Reserves the logo's footprint in the centered column (so nothing jumps) and
 // hands the visible logo off to a fixed FloatingLogo once measured. Honours
 // prefers-reduced-motion by rendering a plain, static logo.
+//
+// [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+// Behind the title screen the visible logo waits for the intro to close, so it
+// mounts in the closing commit and is the landing spot of the title's morph
+// (IntroWordmark). FloatingLogo is portalled to <body>, out of the hidden
+// curtain, so it must wait anyway. A logo that arrives through the morph is
+// already whole: no draw-on.
 function ScrollShrinkLogo({ className }: { className?: string }) {
   const spacerRef = useRef<HTMLDivElement>(null)
   const [anchor, setAnchor] = useState<HeroAnchor | null>(null)
   const [viewportWidth, setViewportWidth] = useState(0)
   // const [viewportHeight, setViewportHeight] = useState(0)
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useOsReducedMotion()
+  const { isIntroComplete } = useGlobalStates()
+  // Derived during render: true once the intro has been open over this logo.
+  const [behindIntro, setBehindIntro] = useState(!isIntroComplete)
+  if (!(isIntroComplete || behindIntro)) setBehindIntro(true)
 
   // Layout effect, not a plain effect: until measured, the 400px logo sits
   // in-flow and sticks out past a phone's edge. A plain effect runs after
@@ -231,9 +248,12 @@ function ScrollShrinkLogo({ className }: { className?: string }) {
 
   if (reduceMotion)
     return (
-      <div className={className}>
-        {" "}
-        <KangaFlowLogo />{" "}
+      <div className={cn(className, "h-50 w-100")}>
+        {isIntroComplete ? (
+          <IntroWordmark>
+            <KangaFlowLogoInk animated={!behindIntro} />
+          </IntroWordmark>
+        ) : null}
       </div>
     )
 
@@ -247,8 +267,12 @@ function ScrollShrinkLogo({ className }: { className?: string }) {
         {/* Visible in-flow until measured, then handed off to the fixed copy. */}
         {anchor ? null : <KangaFlowLogo />}
       </div>
-      {anchor ? (
-        <FloatingLogo anchor={anchor} viewportWidth={viewportWidth} />
+      {anchor && isIntroComplete ? (
+        <FloatingLogo
+          anchor={anchor}
+          drawOn={!behindIntro}
+          viewportWidth={viewportWidth}
+        />
       ) : null}
     </>
   )
@@ -271,7 +295,7 @@ function RubyName({ isJapanese }: { isJapanese: boolean }) {
       >)
     : person.rubyName
   const { animationPref } = useGlobalStates()
-  const reduced = isReducedMotion(animationPref, useReducedMotion())
+  const reduced = isReducedMotion(animationPref, useOsReducedMotion())
   const [morphing, setMorphing] = useState(false)
   const [lead, setLead] = useState(0)
 
@@ -387,192 +411,163 @@ function FlipTechIcon({
 export function AboutSection() {
   const { locale, translate } = useLocale()
   const { markSocialVisited } = useAchievements()
-  const {
-    animationPref,
-    isHelloEffectAnimationComplete,
-    setIsHelloEffectAnimationComplete,
-  } = useGlobalStates()
-  const reducedMotion = isReducedMotion(animationPref, useReducedMotion())
+  const { animationPref } = useGlobalStates()
+  const reducedMotion = isReducedMotion(animationPref, useOsReducedMotion())
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-16 py-8">
-      {/* Identity — AnimatePresence keeps the intro mounted until its `exit`
-          fade finishes; mode="wait" holds the content back until then so the
-          min-h-screen intro and the page never stack during the swap. */}
-      <AnimatePresence mode="wait">
-        {!isHelloEffectAnimationComplete ? (
-          <motion.div
-            className="flex min-h-screen w-full items-center justify-center"
-            exit={{ opacity: 0 }}
-            key="intro"
-            transition={{ duration: 0.5, ease: "easeInOut" }}
-          >
-            <AppleHelloIntro
-              brand={translate("about.intro.brand")}
-              locale={locale}
-              onAnimationComplete={() =>
-                setIsHelloEffectAnimationComplete(true)
-              }
-              speed={0.4}
-              welcome={translate("about.intro.welcome")}
-            />
-          </motion.div>
-        ) : (
-          <motion.div
-            animate={{ opacity: 1 }}
-            className="flex w-full flex-col gap-16"
-            initial={{ opacity: 0 }}
-            key="content"
-            transition={{ duration: 0.2, ease: "easeOut" }}
-          >
-            {/* overflow-x-clip: with reduced motion the 400px hero logo stays
+      <motion.div
+        animate={{ opacity: 1 }}
+        className="flex w-full flex-col gap-16"
+        initial={{ opacity: 0 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
+      >
+        {/* overflow-x-clip: with reduced motion the 400px hero logo stays
                 in-flow (no floating copy) and would widen phones to ~513px. */}
-            <Section
-              className="items-center overflow-x-clip text-center"
-              id={overviewSection.id}
-            >
-              <div className="relative">
-                <HeroAvatar />
-                <ScrollShrinkLogo className="pointer-events-none absolute top-20 left-2" />
-              </div>
-              <RubyName isJapanese={locale === "ja"} />
-              <LocaleTransition className="flex w-full flex-col items-center gap-6">
-                <p className="text-muted-foreground text-sm">
-                  <DecryptRole /> @ {person.workplace}
-                </p>
-                <div className="flex flex-col gap-2 text-sm/relaxed text-pretty">
-                  {translate("about.profile.intro").map((line) => (
-                    <p key={line}>{line}</p>
-                  ))}
-                </div>
-                <div className="flex flex-wrap justify-center gap-1">
-                  {person.technologies.map((tech) => {
-                    // TypeScript and JavaScript each render as a flip card that reveals
-                    // the other on click (front = self, back = the sibling language).
-                    if (tech.icon === "javascript") {
-                      return (
-                        <FlipTechIcon
-                          back={{
-                            color: TECH_ICONS.typescript.color,
-                            Icon: SiTypescript,
-                            name: "TypeScript",
-                          }}
-                          front={{
-                            color: TECH_ICONS.javascript.color,
-                            Icon: SiJavascript,
-                            name: tech.name,
-                          }}
-                          key={tech.name}
-                        />
-                      )
-                    }
-                    if (tech.icon === "typescript") {
-                      return (
-                        <FlipTechIcon
-                          back={{
-                            color: TECH_ICONS.javascript.color,
-                            Icon: SiJavascript,
-                            name: "JavaScript",
-                          }}
-                          front={{
-                            color: TECH_ICONS.typescript.color,
-                            Icon: SiTypescript,
-                            name: tech.name,
-                          }}
-                          key={tech.name}
-                        />
-                      )
-                    }
-                    const { Icon, color } = TECH_ICONS[tech.icon]
-                    return (
-                      <AnimatedTooltip key={tech.name} label={tech.name}>
-                        <span
-                          aria-label={tech.name}
-                          className={ICON_PILL}
-                          role="img"
-                          style={{ color }}
-                        >
-                          <Icon aria-hidden className="size-5" />
-                        </span>
-                      </AnimatedTooltip>
-                    )
-                  })}
-                </div>
-                <div className="flex flex-wrap justify-center gap-2">
-                  {person.socials.map((social) => {
-                    const Icon = SOCIAL_ICONS[social.icon] ?? Mail
-                    return (
-                      <Button asChild key={social.name} variant="secondary">
-                        <a
-                          href={social.href}
-                          onClick={() => markSocialVisited(social.name)}
-                          rel="noreferrer"
-                          target="_blank"
-                        >
-                          <Icon aria-hidden />
-                          {social.name}
-                        </a>
-                      </Button>
-                    )
-                  })}
-                </div>
-              </LocaleTransition>
-            </Section>
-            <LocaleTransition className="flex w-full flex-col gap-16">
-              {/* Project */}
-              <Section
-                id={projectSection.id}
-                title={
-                  <PageHeader
-                    section={{
-                      index: ABOUT_SECTIONS.indexOf(projectSection),
-                      total: ABOUT_SECTIONS.length,
-                    }}
-                    subtitle={translate("about.projects.subtitle")}
-                    title={translate("about.project")}
-                  />
+        <Section
+          className="items-center overflow-x-clip text-center"
+          id={overviewSection.id}
+        >
+          <div className="relative">
+            <HeroAvatar />
+            <ScrollShrinkLogo className="pointer-events-none absolute top-20 left-2" />
+          </div>
+          <RubyName isJapanese={locale === "ja"} />
+          <LocaleTransition className="flex w-full flex-col items-center gap-6">
+            <p className="text-muted-foreground text-sm">
+              <DecryptRole /> @ {person.workplace}
+            </p>
+            <div className="flex flex-col gap-2 text-sm/relaxed text-pretty">
+              {translate("about.profile.intro").map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+            </div>
+            <div className="flex flex-wrap justify-center gap-1">
+              {person.technologies.map((tech) => {
+                // TypeScript and JavaScript each render as a flip card that reveals
+                // the other on click (front = self, back = the sibling language).
+                if (tech.icon === "javascript") {
+                  return (
+                    <FlipTechIcon
+                      back={{
+                        color: TECH_ICONS.typescript.color,
+                        Icon: SiTypescript,
+                        name: "TypeScript",
+                      }}
+                      front={{
+                        color: TECH_ICONS.javascript.color,
+                        Icon: SiJavascript,
+                        name: tech.name,
+                      }}
+                      key={tech.name}
+                    />
+                  )
                 }
-              >
-                <ProjectCards />
-              </Section>
-              {/* Work: a quest log (components/about/quest-log.tsx) */}
-              <Section
-                className="qa-scope"
-                id={workSection.id}
-                reduced={reducedMotion}
-                title={
-                  <PageHeader
-                    section={{
-                      index: ABOUT_SECTIONS.indexOf(workSection),
-                      total: ABOUT_SECTIONS.length,
-                    }}
-                    title={translate("about.work")}
-                  />
+                if (tech.icon === "typescript") {
+                  return (
+                    <FlipTechIcon
+                      back={{
+                        color: TECH_ICONS.javascript.color,
+                        Icon: SiJavascript,
+                        name: "JavaScript",
+                      }}
+                      front={{
+                        color: TECH_ICONS.typescript.color,
+                        Icon: SiTypescript,
+                        name: tech.name,
+                      }}
+                      key={tech.name}
+                    />
+                  )
                 }
-              >
-                <QuestLog reduced={reducedMotion} />
-              </Section>
-              {/* Education: the origin card with the piano */}
-              <Section
-                className="qa-scope"
-                id={educationSection.id}
-                reduced={reducedMotion}
-                title={
-                  <PageHeader
-                    section={{
-                      index: ABOUT_SECTIONS.indexOf(educationSection),
-                      total: ABOUT_SECTIONS.length,
-                    }}
-                    title={translate("about.education")}
-                  />
-                }
-              >
-                <OriginCard reduced={reducedMotion} />
-              </Section>
-            </LocaleTransition>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                const { Icon, color } = TECH_ICONS[tech.icon]
+                return (
+                  <AnimatedTooltip key={tech.name} label={tech.name}>
+                    <span
+                      aria-label={tech.name}
+                      className={ICON_PILL}
+                      role="img"
+                      style={{ color }}
+                    >
+                      <Icon aria-hidden className="size-5" />
+                    </span>
+                  </AnimatedTooltip>
+                )
+              })}
+            </div>
+            <div className="flex flex-wrap justify-center gap-2">
+              {person.socials.map((social) => {
+                const Icon = SOCIAL_ICONS[social.icon] ?? Mail
+                return (
+                  <Button asChild key={social.name} variant="secondary">
+                    <a
+                      href={social.href}
+                      onClick={() => markSocialVisited(social.name)}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      <Icon aria-hidden />
+                      {social.name}
+                    </a>
+                  </Button>
+                )
+              })}
+            </div>
+          </LocaleTransition>
+        </Section>
+        <LocaleTransition className="flex w-full flex-col gap-16">
+          {/* Project */}
+          <Section
+            id={projectSection.id}
+            title={
+              <PageHeader
+                section={{
+                  index: ABOUT_SECTIONS.indexOf(projectSection),
+                  total: ABOUT_SECTIONS.length,
+                }}
+                subtitle={translate("about.projects.subtitle")}
+                title={translate("about.project")}
+              />
+            }
+          >
+            <ProjectCards />
+          </Section>
+          {/* Work: a quest log (components/about/quest-log.tsx) */}
+          <Section
+            className="qa-scope"
+            id={workSection.id}
+            reduced={reducedMotion}
+            title={
+              <PageHeader
+                section={{
+                  index: ABOUT_SECTIONS.indexOf(workSection),
+                  total: ABOUT_SECTIONS.length,
+                }}
+                title={translate("about.work")}
+              />
+            }
+          >
+            <QuestLog reduced={reducedMotion} />
+          </Section>
+          {/* Education: the origin card with the piano */}
+          <Section
+            className="qa-scope"
+            id={educationSection.id}
+            reduced={reducedMotion}
+            title={
+              <PageHeader
+                section={{
+                  index: ABOUT_SECTIONS.indexOf(educationSection),
+                  total: ABOUT_SECTIONS.length,
+                }}
+                title={translate("about.education")}
+              />
+            }
+          >
+            <OriginCard reduced={reducedMotion} />
+          </Section>
+        </LocaleTransition>
+      </motion.div>
     </div>
   )
 }

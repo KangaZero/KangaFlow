@@ -1,9 +1,9 @@
 "use client"
 
-import { usePathname, useRouter } from "next/navigation"
+import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
 import { useEffect, useEffectEvent } from "react"
-import { type AppPath, nextAchievementLayout } from "@/lib/globalStates"
+import { nextAchievementLayout } from "@/lib/globalStates"
 import { enterHints, isHintActive } from "@/lib/hint-store"
 import { hrefForRoute, PAGE } from "@/lib/pages"
 import { hasCommandModifier, matchesShortcut } from "@/lib/shortcuts"
@@ -16,7 +16,6 @@ import { useLocale } from "@/providers/locale-provider"
 // runs the corresponding action. Replaces the old hardcoded theme hotkey.
 export function ShortcutDispatcher() {
   const router = useRouter()
-  const currentPath = usePathname() as AppPath
   const { theme, setTheme } = useTheme()
   const { locale, setLocale } = useLocale()
   const {
@@ -32,7 +31,7 @@ export function ShortcutDispatcher() {
     setTerminalFile,
     achievementLayout,
     setAchievementLayout,
-    isHelloEffectAnimationComplete,
+    isIntroComplete,
     isKeyboardOpen,
   } = useGlobalStates()
 
@@ -41,6 +40,10 @@ export function ShortcutDispatcher() {
   // instead of being torn down whenever any of ~17 values changes.
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || event.repeat) return
+    // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+    // The title screen is modal: the page behind is inert, so its shortcuts
+    // (navigation, Settings, terminal…) wait until it closes.
+    if (!isIntroComplete) return
     // Hint mode owns the keyboard while active (its capture-phase listener
     // handles keys); don't also run shortcuts.
     if (isHintActive()) return
@@ -79,12 +82,6 @@ export function ShortcutDispatcher() {
         setIsMediaPlayerOpen(!isMediaPlayerOpen)
         break
       case "toggleLanguage":
-        if (
-          !isHelloEffectAnimationComplete &&
-          (currentPath === "/en/" || currentPath === "/ja/")
-        )
-          //INFO: Do not notify here, this is explicity not added in
-          return //Without this language change may cause animation to never complete resulting in never rendering the about section and stuck on the hello-effect
         setLocale(locale === "en" ? "ja" : "en")
         break
       case "cycleAchievementLayout":

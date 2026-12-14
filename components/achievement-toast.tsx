@@ -541,7 +541,7 @@ function Readout({
 
 export function AchievementToast() {
   const { achievements, currentUnlocked, dismissCurrent } = useAchievements()
-  const { animationPref, soundEffects } = useGlobalStates()
+  const { animationPref, isIntroComplete, soundEffects } = useGlobalStates()
   const reduced = isReducedMotion(animationPref, useReducedMotion())
   const { api: fx, layer } = useUnlockFx()
   const unlocked = achievements.filter((a) => a.isUnlocked).length
@@ -557,7 +557,9 @@ export function AchievementToast() {
         style={{ zIndex: Z_LAYERS.toast }}
       >
         <AnimatePresence>
-          {currentUnlocked != null && (
+          {/* Held while the title screen covers the site (an unlock on load
+              would otherwise play out unseen); it shows once the intro closes. */}
+          {isIntroComplete && currentUnlocked != null && (
             <UnlockToast
               achievement={currentUnlocked}
               fx={fx}

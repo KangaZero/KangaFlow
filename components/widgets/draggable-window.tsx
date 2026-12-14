@@ -152,7 +152,7 @@ export function DraggableWindow({
   heightOffset = 0,
   children,
 }: DraggableWindowProps): React.JSX.Element | null {
-  const { envSettings, animationPref } = useGlobalStates()
+  const { envSettings, animationPref, isIntroComplete } = useGlobalStates()
   const { translate } = useLocale()
   const reduceMotion = isReducedMotion(animationPref, useReducedMotion())
   const radius = Math.min(envSettings.windowRadius, MAX_TILE_RADIUS)
@@ -256,7 +256,8 @@ export function DraggableWindow({
   // gg/G/0/$ snap to viewport edges, Alt+-/= resize width, Alt+Shift+-/= resize
   // height. Guards against hijacking typing in inputs/editors.
   useEffect(() => {
-    if (!(isActive && isOpen)) return
+    // The title screen owns the keyboard while it is open.
+    if (!(isActive && isOpen && isIntroComplete)) return
     const onKey = (event: KeyboardEvent): void => {
       const target = event.target as HTMLElement | null
       const editable =
@@ -334,6 +335,7 @@ export function DraggableWindow({
   }, [
     isActive,
     isOpen,
+    isIntroComplete,
     storageKey,
     minWidth,
     maxWidth,

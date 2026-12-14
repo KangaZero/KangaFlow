@@ -87,9 +87,13 @@ function activeBackground(theme: string | undefined, isReducedMotion: boolean) {
 export function ThemeBackground() {
   const { resolvedTheme } = useTheme()
   const reducedMotion = useReducedMotion()
-  const { animationPref } = useGlobalStates()
+  const { animationPref, isIntroComplete } = useGlobalStates()
   // False for the prerender + hydration pass, true after (no extra effect).
   const mounted = useIsClient()
+  // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+  // The canvas/WebGL scenes loop every frame: none of them runs behind the
+  // title screen (it is opaque); the scene mounts, and fades in, once it closes.
+  const show = mounted && isIntroComplete
 
   // Crossfade on theme change: keyed by theme, so the outgoing layer fades out
   // while the incoming fades in (with a gentle zoom for a soft cross-dissolve).
@@ -97,7 +101,7 @@ export function ThemeBackground() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10">
       <AnimatePresence>
-        {mounted ? (
+        {show ? (
           <motion.div
             animate={{ opacity: 1, scale: 1 }}
             className="absolute inset-0"

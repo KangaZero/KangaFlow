@@ -4,11 +4,12 @@
 
 import "@/components/section-sidebar.css"
 
-import { motion, useReducedMotion } from "motion/react"
+import { motion } from "motion/react"
 import type { MouseEvent } from "react"
 import { ABOUT_SECTIONS } from "@/components/about-section"
 import { LocaleTransition } from "@/components/locale-transition"
 import { useActiveSection } from "@/hooks/use-active-section"
+import { useOsReducedMotion } from "@/lib/hooks/use-os-reduced-motion"
 import { isReducedMotion } from "@/lib/isReducedMotion"
 import { useGlobalStates } from "@/providers/global-state-provider"
 import { useLocale } from "@/providers/locale-provider"
@@ -28,11 +29,9 @@ const slideFromLeft = {
 // focus to it, so keyboard users continue from there.
 export function SectionSidebar() {
   const { translate } = useLocale()
-  const { animationPref, isHelloEffectAnimationComplete } = useGlobalStates()
-  const reduced = isReducedMotion(animationPref, useReducedMotion())
+  const { animationPref } = useGlobalStates()
+  const reduced = isReducedMotion(animationPref, useOsReducedMotion())
   const active = useActiveSection(SECTION_IDS)
-
-  if (!isHelloEffectAnimationComplete) return null
 
   const goToSection = (event: MouseEvent<HTMLAnchorElement>, id: string) => {
     const section = document.getElementById(id)

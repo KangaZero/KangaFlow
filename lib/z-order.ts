@@ -12,6 +12,10 @@
 //   hint              link-hint ("f") overlay — above everything hintable
 //   unlockDim         achievement-unlock screen dim, just below the toast
 //   unlockFx          achievement-unlock particles + flash, just above the toast
+//   [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+//   (covers the `intro` row below)
+//   intro             home title screen: covers the whole site (header, widgets,
+//                     toasts) but stays under link hints and the route swarm
 //   transition        route-transition bubble swarm — covers the whole app
 //
 // The bands are spaced (not adjacent) so the click-to-front counter, clamped at
@@ -20,6 +24,7 @@ export const Z_LAYERS = {
   bar: 30,
   dialog: 1000,
   hint: 1200,
+  intro: 1180,
   keyboard: 850,
   panel: 900,
   popover: 1100,

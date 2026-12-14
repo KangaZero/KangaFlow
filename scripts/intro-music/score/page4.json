@@ -1,0 +1,1074 @@
+{
+  "notes": "Conventions: bar n=0 = pickup (W3-intro, W3-s1) or lead-in bar (W3-s2, between the strain-1 :|| and the strain-2 ||:, played once, f). Ties are merged; a bar whose RH is only a tie continuation has an empty melody. Extra keys: lhNote (free-text LH texture), chordChanges (harmony change inside a bar), pickup / leadIn / outsideRepeat / fine.\nKEYS: Intro has NO key signature; harmony is C7 (V of F) throughout, so tagged key F. Accidentals are written out explicitly. Waltz: 1 flat confirmed, F major. W3-s2 opens on D minor (relative minor, A-major lead-in bar) but both endings cadence in F (Fine), so tagged F.\nMELODY UNCERTAINTIES:\n- W3-s1 bar 0 / bar 1 / bar 21: top note read as C6 (octave above C5). Only one ledger line is clearly visible under the head; octave doubling makes C6 almost certain.\n- W3-s1 bars 15-16: RH chord A5-C#6-E6-G6-A6, top A6 needs 4 ledger lines; stack is dense; pitches inferred partly from the A7 harmony.\n- W3-s1 bar 17 top A6 and bar 19 beat-0 G6: high ledger counts; octave partner (A5/G5) confirms them.\n- W3-s1 bar 18 beat 2: read E6/E5. Moderately confident: the slur runs D6 -> E6 -> G6.\n- W3-s2 bars 7-8: tied two-note chord read as F5/D5 (from dot placement); could be G5/E5 but F5/D5 continues bars 5-6.\n- W3-s2 bar 9 beat 0: G4/E4 quarter (head between G4 and A4).\n- W3-s2 ending 1 bar 2: lower note of tied chord read A4 (could be G4); F5 top is certain.\n- W3-s2 ending 2 bar 1 beat 2: E4 with C4/Bb3 below; inner notes uncertain.\nHARMONY / LH UNCERTAINTIES (skeleton only):\n- W3-s1 bar 6: beat 2 has a separate chord, F#3 with D3/C3/A2 = D7 (chordChanges).\n- W3-s1 bar 18: G#3 + D4 + F4 over B2 (labelled G#dim7/B, functions as E7b9 -> A); top note might be E4.\n- W3-s1 bar 20: Ab3, B-natural3, F4 (or G4) over C3 pedal, labelled Bdim7/C.\n- W3-s1 bars 21-22: LH read as C7 (C3; Bb3 C4 E4) under A5-G5 melody in bar 22. Top LH note could be F4 (F/C).\n- W3-s2 bars 5-8: LH chord stacks look the same (Bb3 D4 G4) over bass Bb2, D3, G3, Bb3, read as G minor. The top note could be F4 instead of G4 (then Bb).\n- W3-s2 bars 8, 10: bass written ABOVE the staff top line (Bb3).\n- Intro bar 2 diminished chord spelled C3 + D#3 F#3 A3.",
+  "page": 4,
+  "sections": [
+    {
+      "bars": [
+        {
+          "bass": [],
+          "chord": "C7",
+          "chordNotes": [],
+          "dyn": "p",
+          "melody": [
+            {
+              "b": 2,
+              "d": 1,
+              "p": "E5"
+            }
+          ],
+          "n": 0,
+          "pickup": true
+        },
+        {
+          "bass": ["C3"],
+          "chord": "C7",
+          "chordNotes": ["E3", "G3", "Bb3"],
+          "dyn": "p",
+          "lhNote": "C3 quarter + E3-G3-Bb3 held dotted half, rests on 1-2",
+          "melody": [
+            {
+              "b": 0,
+              "d": 2,
+              "p": "E5"
+            },
+            {
+              "b": 2,
+              "d": 1,
+              "p": "D5"
+            }
+          ],
+          "n": 1
+        },
+        {
+          "bass": ["C3"],
+          "chord": "F#dim7/C",
+          "chordNotes": ["D#3", "F#3", "A3"],
+          "lhNote": "held dotted half, rests on 1-2",
+          "melody": [
+            {
+              "b": 0,
+              "d": 2,
+              "p": "D5"
+            },
+            {
+              "b": 2,
+              "d": 1,
+              "p": "C5"
+            }
+          ],
+          "n": 2
+        },
+        {
+          "bass": ["C3"],
+          "chord": "C7",
+          "chordNotes": ["E3", "G3", "Bb3"],
+          "lhNote": "block chord C3-E3-G3-Bb3 on all three beats",
+          "melody": [
+            {
+              "b": 0,
+              "d": 2,
+              "p": "C5"
+            },
+            {
+              "b": 2,
+              "d": 1,
+              "p": "B4"
+            }
+          ],
+          "n": 3
+        },
+        {
+          "bass": ["E3"],
+          "chord": "C7",
+          "chordNotes": ["E3", "G3", "Bb3"],
+          "lhNote": "one chord E3-G3-Bb3 on beat 0, then rests",
+          "melody": [
+            {
+              "b": 0,
+              "d": 1,
+              "p": "Bb4"
+            }
+          ],
+          "n": 4
+        }
+      ],
+      "continuesFromPreviousPage": false,
+      "continuesOnNextPage": false,
+      "id": "W3-intro",
+      "key": "F",
+      "repeat": "none"
+    },
+    {
+      "bars": [
+        {
+          "bass": [],
+          "chord": "C7",
+          "chordNotes": [],
+          "dyn": "p",
+          "melody": [
+            {
+              "b": 2,
+              "d": 1,
+              "p": "C6",
+              "with": ["C5"]
+            }
+          ],
+          "n": 0,
+          "pickup": true
+        },
+        {
+          "bass": ["F3"],
+          "chord": "F",
+          "chordNotes": ["A3", "C4", "F4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 2,
+              "p": "C6",
+              "with": ["C5"]
+            },
+            {
+              "b": 2,
+              "d": 1,
+              "p": "Bb5",
+              "with": ["Bb4"]
+            }
+          ],
+          "n": 1
+        },
+        {
+          "bass": ["F3"],
+          "chord": "F",
+          "chordNotes": ["A3", "C4", "F4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 2,
+              "p": "A5",
+              "with": ["A4"]
+            },
+            {
+              "b": 2,
+              "d": 1,
+              "p": "G5",
+              "with": ["G4"]
+            }
+          ],
+          "n": 2
+        },
+        {
+          "bass": ["D3"],
+          "chord": "Dm",
+          "chordNotes": ["A3", "D4", "F4"],
+          "melody": [
+            {
+              "b": -0.1,
+              "d": 0.1,
+              "grace": true,
+              "p": "G5"
+            },
+            {
+              "b": 0,
+              "d": 1,
+              "p": "F5"
+            },
+            {
+              "b": 1,
+              "d": 1,
+              "p": "E5"
+            },
+            {
+              "b": 2,
+              "d": 1,
+              "p": "D5"
+            }
+          ],
+          "n": 3
+        },
+        {
+          "bass": ["D3"],
+          "chord": "Dm",
+          "chordNotes": ["A3", "D4", "F4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 2,
+              "p": "F6",
+              "with": ["F5"]
+            },
+            {
+              "b": 2,
+              "d": 1,
+              "p": "F6",
+              "with": ["F5"]
+            }
+          ],
+          "n": 4
+        },
+        {
+          "bass": ["Bb2"],
+          "chord": "Bb",
+          "chordNotes": ["Bb3", "D4", "F4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 2,
+              "p": "F6",
+              "with": ["F5"]
+            },
+            {
+              "b": 2,
+              "d": 1,
+              "p": "E6",
+              "with": ["E5"]
+            }
+          ],
+          "n": 5
+        },
+        {
+          "bass": ["Bb2"],
+          "chord": "Bb",
+          "chordChanges": [
+            {
+              "b": 2,
+              "chord": "D7/A",
+              "notes": ["A2", "C3", "D3", "F#3"]
+            }
+          ],
+          "chordNotes": ["D3", "F3", "Bb3"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 2,
+              "p": "D6",
+              "with": ["D5"]
+            },
+            {
+              "b": 2,
+              "d": 1,
+              "p": "C6",
+              "with": ["C5"]
+            }
+          ],
+          "n": 6
+        },
+        {
+          "bass": ["G2"],
+          "chord": "Gm",
+          "chordNotes": ["Bb2", "D3", "G3"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 1,
+              "p": "Bb5",
+              "with": ["Bb4"]
+            },
+            {
+              "b": 1,
+              "d": 1,
+              "p": "A5",
+              "with": ["A4"]
+            },
+            {
+              "b": 2,
+              "d": 1,
+              "p": "G5",
+              "with": ["G4"]
+            }
+          ],
+          "n": 7
+        },
+        {
+          "bass": ["G2"],
+          "chord": "Gm",
+          "chordNotes": ["Bb2", "D3", "G3"],
+          "dyn": "pp",
+          "lhNote": "one chord G2-Bb2-D3-G3 on beat 0, then rests",
+          "melody": [
+            {
+              "b": 0,
+              "d": 3,
+              "p": "D6",
+              "with": ["D5"]
+            }
+          ],
+          "n": 8
+        },
+        {
+          "bass": ["E3"],
+          "chord": "C7/E",
+          "chordNotes": ["Bb3", "C4", "G4"],
+          "dyn": "f",
+          "melody": [
+            {
+              "b": 0,
+              "d": 0.5,
+              "p": "D6",
+              "with": ["D5"]
+            },
+            {
+              "b": 1,
+              "d": 1.5,
+              "p": "C6",
+              "with": ["C5"]
+            },
+            {
+              "b": 2.5,
+              "d": 0.5,
+              "p": "B5",
+              "with": ["B4"]
+            }
+          ],
+          "n": 9
+        },
+        {
+          "bass": ["C3"],
+          "chord": "C7",
+          "chordNotes": ["Bb3", "C4", "G4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 3,
+              "p": "C6",
+              "with": ["C5"]
+            }
+          ],
+          "n": 10
+        },
+        {
+          "bass": ["F3"],
+          "chord": "F",
+          "chordNotes": ["A3", "C4", "F4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 0.5,
+              "p": "D6",
+              "with": ["D5"]
+            },
+            {
+              "b": 1,
+              "d": 1.5,
+              "p": "C6",
+              "with": ["C5"]
+            },
+            {
+              "b": 2.5,
+              "d": 0.5,
+              "p": "B5",
+              "with": ["B4"]
+            }
+          ],
+          "n": 11
+        },
+        {
+          "bass": ["C3"],
+          "chord": "F/C",
+          "chordNotes": ["A3", "C4", "F4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 3,
+              "p": "C6",
+              "with": ["C5"]
+            }
+          ],
+          "n": 12
+        },
+        {
+          "bass": ["G3"],
+          "chord": "C7/G",
+          "chordNotes": ["Bb3", "C4", "E4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 1,
+              "p": "D6",
+              "with": ["D5"]
+            },
+            {
+              "b": 1,
+              "d": 1,
+              "p": "C6",
+              "with": ["C5"]
+            },
+            {
+              "b": 2,
+              "d": 1,
+              "p": "D6",
+              "with": ["D5"]
+            }
+          ],
+          "n": 13
+        },
+        {
+          "bass": ["C3"],
+          "chord": "C7",
+          "chordNotes": ["Bb3", "C4", "E4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 1,
+              "p": "E6",
+              "with": ["E5"]
+            },
+            {
+              "b": 1,
+              "d": 1,
+              "p": "F6",
+              "with": ["F5"]
+            },
+            {
+              "b": 2,
+              "d": 1,
+              "p": "G6",
+              "with": ["G5"]
+            }
+          ],
+          "n": 14
+        },
+        {
+          "bass": ["A1", "A2"],
+          "chord": "A7",
+          "chordNotes": ["C#2", "C#3", "E2", "E3"],
+          "dyn": "fz",
+          "lhNote": "octave arpeggio: A1/A2, C#2/C#3, E2/E3; RH chord tied into bar 16",
+          "melody": [
+            {
+              "b": 0,
+              "d": 6,
+              "p": "A6",
+              "with": ["G6", "E6", "C#6", "A5"]
+            }
+          ],
+          "n": 15
+        },
+        {
+          "bass": ["A2", "A3"],
+          "chord": "A7",
+          "chordNotes": ["A3", "C#4", "E4"],
+          "lhNote": "RH tie continues from bar 15",
+          "melody": [],
+          "n": 16
+        },
+        {
+          "bass": ["Bb2"],
+          "chord": "Gm/Bb",
+          "chordNotes": ["Bb3", "D4", "G4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 0.5,
+              "p": "A6",
+              "with": ["A5"]
+            },
+            {
+              "b": 1,
+              "d": 1.5,
+              "p": "G6",
+              "with": ["G5"]
+            },
+            {
+              "b": 2.5,
+              "d": 0.5,
+              "p": "D6",
+              "with": ["D5"]
+            }
+          ],
+          "n": 17
+        },
+        {
+          "bass": ["B2"],
+          "chord": "G#dim7/B",
+          "chordNotes": ["G#3", "D4", "F4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 2,
+              "p": "D6",
+              "with": ["D5"]
+            },
+            {
+              "b": 2,
+              "d": 1,
+              "p": "E6",
+              "with": ["E5"]
+            }
+          ],
+          "n": 18
+        },
+        {
+          "bass": ["C3"],
+          "chord": "F/C",
+          "chordNotes": ["A3", "C4", "F4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 0.5,
+              "p": "G6",
+              "with": ["G5"]
+            },
+            {
+              "b": 1,
+              "d": 1.5,
+              "p": "F6",
+              "with": ["F5"]
+            },
+            {
+              "b": 2.5,
+              "d": 0.5,
+              "p": "A5",
+              "with": ["A4"]
+            }
+          ],
+          "n": 19
+        },
+        {
+          "bass": ["C3"],
+          "chord": "Bdim7/C",
+          "chordNotes": ["Ab3", "B3", "F4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 3,
+              "p": "D6",
+              "with": ["D5"]
+            }
+          ],
+          "n": 20
+        },
+        {
+          "bass": ["C3"],
+          "chord": "C7",
+          "chordNotes": ["Bb3", "C4", "E4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 0.5,
+              "p": "C6",
+              "with": ["C5"]
+            },
+            {
+              "b": 1,
+              "d": 1.5,
+              "p": "Bb5",
+              "with": ["Bb4"]
+            },
+            {
+              "b": 2.5,
+              "d": 0.5,
+              "p": "E5"
+            }
+          ],
+          "n": 21
+        },
+        {
+          "bass": ["C3"],
+          "chord": "C7",
+          "chordNotes": ["Bb3", "C4", "E4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 2,
+              "p": "A5",
+              "with": ["A4"]
+            },
+            {
+              "b": 2,
+              "d": 1,
+              "p": "G5",
+              "with": ["G4"]
+            }
+          ],
+          "n": 22
+        },
+        {
+          "bass": ["F3"],
+          "chord": "F",
+          "chordNotes": ["A2", "A3", "C3", "C4"],
+          "lhNote": "F3, then octaves A2/A3, C3/C4; RH chord tied to bar 24 beat 0",
+          "melody": [
+            {
+              "b": 0,
+              "d": 4,
+              "p": "F5",
+              "with": ["C5", "A4", "F4"]
+            }
+          ],
+          "n": 23
+        },
+        {
+          "bass": ["F2", "F3"],
+          "chord": "F",
+          "chordNotes": [],
+          "lhNote": "octave F2/F3 on beat 0, rests; repeat sign",
+          "melody": [],
+          "n": 24
+        }
+      ],
+      "continuesFromPreviousPage": false,
+      "continuesOnNextPage": false,
+      "id": "W3-s1",
+      "key": "F",
+      "repeat": "whole"
+    },
+    {
+      "bars": [
+        {
+          "bass": ["A2", "A3"],
+          "chord": "A",
+          "chordNotes": [],
+          "dyn": "f",
+          "leadIn": true,
+          "lhNote": "single bar between strain-1 :|| and strain-2 ||:; one quarter chord + rests",
+          "melody": [
+            {
+              "b": 0,
+              "d": 1,
+              "p": "A4",
+              "with": ["E4", "C#4"]
+            }
+          ],
+          "n": 0,
+          "outsideRepeat": true
+        },
+        {
+          "bass": ["D3"],
+          "bassDyn": "fz",
+          "chord": "Dm",
+          "chordNotes": ["A3", "D4", "F4"],
+          "dyn": "p",
+          "melody": [
+            {
+              "b": 1,
+              "d": 0.5,
+              "p": "A5",
+              "with": ["F5"]
+            },
+            {
+              "b": 2,
+              "d": 0.5,
+              "p": "A5",
+              "with": ["F5"]
+            }
+          ],
+          "n": 1
+        },
+        {
+          "bass": ["F3"],
+          "chord": "Dm/F",
+          "chordNotes": ["A3", "D4", "F4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 0.5,
+              "p": "A5",
+              "with": ["F5"]
+            },
+            {
+              "b": 1,
+              "d": 0.5,
+              "p": "A5",
+              "with": ["F5"]
+            },
+            {
+              "b": 2,
+              "d": 0.5,
+              "p": "A5",
+              "with": ["F5"]
+            }
+          ],
+          "n": 2
+        },
+        {
+          "bass": ["A3"],
+          "chord": "Dm/A",
+          "chordNotes": ["D4", "F4"],
+          "melody": [
+            {
+              "b": -0.1,
+              "d": 0.1,
+              "grace": true,
+              "p": "Bb5"
+            },
+            {
+              "b": 0,
+              "d": 0.5,
+              "p": "A5",
+              "with": ["F5"]
+            },
+            {
+              "b": 1,
+              "d": 0.5,
+              "p": "G5",
+              "with": ["E5"]
+            },
+            {
+              "b": 2,
+              "d": 0.5,
+              "p": "F5",
+              "with": ["D5"]
+            }
+          ],
+          "n": 3
+        },
+        {
+          "bass": ["D3"],
+          "chord": "Dm",
+          "chordNotes": ["A3", "D4", "F4"],
+          "melody": [
+            {
+              "b": -0.1,
+              "d": 0.1,
+              "grace": true,
+              "p": "G5"
+            },
+            {
+              "b": 0,
+              "d": 0.5,
+              "p": "F5",
+              "with": ["D5"]
+            },
+            {
+              "b": 1,
+              "d": 0.5,
+              "p": "E5",
+              "with": ["C5"]
+            },
+            {
+              "b": 2,
+              "d": 0.5,
+              "p": "D5",
+              "with": ["Bb4"]
+            }
+          ],
+          "n": 4
+        },
+        {
+          "bass": ["Bb2"],
+          "chord": "Gm/Bb",
+          "chordNotes": ["Bb3", "D4", "G4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 1,
+              "p": "D5",
+              "with": ["Bb4"]
+            },
+            {
+              "b": 1,
+              "d": 0.5,
+              "p": "F5",
+              "with": ["D5"]
+            },
+            {
+              "b": 2,
+              "d": 0.5,
+              "p": "F5",
+              "with": ["D5"]
+            }
+          ],
+          "n": 5
+        },
+        {
+          "bass": ["D3"],
+          "chord": "Gm/D",
+          "chordNotes": ["Bb3", "D4", "G4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 0.5,
+              "p": "F5",
+              "with": ["D5"]
+            },
+            {
+              "b": 1,
+              "d": 0.5,
+              "p": "F5",
+              "with": ["D5"]
+            },
+            {
+              "b": 2,
+              "d": 0.5,
+              "p": "F5",
+              "with": ["D5"]
+            }
+          ],
+          "n": 6
+        },
+        {
+          "bass": ["G3"],
+          "chord": "Gm7",
+          "chordNotes": ["Bb3", "D4", "G4"],
+          "lhNote": "RH tied into bar 8",
+          "melody": [
+            {
+              "b": 0,
+              "d": 6,
+              "p": "F5",
+              "with": ["D5"]
+            }
+          ],
+          "n": 7
+        },
+        {
+          "bass": ["Bb3"],
+          "chord": "Gm7/Bb",
+          "chordNotes": ["D4", "G4"],
+          "lhNote": "RH tie continues from bar 7",
+          "melody": [],
+          "n": 8
+        },
+        {
+          "bass": ["C3"],
+          "chord": "C7",
+          "chordNotes": ["Bb3", "C4", "G4"],
+          "dyn": "fz",
+          "melody": [
+            {
+              "b": 0,
+              "d": 1,
+              "p": "G4",
+              "with": ["E4"]
+            },
+            {
+              "b": 1,
+              "d": 0.5,
+              "p": "F5",
+              "with": ["D5"]
+            },
+            {
+              "b": 2,
+              "d": 0.5,
+              "p": "F5",
+              "with": ["D5"]
+            }
+          ],
+          "n": 9
+        },
+        {
+          "bass": ["Bb3"],
+          "chord": "C7/Bb",
+          "chordNotes": ["C4", "G4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 0.5,
+              "p": "F5",
+              "with": ["D5"]
+            },
+            {
+              "b": 1,
+              "d": 0.5,
+              "p": "F5",
+              "with": ["D5"]
+            },
+            {
+              "b": 2,
+              "d": 0.5,
+              "p": "F5",
+              "with": ["D5"]
+            }
+          ],
+          "n": 10
+        },
+        {
+          "bass": ["G3"],
+          "chord": "C7/G",
+          "chordNotes": ["Bb3", "C4", "E4"],
+          "melody": [
+            {
+              "b": -0.1,
+              "d": 0.1,
+              "grace": true,
+              "p": "G5"
+            },
+            {
+              "b": 0,
+              "d": 0.5,
+              "p": "F5",
+              "with": ["D5"]
+            },
+            {
+              "b": 1,
+              "d": 0.5,
+              "p": "E5",
+              "with": ["C5"]
+            },
+            {
+              "b": 2,
+              "d": 0.5,
+              "p": "D5",
+              "with": ["Bb4"]
+            }
+          ],
+          "n": 11
+        },
+        {
+          "bass": ["C3"],
+          "chord": "C7",
+          "chordNotes": ["Bb3", "C4", "E4"],
+          "melody": [
+            {
+              "b": -0.1,
+              "d": 0.1,
+              "grace": true,
+              "p": "E5"
+            },
+            {
+              "b": 0,
+              "d": 0.5,
+              "p": "D5",
+              "with": ["Bb4"]
+            },
+            {
+              "b": 1,
+              "d": 0.5,
+              "p": "C5",
+              "with": ["A4"]
+            },
+            {
+              "b": 2,
+              "d": 0.5,
+              "p": "Bb4",
+              "with": ["G4"]
+            }
+          ],
+          "n": 12
+        },
+        {
+          "bass": ["F3"],
+          "chord": "F",
+          "chordNotes": ["A3", "C4", "F4"],
+          "melody": [
+            {
+              "b": 0,
+              "d": 1,
+              "p": "A4",
+              "with": ["F4"]
+            },
+            {
+              "b": 1,
+              "d": 0.5,
+              "p": "C5",
+              "with": ["A4"]
+            },
+            {
+              "b": 2,
+              "d": 0.5,
+              "p": "C5",
+              "with": ["A4"]
+            }
+          ],
+          "n": 13
+        }
+      ],
+      "continuesFromPreviousPage": false,
+      "continuesOnNextPage": false,
+      "dc": true,
+      "ending1": [
+        {
+          "bass": ["A3"],
+          "chord": "F/A",
+          "chordNotes": ["C4", "F4"],
+          "melody": [
+            {
+              "b": 1,
+              "d": 0.5,
+              "p": "D5",
+              "with": ["Bb4"]
+            },
+            {
+              "b": 2,
+              "d": 0.5,
+              "p": "C5",
+              "with": ["A4"]
+            }
+          ],
+          "n": 14
+        },
+        {
+          "bass": ["F3"],
+          "chord": "F",
+          "chordNotes": ["A3", "C4"],
+          "dyn": "f",
+          "lhNote": "arpeggio F3, A3, C4; RH tied into next bar",
+          "melody": [
+            {
+              "b": 0,
+              "d": 6,
+              "p": "F5",
+              "with": ["A4"]
+            }
+          ],
+          "n": 15
+        },
+        {
+          "bass": ["C3", "C4"],
+          "chord": "F",
+          "chordNotes": ["A2", "A3", "F2", "F3"],
+          "lhNote": "accented octaves C, A, F descending; repeat sign",
+          "melody": [],
+          "n": 16
+        }
+      ],
+      "ending2": [
+        {
+          "bass": ["C3"],
+          "chord": "C7",
+          "chordNotes": ["E3", "G3", "Bb3"],
+          "lhNote": "block chord C3-E3-G3-Bb3 on beat 0, rest, C3 on beat 2",
+          "melody": [
+            {
+              "b": 0,
+              "d": 1,
+              "p": "C5",
+              "with": ["E4"]
+            },
+            {
+              "b": 1,
+              "d": 0.5,
+              "p": "Bb4",
+              "with": ["G4"]
+            },
+            {
+              "b": 2,
+              "d": 1,
+              "p": "E4",
+              "with": ["C4", "Bb3"]
+            }
+          ],
+          "n": 14
+        },
+        {
+          "bass": ["F3"],
+          "chord": "F",
+          "chordNotes": ["A2", "C3"],
+          "lhNote": "arpeggio F3, A2, C3; RH tied to next bar",
+          "melody": [
+            {
+              "b": 0,
+              "d": 4,
+              "p": "F4",
+              "with": ["C4", "A3"]
+            }
+          ],
+          "n": 15
+        },
+        {
+          "bass": ["F2"],
+          "chord": "F",
+          "chordNotes": [],
+          "fine": true,
+          "lhNote": "F2 on beat 0, rests. Fine; D.C. marked",
+          "melody": [],
+          "n": 16
+        }
+      ],
+      "fine": true,
+      "id": "W3-s2",
+      "key": "F",
+      "repeat": "with-endings"
+    }
+  ]
+}

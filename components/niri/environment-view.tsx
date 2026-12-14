@@ -421,6 +421,7 @@ export function EnvironmentView() {
     globalMatrixRunning,
     setGlobalMatrixOptions,
     animationPref,
+    isIntroComplete,
   } = useGlobalStates()
   // App animation preference + OS setting (drives the overview zoom / bar).
   const reduced = isReducedMotion(animationPref, reduceMotion)
@@ -613,6 +614,8 @@ export function EnvironmentView() {
   // tiling binds are intercepted (preventDefault + stopPropagation) before the
   // focused window's app sees them. Non-bind keys fall through to the app.
   useEffect(() => {
+    // The title screen (Settings → Replay) owns the keyboard while it is open.
+    if (!isIntroComplete) return
     function onKey(event: KeyboardEvent) {
       const key = event.key.toLowerCase()
       // While the global (desktop) cmatrix rain runs, `q` and Ctrl-C are
@@ -694,6 +697,7 @@ export function EnvironmentView() {
     activeId,
     globalMatrixRunning,
     setGlobalMatrixOptions,
+    isIntroComplete,
   ])
 
   const launch = (app: AppId) => {
