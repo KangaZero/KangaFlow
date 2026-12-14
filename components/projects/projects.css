@@ -106,11 +106,25 @@
   margin: 0;
   color: var(--muted-foreground);
   font-size: 0.6875rem;
+  transition:
+    opacity 0.18s ease,
+    visibility 0.18s;
 }
 .tc-legend span {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+}
+.tc-section[data-reduced="true"] .tc-legend {
+  transition: none;
+}
+/* The key legend only means something while the hand has keyboard focus,
+   so it shows then and hides otherwise. visibility (not display) keeps its
+   row reserved: the reseal button below must not jump as focus comes and
+   goes. */
+.tc-section:not(:has(.tc-hand:focus-within)) .tc-legend {
+  visibility: hidden;
+  opacity: 0;
 }
 
 /* Reseal: a settings pause-menu row (skewed slab, gold slab shadow,
