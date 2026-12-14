@@ -540,7 +540,34 @@
     0 0 0 2px var(--rc),
     0 0 14px -2px var(--rc);
 }
+/* Mid-reveal ("who's that…?"): a pale rarity-tinted spotlight with a ray fan
+   turning behind the art, clipped to the tile. The Web Animations in
+   achievement-reveal-sequence drive the rays, silhouette and flash. */
+.acl-tile[data-state="revealing"] {
+  overflow: clip;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--rc) 30%, white),
+    color-mix(in oklab, var(--rc) 55%, var(--qa-slab))
+  );
+  box-shadow:
+    0 0 0 2px var(--rc),
+    0 0 18px 0 var(--rc);
+  cursor: progress;
+}
+.acl-tile-rays {
+  position: absolute;
+  inset: -50%;
+  background: repeating-conic-gradient(
+    color-mix(in oklab, var(--rc) 35%, white) 0deg 9deg,
+    transparent 9deg 22.5deg
+  );
+  opacity: 0;
+  pointer-events: none;
+  mask: radial-gradient(circle, black 18%, transparent 62%);
+}
 .acl-tile .ach-art {
+  position: relative;
   inline-size: 60%;
 }
 .acl-tile[aria-current] {
