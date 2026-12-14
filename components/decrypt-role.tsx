@@ -1,10 +1,10 @@
 "use client"
 // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
 
-import { motion, useReducedMotion } from "motion/react"
+import { motion } from "motion/react"
 import { type PointerEvent, useEffect, useRef, useState } from "react"
-
 import { decryptFrame } from "@/lib/decrypt-text"
+import { useOsReducedMotion } from "@/lib/hooks/use-os-reduced-motion"
 import { isReducedMotion } from "@/lib/isReducedMotion"
 import { person } from "@/lib/person"
 import { useGlobalStates } from "@/providers/global-state-provider"
@@ -22,7 +22,7 @@ const ROLE_TAIL = ROLE_REST.join(" ")
  */
 export function DecryptRole() {
   const { animationPref } = useGlobalStates()
-  const reduced = isReducedMotion(animationPref, useReducedMotion())
+  const reduced = isReducedMotion(animationPref, useOsReducedMotion())
   const [hovered, setHovered] = useState(false)
   const [pinned, setPinned] = useState(false)
   const flipped = hovered || pinned

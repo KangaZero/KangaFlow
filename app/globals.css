@@ -608,18 +608,22 @@
 
 /*
  * Reduced-motion guard. Neutralises every CSS animation/transition in two
- * cases: (1) the OS "reduce motion" preference, and (2) a manual kill-switch
- * `data-animations="off"` set by JS on <html>. The universal selector (plus
- * ::before/::after) covers all declared and utility-class animations (fadeIn,
- * tw-animate-css/animate.css keyframes, scrollbar hovers, theme transitions).
- * Durations collapse to ~0 rather than 0 so `forwards` fill modes still settle
- * on their end state; iteration-count 1 stops infinite loops.
+ * cases: (1) the OS "reduce motion" preference, unless the user set
+ * Animations to "On" (the provider then writes data-animations="on"; before
+ * hydration there is no attribute, so the OS wins), and (2) the resolved
+ * kill-switch `data-animations="off"` set by JS on <html>. The universal
+ * selector (plus ::before/::after) covers all declared and utility-class
+ * animations (fadeIn, tw-animate-css/animate.css keyframes, scrollbar hovers,
+ * theme transitions). Durations collapse to ~0 rather than 0 so `forwards` fill
+ * modes still settle on their end state; iteration-count 1 stops infinite
+ * loops. New motion should not lean on this: gate it per element on
+ * :root:not([data-animations="off"]) (see components/intro/title-intro.css).
  */
 /* biome-ignore-start lint/complexity/noImportantStyles: reduced-motion resets must outrank utility-class and inline animation styles (web.dev/animate.css pattern) — !important is required here. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  :root:not([data-animations="on"]) *,
+  :root:not([data-animations="on"]) *::before,
+  :root:not([data-animations="on"]) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

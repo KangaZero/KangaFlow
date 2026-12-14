@@ -33,6 +33,7 @@ import {
 } from "@/components/niri/settings"
 import type { TrackSrc } from "@/components/widgets/tracks"
 import { PLAYLIST } from "@/components/widgets/tracks"
+import { ANIMATION_STORAGE_KEY } from "@/lib/animations-boot"
 import {
   type AchievementLayout,
   ANIMATION_PREFS,
@@ -43,6 +44,7 @@ import {
   NOTE_LINE_NUMBER_MODES,
   type NoteLineNumbers,
 } from "@/lib/globalStates"
+import { animationsAttribute } from "@/lib/isReducedMotion"
 import { parseKeyboardOptions } from "@/lib/keyboard-prefs"
 import { DEFAULT_ONEKO_OPTIONS } from "@/lib/oneko"
 import { safeLocalStorage } from "@/lib/safe-storage"
@@ -105,8 +107,6 @@ function loadNoteLineNumbers(): NoteLineNumbers {
     ? (raw as NoteLineNumbers)
     : "off"
 }
-
-const ANIMATION_STORAGE_KEY = "kangaflow:animations"
 
 function isAnimationPref(value: string | null): value is AnimationPref {
   return value != null && (ANIMATION_PREFS as readonly string[]).includes(value)
@@ -541,22 +541,19 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
     }
   }, [hydrated, noteLineNumbers])
 
-  // Persist the animation preference and mirror the *resolved* state onto a
-  // <html data-animations> attribute so the CSS kill-switch (globals.css) can
-  // neutralise CSS transitions/animations too, not just motion/react.
+  // Persist the animation preference and mirror the *resolved* state onto
+  // <html data-animations>: "off" feeds the CSS kill-switch (globals.css) so
+  // CSS motion stops too, not just motion/react; "on" lets an explicit "On"
+  // beat the OS reduce setting there.
   useEffect(() => {
     if (hydrated) {
       safeLocalStorage.setItem(ANIMATION_STORAGE_KEY, animationPref)
     }
     const media = window.matchMedia("(prefers-reduced-motion: reduce)")
     const apply = () => {
-      const off =
-        animationPref === "off" || (animationPref === "system" && media.matches)
-      if (off) {
-        document.documentElement.dataset.animations = "off"
-      } else {
-        delete document.documentElement.dataset.animations
-      }
+      const value = animationsAttribute(animationPref, media.matches)
+      if (value === null) delete document.documentElement.dataset.animations
+      else document.documentElement.dataset.animations = value
     }
     apply()
     media.addEventListener("change", apply)
