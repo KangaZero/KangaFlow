@@ -48,13 +48,11 @@ const ja = {
       settings: "設定",
       showSettings: "設定を表示",
       sound: "音色",
-      soundOff: "効果音がオフになっています。",
       sounds: { celesta: "チェレスタ", chip: "チップ", grand: "グランド" },
       strip: "ピアノ（C4 から 2 オクターブ）",
       sustain: "サステイン",
       title: "ピアノ",
       tonic: "キー",
-      turnOn: "オンにする",
       volume: "音量",
     },
     // Translatable prose for lib/person.ts, keyed by each entry's `id` there.

@@ -49,13 +49,11 @@ const en = {
       settings: "Settings",
       showSettings: "Show settings",
       sound: "Sound",
-      soundOff: "Sound effects are off.",
       sounds: { celesta: "Celesta", chip: "Chip", grand: "Grand" },
       strip: "Piano, two octaves from C4",
       sustain: "Sustain",
       title: "Piano",
       tonic: "Key",
-      turnOn: "Turn on",
       volume: "Volume",
     },
     // Translatable prose for lib/person.ts, keyed by each entry's `id` there.
