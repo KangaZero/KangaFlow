@@ -118,11 +118,13 @@
 .tc-section[data-reduced="true"] .tc-legend {
   transition: none;
 }
-/* The key legend only means something while the hand has keyboard focus,
-   so it shows then and hides otherwise. visibility (not display) keeps its
-   row reserved: the reseal button below must not jump as focus comes and
-   goes. */
-.tc-section:not(:has(.tc-hand:focus-within)) .tc-legend {
+/* The key legend only means something while the hand has KEYBOARD focus.
+   :focus-visible, not :focus-within: clicking a card focuses its button
+   (and the reveal hands focus to the SSR card from script), which kept the
+   legend up for pointer users who never pressed a key. visibility (not
+   display) keeps its row reserved, so the reseal button below does not
+   jump as focus comes and goes. */
+.tc-section:not(:has(.tc-hand :focus-visible)) .tc-legend {
   visibility: hidden;
   opacity: 0;
 }
