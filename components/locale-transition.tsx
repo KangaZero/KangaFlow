@@ -1,12 +1,8 @@
 "use client"
 
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  type Variants,
-} from "motion/react"
+import { AnimatePresence, motion, type Variants } from "motion/react"
 import type { ReactNode } from "react"
+import { useOsReducedMotion } from "@/lib/hooks/use-os-reduced-motion"
 import { useLocale } from "@/providers/locale-provider"
 
 type LocaleTransitionVariant = "fade" | "rotate"
@@ -47,7 +43,7 @@ export function LocaleTransition({
   variant?: LocaleTransitionVariant
 }) {
   const { locale } = useLocale()
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useOsReducedMotion()
 
   if (reduceMotion) {
     return <div className={className}>{children}</div>

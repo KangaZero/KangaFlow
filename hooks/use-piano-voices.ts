@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useRef } from "react"
 
 import { frequency } from "@/lib/piano"
-import { gatedSharedAudio, sfxMaster } from "@/lib/sfx/play"
+import { getSharedAudio } from "@/lib/sfx/context"
+import { sfxMaster } from "@/lib/sfx/play"
 
 export const PIANO_SOUNDS = ["grand", "celesta", "chip"] as const
 export type PianoSound = (typeof PIANO_SOUNDS)[number]
@@ -41,10 +42,13 @@ const RELEASE_S = 0.35
 type Voice = { release: () => void }
 
 /**
- * Polyphonic synth voices for the piano, routed through the site's sound
- * gate (the Sound effects setting + first gesture) and its master gain, so
- * the piano obeys the same switch as every other sound. start/stop are
- * stable; the current sound and volume are read when a note starts.
+ * Polyphonic synth voices for the piano, on the site's shared context and
+ * master gain but deliberately NOT behind the Sound effects gate: a piano
+ * key is an instrument the user is playing, not an effect, so it always
+ * sounds. Every note starts from a key/pointer press, which is itself the
+ * user gesture the autoplay policy asks for. The piano's own Volume row
+ * (0 = mute) is its off switch. start/stop are stable; the current sound
+ * and volume are read when a note starts.
  */
 export function usePianoVoices(sound: PianoSound, volume: PianoVolume) {
   const voices = useRef(new Map<number, Voice>())
@@ -62,7 +66,7 @@ export function usePianoVoices(sound: PianoSound, volume: PianoVolume) {
     // near-zero gain, which exponential ramps can't reach 0 from anyway).
     const level = VOLUME_GAIN[settings.current.volume]
     if (level === 0) return
-    const ctx = gatedSharedAudio()
+    const ctx = getSharedAudio()
     if (!ctx) return
     const { decay, partials } = VOICES[settings.current.sound]
     const now = ctx.currentTime

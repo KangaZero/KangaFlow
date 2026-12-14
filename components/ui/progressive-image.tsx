@@ -3,7 +3,6 @@
 
 import "@/components/ui/progressive-image.css"
 
-import { useReducedMotion } from "motion/react"
 import Image, { type ImageProps, type StaticImageData } from "next/image"
 import {
   type AnimationEvent,
@@ -12,8 +11,8 @@ import {
   useReducer,
   useRef,
 } from "react"
-
 import { useIsClient } from "@/lib/hooks/use-is-client"
+import { useOsReducedMotion } from "@/lib/hooks/use-os-reduced-motion"
 import {
   IMAGE_PLACEHOLDERS,
   type PlaceholderKey,
@@ -69,7 +68,7 @@ export function ProgressiveImage({
   ...imageProps
 }: ProgressiveImageProps) {
   const { animationPref } = useGlobalStates()
-  const reduced = isReducedMotion(animationPref, useReducedMotion())
+  const reduced = isReducedMotion(animationPref, useOsReducedMotion())
   // Server/hydration render → "pending" (real image visible until checked);
   // a purely client-side mount starts hidden behind the placeholder.
   const isClient = useIsClient()

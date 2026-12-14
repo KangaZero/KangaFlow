@@ -76,6 +76,8 @@ type MenuItem =
       kind: "action"
       id: string
       label: string
+      /** The button's text when it differs from the row label (default: the label). */
+      button?: string
       disabled: boolean
       run: () => void
     }
@@ -119,6 +121,7 @@ export function SettingsDialog() {
     setAmbience,
     theme,
     toggleTheme,
+    setIsIntroComplete,
   } = useGlobalStates()
   const reduced = isReducedMotion(animationPref, useReducedMotion())
 
@@ -234,6 +237,18 @@ export function SettingsDialog() {
                   : onOff(pref === "on"),
               selected: animationPref === pref,
             })),
+          },
+          {
+            button: translate("settings.titleScreenReplay"),
+            disabled: false,
+            id: "intro",
+            kind: "action",
+            label: translate("settings.titleScreen"),
+            // Close first, then open the title screen over the current page.
+            run: () => {
+              setIsSettingsOpen(false)
+              setIsIntroComplete(false)
+            },
           },
           {
             hint: null,
@@ -698,6 +713,10 @@ function MenuRow({
     case "action":
       value = (
         <LiquidButton
+          // A short button text ("Replay") names its row too, for screen readers.
+          aria-label={
+            item.button ? `${item.label} — ${item.button}` : undefined
+          }
           className="pm-opt h-7 px-2.5 font-mono text-xs"
           disabled={item.disabled}
           onClick={(event) => {
@@ -707,7 +726,7 @@ function MenuRow({
           size="sm"
           type="button"
         >
-          {item.label}
+          {item.button ?? item.label}
         </LiquidButton>
       )
   }

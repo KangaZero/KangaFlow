@@ -54,7 +54,6 @@ import {
   pitchClass,
   pitchName,
 } from "@/lib/piano"
-import { useGlobalStates } from "@/providers/global-state-provider"
 import { useLocale } from "@/providers/locale-provider"
 
 const LAYOUT_ID = "piano-screen"
@@ -108,7 +107,6 @@ type Reading = { big: string; notes: string; fn: string; diatonic: boolean }
 
 export function PianoScreen({ reduced }: { reduced: boolean }) {
   const { translate } = useLocale()
-  const { soundEffects, setSoundEffects } = useGlobalStates()
   const [open, setOpen] = useState(false)
 
   return (
@@ -129,28 +127,13 @@ export function PianoScreen({ reduced }: { reduced: boolean }) {
         </button>
       </Dialog.Trigger>
       <AnimatePresence>
-        {open ? (
-          <PianoPanel
-            key="panel"
-            onEnableSound={() => setSoundEffects(true)}
-            reduced={reduced}
-            soundOn={soundEffects}
-          />
-        ) : null}
+        {open ? <PianoPanel key="panel" reduced={reduced} /> : null}
       </AnimatePresence>
     </Dialog.Root>
   )
 }
 
-function PianoPanel({
-  reduced,
-  soundOn,
-  onEnableSound,
-}: {
-  reduced: boolean
-  soundOn: boolean
-  onEnableSound: () => void
-}) {
+function PianoPanel({ reduced }: { reduced: boolean }) {
   const { translate } = useLocale()
   const [settings, setSettings] = useState<Settings>(DEFAULTS)
   const [row, setRow] = useState<RowId>("sound")
@@ -595,14 +578,6 @@ function PianoPanel({
                 <span className="pz-notes">
                   {reading?.notes ?? translate("about.piano.keys")}
                 </span>
-                {soundOn ? null : (
-                  <p className="pz-sound-off">
-                    {translate("about.piano.soundOff")}
-                    <button onClick={onEnableSound} type="button">
-                      {translate("about.piano.turnOn")}
-                    </button>
-                  </p>
-                )}
               </div>
             </div>
 

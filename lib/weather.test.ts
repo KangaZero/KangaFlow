@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   buildCurrentWeatherUrl,
-  getTemperatureColor,
+  getTemperatureBand,
   getWeatherIconKey,
   isWmoCode,
   parseCurrentWeather,
@@ -27,12 +27,16 @@ describe("weather", () => {
     expect(isWmoCode(1234)).toBe(false)
   })
 
-  it("maps temperature to distinct cold/hot colour tokens", () => {
-    const cold = getTemperatureColor(-5)
-    const hot = getTemperatureColor(35)
-    expect(cold).toContain("var(--temp-")
-    expect(hot).toContain("var(--temp-")
-    expect(cold).not.toBe(hot)
+  it.each([
+    [-5, "cold"],
+    [0, "cold"],
+    [0.1, "cool"],
+    [15, "cool"],
+    [25, "warm"],
+    [25.1, "hot"],
+    [Number.NaN, "unknown"],
+  ] as const)("buckets %s°C as %s", (celsius, band) => {
+    expect(getTemperatureBand(celsius)).toBe(band)
   })
 })
 

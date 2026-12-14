@@ -107,6 +107,18 @@ interface Uniforms {
   distortion: { value: number }
 }
 
+// [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+// Every attribute ogl's Renderer passes to getContext (its defaults, plus
+// alpha), spelled out so the WebGL probe below asks for the same context.
+const GL_CONTEXT_ATTRIBUTES = {
+  alpha: true,
+  antialias: false,
+  depth: true,
+  premultipliedAlpha: false,
+  preserveDrawingBuffer: false,
+  stencil: false,
+} as const satisfies WebGLContextAttributes
+
 const LightRays: React.FC<LightRaysProps> = ({
   raysOrigin = "top-center",
   raysColor = getDefaultRaysColor(),
@@ -176,8 +188,21 @@ const LightRays: React.FC<LightRaysProps> = ({
 
       if (!containerRef.current) return
 
+      // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+      // ogl's Renderer throws (it writes to a null context) when WebGL is
+      // unavailable: blocked, no GPU, or the browser's context limit. Probe
+      // ogl's own canvas with the attributes ogl will ask for; getContext then
+      // hands ogl this same context. No WebGL → no rays, the theme's CSS
+      // background stays.
+      const canvas = document.createElement("canvas")
+      const hasWebGL =
+        canvas.getContext("webgl2", GL_CONTEXT_ATTRIBUTES) ??
+        canvas.getContext("webgl", GL_CONTEXT_ATTRIBUTES)
+      if (!hasWebGL) return
+
       const renderer = new Renderer({
-        alpha: true,
+        ...GL_CONTEXT_ATTRIBUTES,
+        canvas,
         dpr: Math.min(window.devicePixelRatio, 2),
       })
       rendererRef.current = renderer

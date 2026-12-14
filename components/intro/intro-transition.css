@@ -1,0 +1,125 @@
+/* [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+   Title screen → site hand-off (html-ui-plan "A · Title becomes the logo").
+   One View Transition: React starts it when the intro's close commits inside
+   startTransition typed INTRO_EXIT_TRANSITION (lib/intro/transition.ts), and
+   every rule here is keyed off that type, so the theme wipe and the
+   achievement morphs are untouched. Motion off: title-intro.tsx adds no type,
+   nothing below applies, and the page swaps at once (globals.css already
+   stops the root cross-fade).
+
+     0.00  the title screen lifts off (fade + slight zoom) over the live
+           site; menu, lead and credit leave first
+     0.10  the wordmark flies into the hero logo's ink box (kf-wordmark,
+           React's <IntroWordmark> pair; with no logo it lifts with the screen)
+     0.60  header + dock, See code, section rail slam in, ~60 ms apart
+     ~1.0  done; the waltz has faded over the same second
+
+   Keyframes: intro-fade (title-intro.css), pm-tab-in and slab-slam
+   (slab-motion.css); title-intro.tsx imports all three files. */
+
+:root:active-view-transition-type(intro-exit) {
+  /* The screen is its own exiting snapshot (<IntroScreen>), above the root
+     group, so it lifts off the live site; the root swaps underneath with no
+     animation (globals.css). */
+  &::view-transition-old(.intro-screen) {
+    animation: intro-lift 0.5s 0.12s var(--ease-wipe) both;
+  }
+
+  /* Title → logo. The pair stretches to the group, and object-fit keeps each
+     snapshot's own aspect ratio while the box morphs between them. */
+  &::view-transition-group(.intro-morph) {
+    animation-duration: 0.62s;
+    animation-delay: 0.1s;
+    animation-timing-function: var(--ease-wipe);
+    animation-fill-mode: both;
+  }
+  &::view-transition-old(.intro-morph),
+  &::view-transition-new(.intro-morph) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+  &::view-transition-old(.intro-morph) {
+    animation: intro-fade 0.34s 0.2s ease-in reverse both;
+  }
+  &::view-transition-new(.intro-morph) {
+    animation: intro-fade 0.42s 0.3s ease-out both;
+  }
+
+  /* The menu leaves the way the pause menu's tabs arrive, reversed; the
+     lead and credit fade. Named here, not by React: an exit <ViewTransition>
+     only fires above every DOM node of the removed subtree, and these sit
+     inside the <dialog>. The screen exists only on the OLD side, so these
+     are pure exits. */
+  & .title-intro {
+    & .menu {
+      view-transition-name: intro-menu;
+    }
+    & .lead {
+      view-transition-name: intro-lead;
+    }
+    & .credit {
+      view-transition-name: intro-credit;
+    }
+  }
+  &::view-transition-old(intro-menu) {
+    animation: pm-tab-in 0.22s var(--ease-wipe) reverse both;
+  }
+  &::view-transition-old(intro-lead),
+  &::view-transition-old(intro-credit) {
+    animation: intro-fade 0.2s ease-in reverse both;
+  }
+
+  /* Chrome arrives last, so it never shows before the page behind it. */
+  &::view-transition-new(site-header),
+  &::view-transition-new(site-dock) {
+    --slam-from: 0 -48px;
+    animation: slab-slam 0.36s 0.6s var(--ease-slam) both;
+  }
+  /* Phones (Tailwind sm): the dock lives at the bottom, so it slams up. */
+  &::view-transition-new(site-dock) {
+    @media (width < 40rem) {
+      --slam-from: 0 48px;
+    }
+  }
+  &::view-transition-new(page-code) {
+    --slam-from: -48px 0;
+    animation: slab-slam 0.32s 0.66s var(--ease-slam) both;
+  }
+  &::view-transition-new(section-rail) {
+    --slam-from: -48px 0;
+    animation: slab-slam 0.32s 0.7s var(--ease-slam) both;
+  }
+
+  /* Named only on the NEW side: the curtain is inert while the intro is open
+     and not once it has closed, so each piece is a pure entrance instead of a
+     hidden snapshot cross-fading with its visible self. */
+  & [data-intro-curtain]:not([inert]) {
+    & .site-header {
+      view-transition-name: site-header;
+    }
+    & .site-dock {
+      view-transition-name: site-dock;
+    }
+    & .page-code-btn {
+      view-transition-name: page-code;
+    }
+    & .section-rail {
+      view-transition-name: section-rail;
+    }
+  }
+}
+
+/* The page is focused programmatically once the screen is gone (focusPage in
+   title-intro.tsx). It is a landing spot, not a control: no ring around the
+   whole page, the same as the section-rail targets. */
+main[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+@keyframes intro-lift {
+  to {
+    opacity: 0;
+    scale: 1.06;
+  }
+}

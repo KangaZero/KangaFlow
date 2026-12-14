@@ -562,25 +562,6 @@
 .pz-readout[data-idle="true"] :is(.pz-big, .pz-function) {
   opacity: 0.45;
 }
-.pz-sound-off {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin: 8px 0 0;
-  color: var(--muted-foreground);
-  font: 12px var(--font-mono);
-}
-.pz-sound-off button {
-  padding: 4px 10px;
-  border: 0;
-  color: var(--background);
-  font: italic 800 12px var(--font-mono);
-  background: var(--qa-hi);
-  cursor: pointer;
-  transform: skewX(-10deg);
-}
 
 /* 88 keys */
 .pz-board-scroll {

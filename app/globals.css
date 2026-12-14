@@ -148,6 +148,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
+  --color-scene-muted-foreground: var(--scene-muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
@@ -186,13 +187,17 @@
   --animate-delay: 0s;
   --animate-bounce-in-duration: 0.6s;
   --animated-bounce-in-delay: 0.1s;
-  /* Temperature scale, cold -> hot. Single source consumed via
-     lib/weather.ts getTemperatureColor (currently the P5 date box readout). */
+  /* Temperature scale, cold -> hot, keyed by lib/weather.ts TEMPERATURE_BANDS
+     (header-date.css maps each band to its fill). --temp-edge is the second
+     colour every band is outlined in: the fills are bright mid-tones (2:1 or
+     worse on the light sky; deepskyblue is 1.02:1) and the dark edge (light theme only) gives
+     them a contrast that does not depend on what is behind. */
   --temp-cold: dodgerblue;
   --temp-cool: deepskyblue;
   --temp-warm: orange;
   --temp-hot: red;
   --temp-unknown: gray;
+  --temp-edge: oklch(0.2 0.02 260);
   /* P5 shape fills. Kept pure RGB: the sepia/saturate + screen blend in
      header-date.css relies on full saturation. */
   --p5-shape-cyan: #00ffff;
@@ -285,6 +290,11 @@
   --glass-fill: color-mix(in oklch, var(--card) 80%, transparent);
   --glass-fill-soft: color-mix(in oklch, var(--card) 88%, transparent);
   --glass-muted-foreground: oklch(0.4 0.013 58);
+  /* Muted ink for text drawn straight on the theme scene with no surface
+     under it (the header status line). The page's muted grey is 2.2:1 on the
+     light sky's top blue; this deep slate clears 5.6:1 there. Dark/terminal
+     scenes are dark, so their own muted ink already passes. */
+  --scene-muted-foreground: oklch(0.33 0.03 250);
   --primary-ink-shift: 30%;
   /* Tint over the xterm viewport. Light: none — the Latte scrim behind the
      canvas is the backing, and a black tint greyed it down under the dark
@@ -345,6 +355,10 @@
   --glass-fill: color-mix(in oklch, var(--card) 55%, transparent);
   --glass-fill-soft: color-mix(in oklch, var(--card) 70%, transparent);
   --glass-muted-foreground: oklch(0.87 0.01 56.259);
+  --scene-muted-foreground: var(--muted-foreground);
+  /* The bright fills already clear AA on the dark scene; a dark edge there
+     only drags measured contrast down. */
+  --temp-edge: transparent;
   --primary-ink-shift: 50%;
 }
 
@@ -425,6 +439,8 @@
   /* Subtext1 — one Mocha step brighter than --muted-foreground (Subtext0), so
      muted text on glass clears AA over the bright parts of the photo. */
   --glass-muted-foreground: #bac2de;
+  --scene-muted-foreground: var(--muted-foreground);
+  --temp-edge: transparent;
   /* Mocha Green is already a light ink: no shift. */
   --primary-ink-shift: 0%;
 }
@@ -447,6 +463,10 @@
   /* Fixed dark ink for text drawn ON bright fills (gold, white marks); does
      not flip with the theme, unlike --qa-ink. */
   --qa-on-bright: oklch(0.2 0.02 260);
+  /* Title screen (components/intro): always a dark scene, whatever the theme,
+     so it pins the dark slab and a near-white ink instead of flipping. */
+  --intro-slab: oklch(0.16 0.02 260);
+  --intro-ink: oklch(0.98 0.005 260);
   /* Hanko seal: the theme's red, so terminal gets its own pink-red. As TEXT
      the light-theme red is 4.3:1 on white, so light mode inks it darker. */
   --qa-seal: var(--destructive);
@@ -592,18 +612,22 @@
 
 /*
  * Reduced-motion guard. Neutralises every CSS animation/transition in two
- * cases: (1) the OS "reduce motion" preference, and (2) a manual kill-switch
- * `data-animations="off"` set by JS on <html>. The universal selector (plus
- * ::before/::after) covers all declared and utility-class animations (fadeIn,
- * tw-animate-css/animate.css keyframes, scrollbar hovers, theme transitions).
- * Durations collapse to ~0 rather than 0 so `forwards` fill modes still settle
- * on their end state; iteration-count 1 stops infinite loops.
+ * cases: (1) the OS "reduce motion" preference, unless the user set
+ * Animations to "On" (the provider then writes data-animations="on"; before
+ * hydration there is no attribute, so the OS wins), and (2) the resolved
+ * kill-switch `data-animations="off"` set by JS on <html>. The universal
+ * selector (plus ::before/::after) covers all declared and utility-class
+ * animations (fadeIn, tw-animate-css/animate.css keyframes, scrollbar hovers,
+ * theme transitions). Durations collapse to ~0 rather than 0 so `forwards` fill
+ * modes still settle on their end state; iteration-count 1 stops infinite
+ * loops. New motion should not lean on this: gate it per element on
+ * :root:not([data-animations="off"]) (see components/intro/title-intro.css).
  */
 /* biome-ignore-start lint/complexity/noImportantStyles: reduced-motion resets must outrank utility-class and inline animation styles (web.dev/animate.css pattern) — !important is required here. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  :root:not([data-animations="on"]) *,
+  :root:not([data-animations="on"]) *::before,
+  :root:not([data-animations="on"]) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

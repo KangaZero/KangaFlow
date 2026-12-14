@@ -3,9 +3,8 @@
 
 import "@/components/hero-avatar.css"
 
-import { animate, useReducedMotion } from "motion/react"
+import { animate } from "motion/react"
 import { useRef, useState } from "react"
-
 import avatarSrc from "@/assets/avatar.webp"
 import { ProgressiveImage } from "@/components/ui/progressive-image"
 import { RansomWord } from "@/components/ui/ransom-word"
@@ -14,6 +13,7 @@ import {
   clearAvatarEntered,
   markAvatarEntered,
 } from "@/lib/hero-interaction"
+import { useOsReducedMotion } from "@/lib/hooks/use-os-reduced-motion"
 import { isReducedMotion } from "@/lib/isReducedMotion"
 import { person } from "@/lib/person"
 import { playSfx } from "@/lib/sfx/play"
@@ -37,7 +37,7 @@ type Burst = { id: number; x: number; y: number }
 export function HeroAvatar() {
   const { translate } = useLocale()
   const { animationPref } = useGlobalStates()
-  const reduced = isReducedMotion(animationPref, useReducedMotion())
+  const reduced = isReducedMotion(animationPref, useOsReducedMotion())
   const [on, setOn] = useState(false)
   const [failed, setFailed] = useState(false)
   const [boops, setBoops] = useState(0)

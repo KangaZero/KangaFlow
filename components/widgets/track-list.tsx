@@ -20,8 +20,113 @@ type TrackListProps = {
   onToggleFavorite: (index: number) => void
 }
 
+type TrackRowProps = {
+  index: number
+  /** Position in the whole list, for the entrance stagger. */
+  row: number
+  isActive: boolean
+  isFavorite: boolean
+  onSelect: (index: number) => void
+  onToggleFavorite: (index: number) => void
+}
+
 // Rows cascade in when the accordion opens.
 const ROW_STAGGER_S = 0.035
+
+const GROUP_LABEL_CLASS =
+  "text-muted-foreground px-2.5 py-1 text-[10px] font-medium tracking-wide uppercase"
+
+function TrackRow({
+  index,
+  row,
+  isActive,
+  isFavorite,
+  onSelect,
+  onToggleFavorite,
+}: TrackRowProps): React.JSX.Element {
+  const { translate } = useLocale()
+  const track = PLAYLIST[index] ?? PLAYLIST[0]
+  const trackId = `track-${index}`
+
+  return (
+    <motion.div
+      animate={{ opacity: 1, y: 0 }}
+      className={cn(
+        "group text-foreground relative flex items-center rounded-lg",
+        !isActive && "hover:bg-muted/60"
+      )}
+      data-active={isActive}
+      data-env-part="track-row"
+      initial={{ opacity: 0, y: -6 }}
+      layout
+      layoutId={trackId}
+      transition={{
+        ...SPRING_REORDER,
+        // Stagger only the entrance; reorders stay immediate.
+        opacity: { delay: ROW_STAGGER_S * row, duration: 0.2 },
+        y: { ...SPRING_REORDER, delay: ROW_STAGGER_S * row },
+      }}
+    >
+      {isActive ? (
+        <motion.span
+          className="bg-primary/15 ring-primary/30 absolute inset-0 rounded-lg ring-1"
+          data-env-part="track-active"
+          layoutId="track-list-active"
+          transition={SPRING_PILL}
+        />
+      ) : null}
+      {/* min-w-0 + flex-1 down the chain: a flex item's min width defaults
+          to its content, so without them the text column shrink-wraps and
+          `truncate` never gets a width to cut against. */}
+      <button
+        className="relative flex min-w-0 flex-1 flex-col px-2.5 py-2 text-left"
+        onClick={() => onSelect(index)}
+        type="button"
+      >
+        <span className="flex w-full items-baseline gap-3">
+          <span className="min-w-0 flex-1 truncate text-sm font-medium">
+            {track.title}
+          </span>
+          <span
+            className={cn(
+              "shrink-0 font-mono text-[10px] tabular-nums",
+              isActive ? "text-primary-ink" : "text-muted-foreground"
+            )}
+          >
+            {formatSecondsToMMSS(track.duration)}
+          </span>
+        </span>
+        <span className="text-muted-foreground w-full truncate text-xs">
+          {track.composer}
+        </span>
+        {track.artist === undefined ? null : (
+          <span className="text-muted-foreground w-full truncate text-xs">
+            {track.artist}
+          </span>
+        )}
+      </button>
+      <button
+        aria-label={translate("mediaPlayer.favorite")}
+        aria-pressed={isFavorite}
+        className={cn(
+          "relative mr-1 flex size-7 shrink-0 items-center justify-center rounded-lg transition-opacity",
+          isActive
+            ? "text-primary-ink hover:text-foreground"
+            : "text-muted-foreground hover:text-foreground",
+          !isFavorite &&
+            "opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+        )}
+        onClick={(event) => {
+          event.stopPropagation()
+          onToggleFavorite(index)
+        }}
+        type="button"
+      >
+        <Heart className={cn("size-3.5", isFavorite && "fill-current")} />
+      </button>
+    </motion.div>
+  )
+}
 
 export const TrackList = memo(function TrackList({
   currentIndex,
@@ -31,230 +136,45 @@ export const TrackList = memo(function TrackList({
   restIndices,
 }: TrackListProps): React.JSX.Element {
   const { translate } = useLocale()
+  const hasFavorites = favoritedIndices.length > 0
+
+  const renderRow = (index: number, row: number, isFavorite: boolean) => (
+    <TrackRow
+      index={index}
+      isActive={currentIndex === index}
+      isFavorite={isFavorite}
+      key={`track-${index}`}
+      onSelect={onSelect}
+      onToggleFavorite={onToggleFavorite}
+      row={row}
+    />
+  )
 
   return (
     <div className="no-scrollbar p-1.5">
       <LayoutGroup>
-        {favoritedIndices.length > 0 ? (
+        {hasFavorites ? (
           <div>
-            <p
-              className="text-muted-foreground px-2.5 py-1 text-[10px] font-medium tracking-wide uppercase"
-              data-env-part="group"
-            >
+            <p className={GROUP_LABEL_CLASS} data-env-part="group">
               {translate("mediaPlayer.favorites")}
             </p>
-            {favoritedIndices.map((i, row) => {
-              const t = PLAYLIST[i] ?? PLAYLIST[0]
-              const isActive = currentIndex === i
-              const trackId = `track-${i}`
-              return (
-                <motion.div
-                  animate={{ opacity: 1, y: 0 }}
-                  className={cn(
-                    "group relative flex items-center rounded-lg",
-                    isActive
-                      ? "text-foreground"
-                      : "text-foreground hover:bg-muted/60"
-                  )}
-                  data-active={isActive}
-                  data-env-part="track-row"
-                  initial={{ opacity: 0, y: -6 }}
-                  key={trackId}
-                  layout
-                  layoutId={trackId}
-                  transition={{
-                    ...SPRING_REORDER,
-                    // Stagger only the entrance; reorders stay immediate.
-                    opacity: { delay: ROW_STAGGER_S * row, duration: 0.2 },
-                    y: { ...SPRING_REORDER, delay: ROW_STAGGER_S * row },
-                  }}
-                >
-                  {isActive ? (
-                    <motion.span
-                      className="bg-primary/15 ring-primary/30 absolute inset-0 rounded-lg ring-1"
-                      data-env-part="track-active"
-                      layoutId="track-list-active"
-                      transition={SPRING_PILL}
-                    />
-                  ) : null}
-                  <button
-                    className="relative flex flex-1 items-center gap-2.5 px-2.5 py-2 text-left"
-                    onClick={() => onSelect(i)}
-                    type="button"
-                  >
-                    <span className="flex min-w-0 flex-col">
-                      <div className="grid grid-cols-2 gap-x-3">
-                        <span className="truncate text-sm font-medium">
-                          {t.title}
-                        </span>
-                        <span
-                          className={cn(
-                            "ml-auto shrink-0 font-mono text-[10px] tabular-nums",
-                            isActive
-                              ? "text-primary-ink"
-                              : "text-muted-foreground"
-                          )}
-                        >
-                          {formatSecondsToMMSS(t.duration)}
-                        </span>
-                      </div>
-                      <span
-                        className={cn(
-                          "truncate text-xs",
-                          isActive
-                            ? "text-muted-foreground"
-                            : "text-muted-foreground"
-                        )}
-                      >
-                        {t.composer}
-                      </span>
-                      <span
-                        className={cn(
-                          "truncate text-xs",
-                          isActive
-                            ? "text-muted-foreground"
-                            : "text-muted-foreground"
-                        )}
-                      >
-                        {t.artist !== undefined ? t.artist : ""}
-                      </span>
-                    </span>
-                  </button>
-                  <button
-                    aria-label={translate("mediaPlayer.unfavorite")}
-                    className={cn(
-                      "relative mr-1 flex size-7 shrink-0 items-center justify-center rounded-lg opacity-100 transition-opacity",
-                      isActive
-                        ? "text-primary-ink hover:text-foreground"
-                        : "text-muted-foreground hover:text-foreground"
-                    )}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onToggleFavorite(i)
-                    }}
-                    type="button"
-                  >
-                    <Heart className="size-3.5 fill-current" />
-                  </button>
-                </motion.div>
-              )
-            })}
+            {favoritedIndices.map((index, row) => renderRow(index, row, true))}
           </div>
         ) : null}
         {restIndices.length > 0 ? (
           <div
-            className={
-              favoritedIndices.length > 0
-                ? "border-border/40 mt-1 border-t pt-1"
-                : ""
-            }
+            className={cn(
+              hasFavorites && "border-border/40 mt-1 border-t pt-1"
+            )}
           >
-            {favoritedIndices.length > 0 ? (
-              <p
-                className="text-muted-foreground px-2.5 py-1 text-[10px] font-medium tracking-wide uppercase"
-                data-env-part="group"
-              >
+            {hasFavorites ? (
+              <p className={GROUP_LABEL_CLASS} data-env-part="group">
                 {translate("mediaPlayer.allTracks")}
               </p>
             ) : null}
-            {restIndices.map((i, n) => {
-              const row = favoritedIndices.length + n
-              const t = PLAYLIST[i] ?? PLAYLIST[0]
-              const isActive = currentIndex === i
-              const trackId = `track-${i}`
-              return (
-                <motion.div
-                  animate={{ opacity: 1, y: 0 }}
-                  className={cn(
-                    "group relative flex items-center rounded-lg",
-                    isActive
-                      ? "text-foreground"
-                      : "text-foreground hover:bg-muted/60"
-                  )}
-                  data-active={isActive}
-                  data-env-part="track-row"
-                  initial={{ opacity: 0, y: -6 }}
-                  key={trackId}
-                  layout
-                  layoutId={trackId}
-                  transition={{
-                    ...SPRING_REORDER,
-                    // Stagger only the entrance; reorders stay immediate.
-                    opacity: { delay: ROW_STAGGER_S * row, duration: 0.2 },
-                    y: { ...SPRING_REORDER, delay: ROW_STAGGER_S * row },
-                  }}
-                >
-                  {isActive ? (
-                    <motion.span
-                      className="bg-primary/15 ring-primary/30 absolute inset-0 rounded-lg ring-1"
-                      data-env-part="track-active"
-                      layoutId="track-list-active"
-                      transition={SPRING_PILL}
-                    />
-                  ) : null}
-                  <button
-                    className="relative flex flex-1 items-center gap-2.5 px-2.5 py-2 text-left"
-                    onClick={() => onSelect(i)}
-                    type="button"
-                  >
-                    <span className="flex min-w-0 flex-col">
-                      <div className="grid grid-cols-2 gap-x-3">
-                        <span className="truncate text-sm font-medium">
-                          {t.title}
-                        </span>
-                        <span
-                          className={cn(
-                            "ml-auto shrink-0 font-mono text-[10px] tabular-nums",
-                            isActive
-                              ? "text-primary-ink"
-                              : "text-muted-foreground"
-                          )}
-                        >
-                          {formatSecondsToMMSS(t.duration)}
-                        </span>
-                      </div>
-                      <span
-                        className={cn(
-                          "truncate text-xs",
-                          isActive
-                            ? "text-muted-foreground"
-                            : "text-muted-foreground"
-                        )}
-                      >
-                        {t.composer}
-                      </span>
-                      <span
-                        className={cn(
-                          "truncate text-xs",
-                          isActive
-                            ? "text-muted-foreground"
-                            : "text-muted-foreground"
-                        )}
-                      >
-                        {t.artist !== undefined ? t.artist : ""}
-                      </span>
-                    </span>
-                  </button>
-                  <button
-                    aria-label={translate("mediaPlayer.favorite")}
-                    className={cn(
-                      "relative mr-1 flex size-7 shrink-0 items-center justify-center rounded-lg transition-opacity",
-                      isActive
-                        ? "text-primary-ink hover:text-foreground"
-                        : "text-muted-foreground hover:text-foreground",
-                      "opacity-0 group-hover:opacity-100"
-                    )}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onToggleFavorite(i)
-                    }}
-                    type="button"
-                  >
-                    <Heart className="size-3.5" />
-                  </button>
-                </motion.div>
-              )
-            })}
+            {restIndices.map((index, n) =>
+              renderRow(index, favoritedIndices.length + n, false)
+            )}
           </div>
         ) : null}
       </LayoutGroup>

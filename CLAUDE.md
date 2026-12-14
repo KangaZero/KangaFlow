@@ -11,13 +11,41 @@ static export to GitHub Pages under `/KangaFlow`.
 
 1. **One source of truth.** Each concept lives in exactly one place and is
    derived elsewhere: themes → `lib/themes.ts` (tuple → `Theme` union), locales →
-   `lib/i18n` (`Locale`, dictionaries), WMO/weather → `lib/weather.ts`. Add a
-   value once; let types/lists/validation derive from it.
+   `lib/i18n` (`Locale`, dictionaries), WMO/weather → `lib/weather.ts`
+   (incl. `TEMPERATURE_BANDS`; CSS maps band → colour via `data-temp`),
+   desktop skins → `ENV_SKINS` in `components/niri/settings.ts` (`kangaflow`
+   is the default, `simple` the plain glass look). Add a value once; let
+   types/lists/validation/i18n keys (`` `…skins.${skin}` ``) derive from it.
 
 2. **Web-verify everything external.** Never trust memory for versions, API
    shapes, or syntax. Check the upstream schema / release page / official docs
    before using an API or pinning a version. No hallucinated, deprecated, or
    legacy code — latest **stable** and modern practice only.
+
+2a. **Modern platform first (Baseline).** Before writing HTML/CSS/client JS,
+run the `modern-web-guidance` skill (search → retrieve) and follow it.
+
+- Baseline **Widely available** features need no fallback; **Newly
+     available** ones need the guide's fallback (or a feature-detected
+  graceful degradation).
+- **CSS before JS.** Use what the platform does natively: `:has()`,
+  container/style queries, `@starting-style` + `transition-behavior:
+     allow-discrete`, view transitions, scroll-driven animations
+  (`animation-timeline`), anchor positioning, `sibling-index()`. No JS
+  scroll/resize listeners to drive animation. Motion (or awaited Web
+  Animations) only for what CSS cannot express — staged, interruptible,
+  gesture-driven sequences.
+- Animate compositor-friendly properties (`opacity`, individual
+  `translate`/`scale`/`rotate`); respect reduced motion per element (the
+  site's `animationPref` + OS setting), never a global 0.01ms override.
+- `color-mix()` with a neutral (white/black/transparent/greys) uses
+  `in oklab`, never `in oklch` (Chromium powerless-hue bug tints it red).
+- Modern React 19 / TS too: `useEffectEvent` for effect callbacks that must
+  read fresh props without re-running the effect, `use()` for context,
+  `<ViewTransition>`, `as const satisfies`.
+- **Suggest libraries when they earn it.** If a well-known, actively
+  maintained (released within the last year) library beats hand-rolling,
+  propose it with the trade-off; do not add it unasked.
 
 3. **Strict TypeScript, no escape hatches.** `any` is banned (Biome errors on
    it); use `unknown` + narrowing as a last resort. Prefer literal-string
@@ -96,7 +124,20 @@ static export to GitHub Pages under `/KangaFlow`.
 - Loading: shadcn `Skeleton` for content-shaped placeholders (weather box);
   animate-ui spinner only for generic Suspense fallbacks.
 - Rarity/theme/status colours → CSS custom-property tokens in `globals.css`,
-  never inline hex.
+  never inline hex (and no inline `style` colour when a `data-*` attribute +
+  CSS can carry the state).
+- **Contrast is checked per theme, on the real background.** Text drawn
+  straight on the theme scene (light = blue sky) uses
+  `--scene-muted-foreground`, not `--muted-foreground` (2.2:1 on the sky).
+  axe skips text over gradients/images ("incomplete"), so pixel-sample those
+  too; AA = 4.5:1 text, 3:1 large text/UI.
+- **Sound:** app effects go through `playSfx` / `gatedSharedAudio` (Sound
+  effects setting + first gesture). Instruments the user plays (the piano)
+  use `getSharedAudio` directly and always sound; their own volume is the
+  off switch. The title-screen waltz (`useIntroMusic`) is the same kind of
+  exception: `getSharedAudio` directly, started by the visitor's first press,
+  its deck (play/pause, volume) is the off switch. Gating it on Sound effects
+  (off by default) would silence it for every new visitor.
 
 ## AI policy (see AI_POLICY.md)
 

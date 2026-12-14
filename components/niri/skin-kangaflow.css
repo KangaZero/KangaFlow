@@ -15,12 +15,8 @@
    it. Bar opacity arrives as --env-bar-alpha. */
 
 :root[data-env-skin="kangaflow"] {
-  --kf-skew: -10deg;
-  /* Vertical bars lean on Y at a third of the angle: a tall bar sheared by
-     10deg would shift its far end by ~90px. */
-  --kf-skew-v: -3.3deg;
-  --kf-shadow: 5px;
-
+  /* --kf-skew / --kf-skew-v / --kf-shadow: components/ui/slab-motion.css
+     (shared with the title screen). */
   & [data-env-surface] {
     border: 2px solid var(--qa-hi);
     border-radius: calc(var(--env-radius, 0px) / 2);

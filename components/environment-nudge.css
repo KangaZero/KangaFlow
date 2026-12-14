@@ -1,0 +1,473 @@
+/* [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+   The home-page nudge toward /environment (components/environment-nudge.tsx).
+
+   Layout: one fixed box, the speech bubble stacked on the cat. Its width is
+   the bubble's width, a known expression (--bubble-w), so the horizontal
+   placement needs no measuring. The height depends on how the line wraps:
+   the component writes it to --nudge-h (ResizeObserver).
+
+   Placement: with no saved spot, a fixed corner. With one (data-placed), the
+   cat's centre goes to (--neko-x, --neko-y) × the viewport, clamped
+   --nudge-pad inside it. The cat sits at the edge of the box on the side away
+   from the bubble, its centre --cat-half in from both edges, so each side of
+   the box is a single clamp() on the inset nearest the cat. For a
+   position: fixed box, % insets are % of the viewport without its
+   scrollbar, the same box the component's toNekoPosition() divides by. */
+
+.env-nudge {
+  --nudge-pad: 8px;
+  --cat-size: 64px;
+  --cat-half: calc(var(--cat-size) / 2);
+  --bubble-w: min(290px, 100vw - 24px);
+  --speech-px: 3px; /* pixel-outline thickness, as .oneko-speech (globals.css) */
+
+  position: fixed;
+  inset: auto 22px 20px auto;
+  display: grid;
+  justify-items: end;
+  gap: 12px;
+  inline-size: var(--bubble-w);
+}
+
+.env-nudge[hidden],
+.env-nudge-trash[hidden] {
+  display: none;
+}
+
+/* Phones: clear of the bottom dock (site-header's .site-dock, bottom-6). */
+@media (width < 40rem) {
+  .env-nudge:not([data-placed]) {
+    inset: auto 12px 84px auto;
+  }
+}
+
+.env-nudge[data-placed] {
+  inset: auto;
+  right: clamp(
+    var(--nudge-pad),
+    (1 - var(--neko-x)) *
+    100% -
+    var(--cat-half),
+    100% -
+    var(--bubble-w) -
+    var(--nudge-pad)
+  );
+  bottom: clamp(
+    var(--nudge-pad),
+    (1 - var(--neko-y)) *
+    100% -
+    var(--cat-half),
+    100% -
+    var(--nudge-h, 0px) -
+    var(--nudge-pad)
+  );
+}
+
+.env-nudge[data-placed][data-left] {
+  right: auto;
+  left: clamp(
+    var(--nudge-pad),
+    var(--neko-x) *
+    100% -
+    var(--cat-half),
+    100% -
+    var(--bubble-w) -
+    var(--nudge-pad)
+  );
+}
+
+.env-nudge[data-placed][data-below] {
+  bottom: auto;
+  top: clamp(
+    var(--nudge-pad),
+    var(--neko-y) *
+    100% -
+    var(--cat-half),
+    100% -
+    var(--nudge-h, 0px) -
+    var(--nudge-pad)
+  );
+}
+
+/* ── Bubble: the 8-bit speech outline, grown to hold a line and two actions ── */
+.env-nudge-bubble {
+  position: relative;
+  inline-size: 100%;
+  padding: 10px 12px 12px;
+  border-radius: 0;
+  background: var(--card);
+  color: var(--card-foreground);
+  font: 700 0.75rem / 1.45 var(--font-mono);
+  transform-origin: bottom right;
+  box-shadow:
+    0 0 0 var(--speech-px) var(--foreground),
+    var(--speech-px) var(--speech-px) 0 var(--speech-px) var(--foreground);
+}
+
+/* The nub points at the cat's centre: --cat-half from the cat's edge. */
+.env-nudge-bubble::after {
+  content: "";
+  position: absolute;
+  inset: 100% calc(var(--cat-half) - var(--speech-px)) auto auto;
+  inline-size: var(--speech-px);
+  block-size: calc(var(--speech-px) * 3);
+  background: var(--foreground);
+}
+
+/* The cat is in the hand: nothing to read. */
+.env-nudge:is([data-phase="drag"], [data-phase="trash"]) .env-nudge-bubble {
+  visibility: hidden;
+}
+
+.env-nudge-who {
+  margin: 0 0 4px;
+  color: var(--muted-foreground);
+  font: italic 800 0.625rem / 1 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.env-nudge-line {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  min-block-size: 2.9em;
+  margin: 0 0 10px;
+  text-wrap: pretty;
+}
+
+.env-nudge-next {
+  flex: none;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  margin-block-start: -4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.env-nudge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+/* "Show me →": the skin's slab key in primary, nothing flashier. */
+.env-nudge-go {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 32px;
+  padding: 0 14px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: italic 800 0.75rem / 1 var(--font-heading);
+  text-decoration: none;
+  text-transform: uppercase;
+  transform: skewX(var(--kf-skew));
+  box-shadow: 3px 3px 0 var(--foreground);
+}
+
+.env-nudge-go > span {
+  transform: skewX(calc(var(--kf-skew) * -1));
+}
+
+.env-nudge-go:focus-visible,
+.env-nudge-next:focus-visible,
+.env-nudge-dismiss:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 4px;
+}
+
+.env-nudge-dismiss {
+  min-block-size: 24px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--muted-foreground);
+  font: 600 0.6875rem / 1.2 var(--font-mono);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* ── The cat: a 2× oneko sprite drawn as a shadow (filter: brightness(0)).
+   The tile is 64px in layout, so its box is exactly what you see. ── */
+.env-nudge-cat {
+  --tile: var(--cat-size);
+
+  display: block;
+  inline-size: var(--cat-size);
+  block-size: var(--cat-size);
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-image: var(--sprite-sheet);
+  background-position: calc(var(--sprite-col) * var(--tile))
+    calc(var(--sprite-row) * var(--tile));
+  background-repeat: no-repeat;
+  background-size: calc(var(--tile) * var(--sheet-columns))
+    calc(var(--tile) * var(--sheet-rows));
+  image-rendering: pixelated;
+  filter: brightness(0);
+  translate: var(--drag-x, 0px) var(--drag-y, 0px);
+  scale: var(--cat-scale, 1);
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* A pixel rim, so the shadow cat stays visible on the dark scenes. */
+:root:is(.dark, .terminal) .env-nudge-cat {
+  filter: brightness(0) drop-shadow(2px 0 0 var(--foreground))
+    drop-shadow(-2px 0 0 var(--foreground))
+    drop-shadow(0 2px 0 var(--foreground))
+    drop-shadow(0 -2px 0 var(--foreground));
+}
+
+.env-nudge-cat:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 4px;
+}
+
+.env-nudge[data-phase="drag"] .env-nudge-cat {
+  cursor: grabbing;
+}
+
+/* Tap-to-place: the cat is held; the next tap anywhere puts it there. The
+   layer under the nudge catches that tap, so nothing beneath reacts to it. */
+.env-nudge[data-phase="carry"] .env-nudge-cat {
+  outline: 2px dashed var(--foreground);
+  outline-offset: 6px;
+}
+
+.env-nudge-place {
+  position: fixed;
+  inset: 0;
+  cursor: crosshair;
+}
+
+/* ── Bubble side (bubbleSide in lib/environment-nudge): it opens toward the
+   middle of the screen. The nub, and the pop's origin, follow. ── */
+.env-nudge[data-left] {
+  justify-items: start;
+}
+
+.env-nudge[data-left] .env-nudge-bubble {
+  transform-origin: bottom left;
+}
+
+.env-nudge[data-left] .env-nudge-bubble::after {
+  inset: 100% auto auto calc(var(--cat-half) - var(--speech-px));
+}
+
+.env-nudge[data-below] .env-nudge-bubble {
+  order: 2;
+  transform-origin: top right;
+}
+
+.env-nudge[data-below] .env-nudge-bubble::after {
+  inset: auto calc(var(--cat-half) - var(--speech-px)) 100% auto;
+}
+
+.env-nudge[data-below][data-left] .env-nudge-bubble {
+  transform-origin: top left;
+}
+
+.env-nudge[data-below][data-left] .env-nudge-bubble::after {
+  inset: auto auto 100% calc(var(--cat-half) - var(--speech-px));
+}
+
+/* ── Trash: only while the cat is in the hand or on its way out. Desktop:
+   bottom centre; phones: left quarter, above the dock. Pointer-only, so it is
+   aria-hidden: "Not now" is the same action for everyone. ── */
+.env-nudge-trash {
+  position: fixed;
+  inset: auto auto 22px 50%;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  translate: -50% 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@media (width < 40rem) {
+  .env-nudge-trash {
+    inset: auto auto 84px 25%;
+  }
+}
+
+.env-nudge-trash:is([data-phase="drag"], [data-phase="trash"]) {
+  visibility: visible;
+}
+
+.env-nudge-bin {
+  display: grid;
+  place-items: center;
+  inline-size: 64px;
+  block-size: 64px;
+  border: 2px solid var(--qa-hi);
+  background: var(--qa-slab);
+  color: var(--qa-ink);
+  transform: skewX(var(--kf-skew));
+  box-shadow: var(--kf-shadow) var(--kf-shadow) 0 var(--foreground);
+}
+
+.env-nudge-bin svg {
+  inline-size: 30px;
+  block-size: 30px;
+  overflow: visible;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  transform: skewX(calc(var(--kf-skew) * -1));
+}
+
+.env-nudge-lid {
+  transform-box: fill-box;
+  transform-origin: 0 100%;
+}
+
+.env-nudge-trash[data-over] .env-nudge-bin {
+  scale: 1.15;
+  background: color-mix(in oklab, var(--qa-hi) 22%, var(--qa-slab));
+}
+
+.env-nudge-trash[data-over] .env-nudge-lid {
+  rotate: -28deg;
+}
+
+.env-nudge-trash-label {
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--card-foreground);
+  font: 700 0.625rem / 1.2 var(--font-mono);
+}
+
+/* ── One neko. The nudge's cat is the neko, parked in the corner as a shadow
+   (the approved design). While the nudge is mounted, the roaming oneko
+   (lib/oneko, appended to <body>) and its speech bubble step aside; they come
+   back once the nudge is dismissed or the Environment page is visited. Keyed
+   on mounted, not visible: an overlay hiding the nudge must not flash the
+   white cat in behind it. ── */
+:root:has(.env-nudge) :is(.oneko, .oneko-speech) {
+  display: none;
+}
+
+/* ── The header's Environment link wears a "new" pip while the nudge shows.
+   Inside the link: the button clips its overflow. ── */
+:root:has(.env-nudge:not([hidden])) [data-nav-link="environment"]::after {
+  content: "";
+  position: absolute;
+  inset: 5px 5px auto auto;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 0 2px var(--card);
+}
+
+/* ── Motion: opt-in, gated on the resolved preference (<html data-animations>,
+   the site's Animations setting + the OS). With it off, everything above
+   still works; it just happens in one step. ── */
+:root:not([data-animations="off"]) {
+  & .env-nudge {
+    animation: env-nudge-pop 0.24s steps(3) backwards;
+  }
+
+  /* .env-nudge in the selector: as specific as the bubble-side rules above. */
+  & .env-nudge .env-nudge-bubble {
+    animation: env-nudge-pop 0.24s 0.24s steps(3) backwards;
+  }
+
+  & .env-nudge-go {
+    transition:
+      translate 0.15s var(--ease-slam),
+      box-shadow 0.15s,
+      scale 0.1s;
+  }
+
+  & .env-nudge-go:active {
+    scale: 0.97;
+    box-shadow: 1px 1px 0 var(--foreground);
+  }
+
+  & .env-nudge[data-phase="trash"] .env-nudge-cat {
+    transition:
+      translate 0.25s ease-in,
+      scale 0.2s 0.12s ease-in;
+  }
+
+  & .env-nudge-trash:is([data-phase="drag"], [data-phase="trash"]) {
+    animation: env-nudge-bin-in 0.22s var(--ease-slam) backwards;
+  }
+
+  & .env-nudge-bin {
+    transition:
+      scale 0.15s var(--ease-slam),
+      background-color 0.15s;
+  }
+
+  & .env-nudge-lid {
+    transition: rotate 0.15s var(--ease-slam);
+  }
+
+  & .env-nudge-trash[data-phase="trash"] .env-nudge-bin {
+    animation: env-nudge-gulp 0.35s 0.3s ease-in-out;
+  }
+}
+
+/* Pseudo-elements cannot nest, so the pip's motion repeats the pip selector. */
+:root:not([data-animations="off"]):has(.env-nudge:not([hidden]))
+  [data-nav-link="environment"]::after {
+  animation: env-nudge-pip 1.4s ease-in-out infinite;
+}
+
+@media (hover: hover) {
+  :root:not([data-animations="off"]) .env-nudge-go:hover {
+    translate: 0 -2px;
+    box-shadow: 5px 5px 0 var(--foreground);
+  }
+}
+
+@keyframes env-nudge-pop {
+  from {
+    opacity: 0;
+    scale: 0;
+  }
+}
+
+@keyframes env-nudge-bin-in {
+  from {
+    opacity: 0;
+    translate: -50% 24px;
+  }
+}
+
+@keyframes env-nudge-gulp {
+  25% {
+    rotate: -6deg;
+  }
+  50% {
+    rotate: 5deg;
+  }
+  75% {
+    rotate: -3deg;
+  }
+}
+
+@keyframes env-nudge-pip {
+  50% {
+    scale: 1.35;
+  }
+}

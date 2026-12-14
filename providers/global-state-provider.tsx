@@ -33,6 +33,7 @@ import {
 } from "@/components/niri/settings"
 import type { TrackSrc } from "@/components/widgets/tracks"
 import { PLAYLIST } from "@/components/widgets/tracks"
+import { ANIMATION_STORAGE_KEY } from "@/lib/animations-boot"
 import {
   type AchievementLayout,
   ANIMATION_PREFS,
@@ -43,8 +44,10 @@ import {
   NOTE_LINE_NUMBER_MODES,
   type NoteLineNumbers,
 } from "@/lib/globalStates"
+import { animationsAttribute } from "@/lib/isReducedMotion"
 import { parseKeyboardOptions } from "@/lib/keyboard-prefs"
 import { DEFAULT_ONEKO_OPTIONS } from "@/lib/oneko"
+import { pageFromPathname } from "@/lib/pages"
 import { safeLocalStorage } from "@/lib/safe-storage"
 import {
   DEFAULT_SHORTCUTS,
@@ -105,8 +108,6 @@ function loadNoteLineNumbers(): NoteLineNumbers {
     ? (raw as NoteLineNumbers)
     : "off"
 }
-
-const ANIMATION_STORAGE_KEY = "kangaflow:animations"
 
 function isAnimationPref(value: string | null): value is AnimationPref {
   return value != null && (ANIMATION_PREFS as readonly string[]).includes(value)
@@ -305,7 +306,7 @@ const DEFAULT_GLOBAL_STATES: GlobalStatesContextValue = {
   isAlarmOpen: false,
   isCalendarOpen: false,
   isCommandPaletteOpen: false,
-  isHelloEffectAnimationComplete: false,
+  isIntroComplete: false,
   isJavascriptFlipTechIconFlipped: false,
   isKeyboardOpen: false,
   isLoggedIn: "hidden",
@@ -328,7 +329,7 @@ const DEFAULT_GLOBAL_STATES: GlobalStatesContextValue = {
   setIsAlarmOpen: () => {},
   setIsCalendarOpen: () => {},
   setIsCommandPaletteOpen: () => {},
-  setIsHelloEffectAnimationComplete: () => {},
+  setIsIntroComplete: () => {},
   setIsJavascriptFlipTechIconFlipped: () => {},
   setIsKeyboardOpen: () => {},
   setIsLoggedIn: () => {},
@@ -371,9 +372,14 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
   const theme = isTheme(resolvedTheme) ? resolvedTheme : DEFAULT_THEME
   const toggleTheme = useThemeTransition(setTheme)
 
+  const currentPath = usePathname() as AppPath
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false)
-  const [isHelloEffectAnimationComplete, setIsHelloEffectAnimationComplete] =
-    useState(false)
+  // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+  // Lazy, from the route: the prerendered home page already contains the title
+  // screen, and no other page flashes it for a frame before an effect runs.
+  const [isIntroComplete, setIsIntroComplete] = useState(
+    () => pageFromPathname(currentPath) !== "home"
+  )
   const [isJavascriptFlipTechIconFlipped, setIsJavascriptFlipTechIconFlipped] =
     useState(false)
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
@@ -389,14 +395,12 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
   const [terminalFile, setTerminalFile] = useState<string | null>(null)
   const [globalMatrixOptions, setGlobalMatrixOptions] =
     useState<MatrixOptions | null>(null)
-  const currentPath = usePathname() as AppPath
 
+  // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+  // Leaving home closes the title screen (it never reopens on its own when you
+  // come back: only a fresh load or Settings → Title screen replays it).
   useEffect(() => {
-    const rest = currentPath
-      .replace(/^\/(?:en|ja)(?=\/|$)/, "")
-      .replace(/\/$/, "")
-    const isHome = rest === ""
-    if (!isHome) return setIsHelloEffectAnimationComplete(true)
+    if (pageFromPathname(currentPath) !== "home") setIsIntroComplete(true)
   }, [currentPath])
   // Persisted settings start at their SSR-safe defaults, then hydrate from
   // localStorage after mount (reading storage during render would mismatch the
@@ -541,22 +545,19 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
     }
   }, [hydrated, noteLineNumbers])
 
-  // Persist the animation preference and mirror the *resolved* state onto a
-  // <html data-animations> attribute so the CSS kill-switch (globals.css) can
-  // neutralise CSS transitions/animations too, not just motion/react.
+  // Persist the animation preference and mirror the *resolved* state onto
+  // <html data-animations>: "off" feeds the CSS kill-switch (globals.css) so
+  // CSS motion stops too, not just motion/react; "on" lets an explicit "On"
+  // beat the OS reduce setting there.
   useEffect(() => {
     if (hydrated) {
       safeLocalStorage.setItem(ANIMATION_STORAGE_KEY, animationPref)
     }
     const media = window.matchMedia("(prefers-reduced-motion: reduce)")
     const apply = () => {
-      const off =
-        animationPref === "off" || (animationPref === "system" && media.matches)
-      if (off) {
-        document.documentElement.dataset.animations = "off"
-      } else {
-        delete document.documentElement.dataset.animations
-      }
+      const value = animationsAttribute(animationPref, media.matches)
+      if (value === null) delete document.documentElement.dataset.animations
+      else document.documentElement.dataset.animations = value
     }
     apply()
     media.addEventListener("change", apply)
@@ -574,7 +575,7 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
       isAlarmOpen,
       isCalendarOpen,
       isCommandPaletteOpen,
-      isHelloEffectAnimationComplete,
+      isIntroComplete,
       isJavascriptFlipTechIconFlipped,
       isKeyboardOpen,
       isLoggedIn,
@@ -597,7 +598,7 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
       setIsAlarmOpen,
       setIsCalendarOpen,
       setIsCommandPaletteOpen,
-      setIsHelloEffectAnimationComplete,
+      setIsIntroComplete,
       setIsJavascriptFlipTechIconFlipped,
       setIsKeyboardOpen,
       setIsLoggedIn,
@@ -640,7 +641,7 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
       isAlarmOpen,
       isCalendarOpen,
       isCommandPaletteOpen,
-      isHelloEffectAnimationComplete,
+      isIntroComplete,
       isJavascriptFlipTechIconFlipped,
       isKeyboardOpen,
       isLoggedIn,

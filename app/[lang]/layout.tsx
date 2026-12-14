@@ -3,7 +3,10 @@ import { notFound } from "next/navigation"
 
 import { RootDocument } from "@/app/root-document"
 import { AchievementToast } from "@/components/achievement-toast"
+import { EnvironmentNudge } from "@/components/environment-nudge"
 import { HintOverlay } from "@/components/hint-overlay"
+import { IntroCurtain } from "@/components/intro/intro-curtain"
+import { TitleIntro } from "@/components/intro/title-intro"
 import { Neko } from "@/components/neko"
 import { SettingsDialog } from "@/components/settings-dialog"
 import { SfxSync } from "@/components/sfx-sync"
@@ -51,7 +54,7 @@ export default async function LangLayout({
           <ZOrderProvider>
             <NotificationsProvider>
               <AchievementsProvider>
-                <div className="relative min-h-screen pb-28 sm:pb-0">
+                <IntroCurtain className="relative min-h-screen pb-28 sm:pb-0">
                   <ThemeBackground />
                   <SiteHeader />
                   {children}
@@ -66,7 +69,9 @@ export default async function LangLayout({
                   {/* Global: the settings-title N (and the terminal's `oneko`)
                     summon the cat on every page, not just the environment. */}
                   <Neko />
-                </div>
+                  <EnvironmentNudge />
+                </IntroCurtain>
+                <TitleIntro />
               </AchievementsProvider>
             </NotificationsProvider>
           </ZOrderProvider>

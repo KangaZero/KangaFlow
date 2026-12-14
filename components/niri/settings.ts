@@ -35,9 +35,10 @@ export const WALLPAPERS = [
 ] as const
 export type WallpaperId = (typeof WALLPAPERS)[number]
 
-// Desktop skin: "default" is the noctalia glass look; "kangaflow" restyles the
-// same UI in the site's slab language (components/niri/skin-kangaflow.css).
-export const ENV_SKINS = ["default", "kangaflow"] as const
+// Desktop skin: "kangaflow" (the default) restyles the desktop in the site's
+// slab language (components/niri/skin-kangaflow.css); "simple" is the plain
+// noctalia glass look underneath it.
+export const ENV_SKINS = ["kangaflow", "simple"] as const
 export type EnvSkin = (typeof ENV_SKINS)[number]
 
 export const BAR_POSITIONS = ["top", "bottom", "left", "right"] as const
@@ -211,7 +212,7 @@ export const DEFAULT_ENV_SETTINGS: EnvSettings = {
   },
   showStartingHint: true,
   showSystemMonitor: true,
-  skin: "default",
+  skin: "kangaflow",
   toastDuration: 5000,
   toastMaxStack: 3,
   toastPosition: "bottom-right",

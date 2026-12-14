@@ -36,8 +36,12 @@ export type AppPath = PageHref
 export type GlobalStatesContextValue = {
   isCommandPaletteOpen: boolean
   setIsCommandPaletteOpen: (state: boolean) => void
-  isHelloEffectAnimationComplete: boolean
-  setIsHelloEffectAnimationComplete: (state: boolean) => void
+  // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+  // Whether the home title screen is done (Enter / Esc). Ephemeral: every fresh
+  // load of home opens it; other pages start done. Settings → Display → Title
+  // screen sets it back to false to replay it over whatever page is open.
+  isIntroComplete: boolean
+  setIsIntroComplete: (state: boolean) => void
   isJavascriptFlipTechIconFlipped: boolean
   setIsJavascriptFlipTechIconFlipped: (state: boolean) => void
   // Settings dialog open state (ephemeral — not persisted).

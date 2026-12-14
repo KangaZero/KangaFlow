@@ -1,9 +1,9 @@
 "use client"
 // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
 
-import { motion, useReducedMotion } from "motion/react"
-
+import { motion } from "motion/react"
 import { SplittingText } from "@/components/animate-ui/primitives/texts/splitting"
+import { useOsReducedMotion } from "@/lib/hooks/use-os-reduced-motion"
 import { isReducedMotion } from "@/lib/isReducedMotion"
 import { navPositionLabel, type PageName, positionLabel } from "@/lib/pages"
 import { cn } from "@/lib/utils"
@@ -48,7 +48,7 @@ export function PageHeader({
 }: PageHeaderProps) {
   const { locale } = useLocale()
   const { animationPref } = useGlobalStates()
-  const reduced = isReducedMotion(animationPref, useReducedMotion())
+  const reduced = isReducedMotion(animationPref, useOsReducedMotion())
   const position = section
     ? positionLabel(section.index, section.total)
     : page

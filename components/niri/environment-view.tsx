@@ -42,6 +42,7 @@ import type { AppId, NiriWindow } from "@/components/niri/types"
 import { WallpaperBackground } from "@/components/niri/wallpaper-background"
 import { WallpaperDialog } from "@/components/niri/wallpaper-dialog"
 import { DraggableWindow } from "@/components/widgets/draggable-window"
+import { NUDGE_FLAG_ON, NUDGE_STORAGE_KEYS } from "@/lib/environment-nudge"
 import { useStoredString } from "@/lib/hooks/use-safe-storage"
 import { isReducedMotion } from "@/lib/isReducedMotion"
 import {
@@ -61,6 +62,7 @@ import {
 } from "@/lib/niri-overview"
 import { loadNiriState, saveNiriState } from "@/lib/niri-persistence"
 import { hrefForRoute, PAGE } from "@/lib/pages"
+import { safeLocalStorage } from "@/lib/safe-storage"
 import { playSfx } from "@/lib/sfx/play"
 import { matrixToGlyphRain } from "@/lib/terminal/cmatrix"
 import { SOURCE_FILES } from "@/lib/terminal/source"
@@ -411,6 +413,13 @@ export function EnvironmentView() {
   const pathname = usePathname()
   const reduceMotion = useReducedMotion()
 
+  // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+  // The home page's neko nudge (components/environment-nudge) points here:
+  // once the page has been seen, it stops for good.
+  useEffect(() => {
+    safeLocalStorage.setItem(NUDGE_STORAGE_KEYS.visited, NUDGE_FLAG_ON)
+  }, [])
+
   const [state, dispatch] = useReducer(niriReducer, undefined, initialNiriState)
   const {
     envSettings: settings,
@@ -421,6 +430,7 @@ export function EnvironmentView() {
     globalMatrixRunning,
     setGlobalMatrixOptions,
     animationPref,
+    isIntroComplete,
   } = useGlobalStates()
   // App animation preference + OS setting (drives the overview zoom / bar).
   const reduced = isReducedMotion(animationPref, reduceMotion)
@@ -613,6 +623,8 @@ export function EnvironmentView() {
   // tiling binds are intercepted (preventDefault + stopPropagation) before the
   // focused window's app sees them. Non-bind keys fall through to the app.
   useEffect(() => {
+    // The title screen (Settings → Replay) owns the keyboard while it is open.
+    if (!isIntroComplete) return
     function onKey(event: KeyboardEvent) {
       const key = event.key.toLowerCase()
       // While the global (desktop) cmatrix rain runs, `q` and Ctrl-C are
@@ -694,6 +706,7 @@ export function EnvironmentView() {
     activeId,
     globalMatrixRunning,
     setGlobalMatrixOptions,
+    isIntroComplete,
   ])
 
   const launch = (app: AppId) => {
@@ -816,7 +829,7 @@ export function EnvironmentView() {
                 "--primary": ACCENT_COLORS[settings.accent],
                 "--qa-hi": ACCENT_COLORS[settings.accent],
               }),
-          // Read by the KangaFlow skin's window frames (Default keeps the
+          // Read by the KangaFlow skin's window frames (Simple keeps the
           // tiles' fixed rounded-lg).
           "--env-window-radius": `${settings.windowRadius}px`,
         } as CSSProperties
@@ -1020,7 +1033,7 @@ export function EnvironmentView() {
                                   </span>
                                   {/* Real buttons (they were bare icons with
                                       onClick: no keyboard access, no name).
-                                      Unstyled here, so Default looks the
+                                      Unstyled here, so Simple looks the
                                       same; the KangaFlow skin draws keycaps. */}
                                   <button
                                     aria-label={translate(

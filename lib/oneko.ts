@@ -5,91 +5,25 @@
 //   Original:  https://github.com/adryd325/oneko.js
 //   Ported from the lots-o-nekos fork: https://github.com/raynepaws/lots-o-nekos
 //
-// The sprite sheet is an 8x4 grid of `size`-px tiles (256x128 at size 32). Each
-// cell is a [col, row] pair as NEGATIVE multiples of `size`, matching CSS
-// background-position (which shifts the image up/left to reveal a tile).
-// Multi-frame animations cycle through their cell array.
-import onekoSrc from "@/assets/oneko/default.png"
+// The sprite sheet (lib/oneko-sprites) is an 8x4 grid of `size`-px tiles
+// (256x128 at size 32).
+import {
+  type Direction,
+  type IdleAnimation,
+  ONEKO_SHEET_GRID,
+  ONEKO_SPRITE_SHEET,
+  type SpriteName,
+  spriteCell,
+} from "@/lib/oneko-sprites"
 
 // Single source for `oneko version` (lib/terminal/oneko reads it from here).
 export const ONEKO_VERSION = "1.0.0"
 
-export type Direction = "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW"
-
-export type IdleAnimation =
-  | "sleeping"
-  | "scratchSelf"
-  | "scratchWallN"
-  | "scratchWallE"
-  | "scratchWallS"
-  | "scratchWallW"
-
-export type SpriteName = Direction | IdleAnimation | "idle" | "alert" | "tired"
-
-type Cell = readonly [col: number, row: number]
-
-const SPRITE_SETS: Record<SpriteName, readonly Cell[]> = {
-  alert: [[-7, -3]],
-  E: [
-    [-3, 0],
-    [-3, -1],
-  ],
-  idle: [[-3, -3]],
-  N: [
-    [-1, -2],
-    [-1, -3],
-  ],
-  NE: [
-    [0, -2],
-    [0, -3],
-  ],
-  NW: [
-    [-1, 0],
-    [-1, -1],
-  ],
-  S: [
-    [-6, -3],
-    [-7, -2],
-  ],
-  SE: [
-    [-5, -1],
-    [-5, -2],
-  ],
-  SW: [
-    [-5, -3],
-    [-6, -1],
-  ],
-  scratchSelf: [
-    [-5, 0],
-    [-6, 0],
-    [-7, 0],
-  ],
-  scratchWallE: [
-    [-2, -2],
-    [-2, -3],
-  ],
-  scratchWallN: [
-    [0, 0],
-    [0, -1],
-  ],
-  scratchWallS: [
-    [-7, -1],
-    [-6, -2],
-  ],
-  scratchWallW: [
-    [-4, 0],
-    [-4, -1],
-  ],
-  sleeping: [
-    [-2, 0],
-    [-2, -1],
-  ],
-  tired: [[-3, -2]],
-  W: [
-    [-4, -2],
-    [-4, -3],
-  ],
-}
+export type {
+  Direction,
+  IdleAnimation,
+  SpriteName,
+} from "@/lib/oneko-sprites"
 
 const DEFAULT_IDLE_ANIMATIONS: readonly IdleAnimation[] = [
   "sleeping",
@@ -117,7 +51,7 @@ export const DEFAULT_ONEKO_OPTIONS: Omit<Required<OnekoOptions>, "element"> = {
   size: 32,
   skipAlertAnimation: true,
   sleepDuration: 30,
-  source: onekoSrc.src,
+  source: ONEKO_SPRITE_SHEET,
   speechChance: 0.5,
   speechClassName: "oneko-speech",
   speechMessages: [], //Set at /components/neko.tsx as it needs `useLocale` provider
@@ -310,7 +244,7 @@ export class Oneko extends EventTarget {
 
     Object.assign(this.element.style, {
       backgroundImage: `url(${this.source})`,
-      backgroundSize: `${this.size * 8}px`,
+      backgroundSize: `${this.size * ONEKO_SHEET_GRID.columns}px`,
       height: `${this.size}px`,
       imageRendering: "pixelated",
       // "auto" (not "none") so the cat can receive its click handler; the
@@ -584,12 +518,8 @@ export class Oneko extends EventTarget {
   }
 
   private setSprite(name: SpriteName, frame: number): void {
-    const set = SPRITE_SETS[name]
-    const cell = set[frame % set.length]
-    if (!cell) {
-      return
-    }
-    this.element.style.backgroundPosition = `${cell[0] * this.size}px ${cell[1] * this.size}px`
+    const [column, row] = spriteCell(name, frame)
+    this.element.style.backgroundPosition = `${column * this.size}px ${row * this.size}px`
   }
 
   private resetIdleAnimation(): void {

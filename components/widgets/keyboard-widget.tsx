@@ -155,6 +155,7 @@ export function KeyboardWidget(): React.JSX.Element | null {
     envSettings,
     setEnvSettings,
     animationPref,
+    isIntroComplete,
   } = useGlobalStates()
   const { translate } = useLocale()
   const reduce = isReducedMotion(animationPref, useReducedMotion())
@@ -288,7 +289,8 @@ export function KeyboardWidget(): React.JSX.Element | null {
   // Esc restores the frame (capture phase, so a field's own Esc handling can't
   // swallow it first). Only while frameless — otherwise Esc is left alone.
   useEffect(() => {
-    if (!(isKeyboardOpen && frameless)) return
+    // The title screen owns Esc while it is open.
+    if (!(isKeyboardOpen && frameless && isIntroComplete)) return
     const onKeyDown = (event: globalThis.KeyboardEvent): void => {
       if (event.key !== "Escape") return
       event.preventDefault()
@@ -296,7 +298,7 @@ export function KeyboardWidget(): React.JSX.Element | null {
     }
     window.addEventListener("keydown", onKeyDown, true)
     return () => window.removeEventListener("keydown", onKeyDown, true)
-  }, [isKeyboardOpen, frameless, showFrame])
+  }, [isKeyboardOpen, frameless, isIntroComplete, showFrame])
 
   // ── open / close / dock ──
   const close = (): void => {

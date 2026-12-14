@@ -265,7 +265,6 @@ into the repo, external data and services, fonts, and assets.
 | [React Bits](https://reactbits.dev/)                                                                                  | MIT + Commons Clause | `Carousel`, `BorderGlow`, `Counter`, `ElasticSlider`, `LightRays`, `Particles`, `PixelBlast`, the PillNav-style dock in `site-header`, the rolling `locale-transition` |
 | [animate.css](https://github.com/animate-css/animate.css)                                                             | MIT                  | `components/bounceIn.css`                                                                                                                                              |
 | [oneko.js](https://github.com/adryd325/oneko.js) + the [lots-o-nekos](https://github.com/raynepaws/lots-o-nekos) fork | MIT                  | `lib/oneko.ts`, `assets/oneko/default.png` — sprite from the original _Neko_ by Masayuki Koba                                                                          |
-| [KanjiVG](https://github.com/KanjiVG/kanjivg)                                                                         | CC BY-SA 3.0         | stroke paths in `components/ui/apple-hello-effect.tsx`                                                                                                                 |
 
 > [!NOTE]
 > **Commons Clause** (animate-ui, React Bits) permits personal and commercial
@@ -290,6 +289,15 @@ into the repo, external data and services, fonts, and assets.
 | [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts) (Symbols Only)      | MIT         | terminal / fastfetch glyphs  |
 
 ### Audio
+
+The home title screen's waltz (`public/audio/intro-waltz.m4a`) is an original
+Liszt-style paraphrase on J. Strauss II, _Wein, Weib und Gesang_ Op. 333
+(public domain), rendered offline with the
+[Salamander Grand Piano V3](https://github.com/sfzinstruments/SalamanderGrandPiano)
+samples by Alexander Holm,
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) (changes: rendered
+through a synthetic hall reverb, loudness-normalised). How to re-render it:
+[`scripts/intro-music/`](./scripts/intro-music/README.md).
 
 Media-player tracks in `public/tracks/` are third-party recordings, included for
 demonstration and not relicensed:

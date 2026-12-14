@@ -15,7 +15,6 @@
 // visitor lands on their hand. Drag + keyboard reordering live in
 // hooks/use-card-hand (shared with the achievement table).
 
-import { useReducedMotion } from "motion/react"
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
@@ -35,6 +34,7 @@ import { TradingCard } from "@/components/projects/trading-card"
 import { Kbd } from "@/components/ui/kbd"
 import { useCardHand } from "@/hooks/use-card-hand"
 import { useElementSize } from "@/hooks/use-element-size"
+import { useOsReducedMotion } from "@/lib/hooks/use-os-reduced-motion"
 import { isReducedMotion } from "@/lib/isReducedMotion"
 import {
   DEFAULT_CARD_ORDER,
@@ -86,7 +86,7 @@ function isFrameHandle(event: ReactPointerEvent<HTMLElement>): boolean {
 export function ProjectCards() {
   const { translate } = useLocale()
   const { animationPref } = useGlobalStates()
-  const reduced = isReducedMotion(animationPref, useReducedMotion())
+  const reduced = isReducedMotion(animationPref, useOsReducedMotion())
 
   const [phase, setPhase] = useState<Phase>("sealed")
   const [revealed, setRevealed] =

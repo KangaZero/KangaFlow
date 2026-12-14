@@ -8,6 +8,7 @@
 
 import type { UnlockFx } from "@/components/achievement-unlock-fx"
 import { revealPlan } from "@/lib/achievement-reveal"
+import { rarityLevel } from "@/lib/achievement-unlock"
 import { type Rarity, rarityColorVar } from "@/lib/achievements"
 import { playSfx } from "@/lib/sfx/play"
 
@@ -91,4 +92,82 @@ export async function playRevealSequence(
     y: rect.top + rect.height / 2,
   })
   playSfx(rarity === "mythic" ? "unlock-mythic" : "card-reveal")
+}
+
+export type SilhouetteLayers = {
+  /** The index tile: gets the closing flash. */
+  tile: HTMLElement
+  /** The card art: black silhouette, then floods to full colour. */
+  art: Element
+  /** The light burst behind the art (a conic ray fan). */
+  rays: HTMLElement
+}
+
+const SILHOUETTE = "brightness(0)"
+
+/**
+ * The index tile's reveal, a "who's that…?" beat: a light burst fans open
+ * behind the art held as a black silhouette, the silhouette pulses, then
+ * floods with light into full colour as sparks fly. Same rules as the card
+ * reveal: Web Animations awaited stage by stage, nothing persisting except
+ * end states that equal the resting style (brightness(1), scale 1).
+ */
+export async function playSilhouetteReveal(
+  { tile, art, rays }: SilhouetteLayers,
+  rarity: Rarity,
+  fx: UnlockFx
+): Promise<void> {
+  const plan = revealPlan(rarity)
+
+  // 1 · Light: rays open and turn behind the silhouette, which rises and
+  // pulses once. Charge length tracks rarity like the card's shake.
+  const holdMs = plan.chargeMs + 300
+  playSfx("card-flip")
+  rays.animate(
+    [
+      { opacity: 0, scale: 0.3 },
+      { opacity: 1, scale: 1 },
+    ],
+    { duration: 320, easing: "ease-out", fill: "forwards" }
+  )
+  rays.animate([{ rotate: "0deg" }, { rotate: "200deg" }], {
+    duration: holdMs + 900,
+    easing: "linear",
+    fill: "forwards",
+  })
+  await art.animate(
+    [
+      { filter: SILHOUETTE, opacity: 0, scale: 0.4 },
+      { filter: SILHOUETTE, offset: 0.35, opacity: 1, scale: 1.05 },
+      { filter: SILHOUETTE, offset: 0.7, opacity: 1, scale: 0.97 },
+      { filter: SILHOUETTE, opacity: 1, scale: 1 },
+    ],
+    { duration: holdMs, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }
+  ).finished
+
+  // 2 · Reveal: overexposed white, settling to the real colours.
+  const rect = tile.getBoundingClientRect()
+  fx.sparks(
+    rect.left + rect.width / 2,
+    rect.top + rect.height / 2,
+    fx.resolveColor(rarityColorVar(rarity)),
+    10 + rarityLevel(rarity) * 4
+  )
+  playSfx(rarity === "mythic" ? "unlock-mythic" : "card-reveal")
+  tile.animate([{ filter: "brightness(1.7)" }, { filter: "brightness(1)" }], {
+    duration: 500,
+    easing: "ease-out",
+  })
+  await art.animate(
+    [
+      { filter: SILHOUETTE, scale: 1 },
+      { filter: "brightness(4)", offset: 0.25, scale: 1.25 },
+      { filter: "brightness(1)", scale: 1 },
+    ],
+    { duration: 600, easing: "ease-out" }
+  ).finished
+  await rays.animate([{ opacity: 1 }, { opacity: 0 }], {
+    duration: 260,
+    fill: "forwards",
+  }).finished
 }

@@ -8,6 +8,7 @@ import localFont from "next/font/local"
 import type { ReactNode } from "react"
 
 import "@/app/globals.css"
+import { ANIMATIONS_BOOT_SCRIPT } from "@/lib/animations-boot"
 import type { Locale } from "@/lib/i18n"
 import { cn } from "@/lib/utils"
 import { ThemeProvider } from "@/providers/theme-provider"
@@ -72,6 +73,12 @@ export function RootDocument({
       lang={lang}
       suppressHydrationWarning
     >
+      <head>
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: a build-time constant (lib/animations-boot), no user input; it must be a blocking inline script to run before first paint.
+          dangerouslySetInnerHTML={{ __html: ANIMATIONS_BOOT_SCRIPT }}
+        />
+      </head>
       <body>
         <ThemeProvider>{children}</ThemeProvider>
       </body>

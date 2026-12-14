@@ -106,11 +106,27 @@
   margin: 0;
   color: var(--muted-foreground);
   font-size: 0.6875rem;
+  transition:
+    opacity 0.18s ease,
+    visibility 0.18s;
 }
 .tc-legend span {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+}
+.tc-section[data-reduced="true"] .tc-legend {
+  transition: none;
+}
+/* The key legend only means something while the hand has KEYBOARD focus.
+   :focus-visible, not :focus-within: clicking a card focuses its button
+   (and the reveal hands focus to the SSR card from script), which kept the
+   legend up for pointer users who never pressed a key. visibility (not
+   display) keeps its row reserved, so the reseal button below does not
+   jump as focus comes and goes. */
+.tc-section:not(:has(.tc-hand :focus-visible)) .tc-legend {
+  visibility: hidden;
+  opacity: 0;
 }
 
 /* Reseal: a settings pause-menu row (skewed slab, gold slab shadow,
