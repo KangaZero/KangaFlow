@@ -1,9 +1,10 @@
 /* [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
    The home title screen ("M · Straight to the menu", html-ui-plan round 15).
    Built only from the site's slab parts: lead = env greeting lead tab, name =
-   pause-menu title letters, credit = lock-screen date line, band = pause-menu
-   backdrop, Enter = pause-menu tab, legend = pause-menu legend, keycaps + deck =
-   the KangaFlow env skin. Tokens: --qa-* and --intro-* (app/globals.css),
+   pause-menu title letters, credit = lock-screen date line, Enter = pause-menu
+   tab, legend = pause-menu legend, keycaps + deck = the KangaFlow env skin.
+   Behind them, the scene (intro-scene.tsx, html-ui-plan "E1 · Staff"). Tokens:
+   --qa-* and --intro-* (app/globals.css; the intro pair follows the theme),
    --kf-* and the easings (components/ui/slab-motion.css).
 
    Everything hangs off .title-intro: a <dialog> server-rendered `open` (fixed,
@@ -30,7 +31,7 @@
   border: 0;
   overflow: hidden;
   container-type: inline-size;
-  color-scheme: dark;
+  color-scheme: light;
   color: var(--intro-ink);
   background: var(--intro-slab);
   cursor: default;
@@ -45,31 +46,237 @@
     background: var(--intro-slab);
   }
 
-  /* ── Backdrop band: halftone dots + a diagonal slab (pause-menu backdrop) ── */
-  & .band {
+  /* ── Scene (intro-scene.tsx): the still pose; its loops are in the motion
+        layer. Only the motifs reach --intro-bg-amount: the figure is the
+        subject, not texture. ── */
+  & .scene {
+    /* Tunables (html-ui-plan E, "default" preset). */
+    --intro-bg-amount: 0.6;
+    --intro-bg-speed: 1;
+    --intro-swell-amount: 0.35;
+    /* Light: an ink-wash figure that turns to the accent by the waist. */
+    --fig-top: color-mix(in oklab, var(--qa-ink) 92%, transparent);
+    --fig-mid: color-mix(in oklab, var(--qa-hi) 70%, transparent);
+    --fig-halo: color-mix(in oklab, var(--qa-hi) 55%, transparent);
+    --fig-halo-opacity: 0.3;
+    --fig-lines: linear-gradient(black, black);
+
     position: absolute;
     inset: 0;
-    z-index: 1;
+    z-index: 0;
+    overflow: hidden;
+    isolation: isolate;
     pointer-events: none;
-    background:
-      radial-gradient(
-        circle at 1px 1px,
-        color-mix(in oklab, var(--qa-hi) 35%, transparent) 1.2px,
-        transparent 1.6px
-      )
-      0 0 / 9px 9px,
-      linear-gradient(
-        115deg,
-        transparent 0 33%,
-        color-mix(in oklab, var(--intro-slab) 86%, transparent) 33% 67%,
-        transparent 67%
-      );
-    mask: linear-gradient(
-      115deg,
-      transparent 0 33%,
-      black 33% 67%,
-      transparent 67%
+  }
+
+  & .scene > * {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Holds the watercolour <filter>; takes no room. */
+  & .e-defs {
+    inline-size: 0;
+    block-size: 0;
+  }
+
+  /* Shaded toward the ink on the motif side, tinted by the accent behind the
+     figure: paper in light, slab in dark, mantle in terminal. */
+  & .e-ground {
+    background: linear-gradient(
+      var(--ground-angle, 100deg),
+      color-mix(in oklab, var(--qa-slab) 90%, var(--qa-ink)),
+      var(--qa-slab) 48%,
+      color-mix(in oklab, var(--qa-slab) 88%, var(--qa-hi))
     );
+  }
+
+  /* Faint motifs on the side away from the figure, kept off the staff. */
+  & .e-motifs {
+    color: color-mix(in oklab, var(--intro-ink) 9%, transparent);
+    opacity: var(--intro-bg-amount);
+    mask:
+      linear-gradient(var(--fade-angle, 90deg), black 0 26%, transparent 62%),
+      linear-gradient(0deg, transparent 0 22%, black 36%);
+    mask-composite: intersect;
+  }
+
+  /* Two identical tiles stacked; the strip rises one tile, so it loops. */
+  & .e-strip {
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: 200%;
+  }
+
+  & .e-tile {
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: 50%;
+  }
+
+  & .e-tile + .e-tile {
+    inset-block-start: 50%;
+  }
+
+  & .mo {
+    --unit: clamp(44px, 6.5cqi, 96px);
+
+    position: absolute;
+    inset-block-start: var(--y);
+    inset-inline-start: var(--x);
+    inline-size: calc(var(--s) * var(--unit));
+    block-size: auto;
+    direction: ltr;
+    overflow: visible;
+    rotate: var(--r);
+  }
+
+  & .mo-text {
+    inline-size: auto;
+    font: italic 800 calc(var(--s) * var(--unit)) / 1 var(--font-heading);
+    letter-spacing: -0.04em;
+  }
+
+  & .mo-signature {
+    aspect-ratio: 2;
+    background: currentColor;
+    mask: var(--sig-mask) center / contain no-repeat;
+  }
+
+  /* lucide's notes are outlines; the heads are filled, as written. */
+  & :is(.mo, .nt) circle {
+    fill: currentColor;
+  }
+
+  /* The staff box carries room above and below the lines, so the notes'
+     stems are not cut by its edge-fade mask. */
+  & .e-staff {
+    --gap: clamp(8px, 1.1cqi, 14px);
+    --pad: calc(var(--gap) * 2.5);
+
+    inset: auto 0 calc(9% - var(--pad));
+    block-size: calc(var(--gap) * 4 + 1.5px + var(--pad) * 2);
+    padding-block: var(--pad);
+    color: color-mix(in oklab, var(--intro-ink) 20%, transparent);
+    background: repeating-linear-gradient(
+        currentColor 0 1.5px,
+        transparent 0 var(--gap)
+      )
+      content-box;
+    mask: linear-gradient(
+      90deg,
+      transparent,
+      black 10%,
+      black 90%,
+      transparent
+    );
+  }
+
+  /* --intro-swell: 1 at rest; while the music plays, its loudness (0–1). The
+     notes settle and fade a little when it is quiet. */
+  & .e-notes {
+    --intro-swell: 1;
+
+    position: absolute;
+    inset: var(--pad) 0;
+    opacity: calc(
+      1 -
+      var(--intro-swell-amount) *
+      0.5 *
+      (1 - var(--intro-swell))
+    );
+    translate: 0
+      calc((1 - var(--intro-swell)) * var(--intro-swell-amount) * 8px);
+  }
+
+  /* Two tiles side by side; the track slides one tile, so it loops. */
+  & .e-notes-track {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    inline-size: 200%;
+  }
+
+  & .e-notes-tile {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    inline-size: 50%;
+  }
+
+  & .e-notes-tile + .e-notes-tile {
+    left: 50%;
+  }
+
+  /* --p: staff position in half-steps from the top line; the head sits 3/4
+     down the glyph's 24-unit box. */
+  & .nt {
+    --size: calc(var(--gap) * 2.8);
+
+    position: absolute;
+    top: calc(var(--p) * var(--gap) / 2 - var(--size) * 0.75);
+    left: var(--x);
+    inline-size: var(--size);
+    block-size: auto;
+    color: color-mix(in oklab, var(--intro-ink) 42%, transparent);
+  }
+
+  & .nt.hi {
+    color: var(--qa-hi);
+  }
+
+  & .e-subject {
+    inset: auto;
+    inset-block-end: 0;
+    inset-inline-end: 3%;
+    block-size: min(76%, 56cqi);
+    aspect-ratio: 1;
+  }
+
+  /* Watercolour edges: the displacement filter sits on the wrapper, so it
+     runs AFTER the children's silhouette masks (an element is filtered, then
+     clipped, then masked). The wrapper's own mask is the waist-deep fade and
+     the ink-in reveal. */
+  & .e-figure {
+    position: absolute;
+    inset: 0;
+    filter: var(--fig-filter);
+    mask:
+      linear-gradient(to top, black 40%, transparent 60%) 0 100% / 100% 250%
+      no-repeat;
+  }
+
+  & .e-figure i {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Second mask layer = the theme's line pattern (solid except terminal). */
+  & .e-figure .ink {
+    background: linear-gradient(
+      to bottom,
+      var(--fig-top) 30%,
+      var(--fig-mid) var(--fig-mid-at, 76%),
+      transparent var(--fig-end, 94%)
+    );
+    mask:
+      var(--fig-mask) 50% 100% / contain no-repeat,
+      var(--fig-lines);
+    mask-composite: intersect;
+  }
+
+  /* The halo: blurred on the parent, masked on the child, so it spills. */
+  & .e-figure .bloom {
+    filter: blur(16px);
+    opacity: var(--fig-halo-opacity);
+  }
+
+  & .e-figure .bloom::before {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: var(--fig-halo);
+    mask: var(--fig-mask) 50% 100% / contain no-repeat;
   }
 
   /* ── Type layer ── */
@@ -261,7 +468,8 @@
     border-radius: 0;
     font: italic 800 11px / 1 var(--font-mono);
     color: var(--intro-ink);
-    background: color-mix(in oklab, var(--intro-slab) 70%, transparent);
+    /* Near-opaque, like the deck: the keycaps sit over the figure's glow. */
+    background: color-mix(in oklab, var(--intro-slab) 90%, transparent);
     cursor: pointer;
     transform: skewX(var(--kf-skew));
   }
@@ -277,6 +485,31 @@
   &[data-motion-paused] * {
     animation-play-state: paused;
   }
+}
+
+/* ── The scene per theme. The slab and ink already follow the theme (the
+      --intro-* pair points at --qa-*); the figure gets its own look. The
+      theme class sits on <html>. ── */
+:root:is(.dark, .terminal) .title-intro {
+  color-scheme: dark;
+}
+
+/* Dark: backlit. The figure is darker than the ground and the accent rims
+   it, like someone standing in front of a lit window. */
+:root.dark .title-intro .scene {
+  --fig-top: color-mix(in oklab, black 55%, var(--qa-slab));
+  --fig-mid: color-mix(in oklab, var(--qa-hi) 35%, var(--qa-slab));
+  --fig-halo: var(--qa-hi);
+  --fig-halo-opacity: 0.6;
+}
+
+/* Terminal: phosphor. The figure is drawn in scanlines of the accent. */
+:root.terminal .title-intro .scene {
+  --fig-top: var(--qa-hi);
+  --fig-mid: color-mix(in oklab, var(--qa-hi) 55%, transparent);
+  --fig-halo: var(--qa-hi);
+  --fig-halo-opacity: 0.4;
+  --fig-lines: repeating-linear-gradient(black 0 2px, transparent 2px 4px);
 }
 
 /* ── Music deck: the env media player in the KangaFlow skin.
@@ -351,7 +584,7 @@
   & .deck-no {
     font: 800 10px / 1 var(--font-mono);
     font-variant-numeric: tabular-nums;
-    color: var(--qa-gold);
+    color: var(--qa-gold-ink);
   }
 
   & .deck-seek {
@@ -373,7 +606,7 @@
     inset-inline-start: var(--x);
     inline-size: 2px;
     block-size: 5px;
-    background: var(--qa-gold);
+    background: var(--qa-gold-ink);
   }
 
   & .deck-time {
@@ -567,7 +800,7 @@
   & output {
     font: 800 11px / 1 var(--font-mono);
     font-variant-numeric: tabular-nums;
-    color: var(--qa-gold);
+    color: var(--qa-gold-ink);
   }
 }
 
@@ -644,7 +877,7 @@
 
   & button[aria-current="true"] :is(.n, .t) {
     font-weight: 800;
-    color: var(--qa-gold);
+    color: var(--qa-gold-ink);
   }
 
   & .deck-credit {
@@ -671,20 +904,17 @@
       left; the deck sits in the middle of the screen (no EN stagger offset:
       truly centred). ── */
 .title-intro:lang(ja) {
-  & .band {
-    background:
-      radial-gradient(
-        circle at 1px 1px,
-        color-mix(in oklab, var(--qa-hi) 35%, transparent) 1.2px,
-        transparent 1.6px
-      )
-      0 0 / 9px 9px,
-      linear-gradient(
-        100deg,
-        color-mix(in oklab, var(--intro-slab) 86%, transparent) 0 40%,
-        transparent 40%
-      );
-    mask: linear-gradient(100deg, black 0 40%, transparent 40%);
+  /* The title stands on the right, so the figure moves left and the motifs
+     take the right-hand side (the scene reads these). */
+  --ground-angle: 260deg;
+  --fade-angle: 270deg;
+
+  & .e-motifs {
+    direction: rtl;
+  }
+
+  & .e-subject {
+    inset-inline: 8% auto;
   }
 
   & .menu {
@@ -746,9 +976,32 @@
     & .legend {
       display: none;
     }
+
+    /* The figure stands centred and larger, filling the free band under the
+       deck; it fades sooner, so the staff behind its waist still reads. */
+    & .e-subject {
+      --fig-mid-at: 50%;
+      --fig-end: 68%;
+
+      inset-inline: 0;
+      inline-size: min(82cqi, 340px);
+      block-size: auto;
+      margin-inline: auto;
+    }
   }
 
   .title-intro:lang(ja) {
+    /* The JA deck sits at the bottom: the figure and the staff stand above
+       it (the figure's faded torso tucks behind the deck). */
+    & .e-subject {
+      inset-inline: 0;
+      inset-block-end: 24%;
+    }
+
+    & .e-staff {
+      inset-block-end: calc(27% - var(--pad));
+    }
+
     & .title-ja {
       inset-block-start: 9%;
       inset-inline-end: 16px;
@@ -807,8 +1060,35 @@
       animation: intro-fade 0.6s calc(var(--bar) * 4) ease backwards;
     }
 
-    & .band {
-      animation: pm-wipe 0.45s var(--ease-wipe) backwards;
+    /* Scene: arrives with the credit (bar 4), so the title lands first; the
+       motifs drift up, the figure inks in from below, the staff draws in and
+       its notes flow right to left. */
+    & .scene {
+      animation: intro-fade 1.4s calc(var(--bar) * 4) ease backwards;
+    }
+
+    & .e-motifs {
+      animation: intro-fade 1.6s 0.5s ease backwards;
+    }
+
+    & .e-strip {
+      animation: intro-strip calc(90s / var(--intro-bg-speed)) linear infinite;
+    }
+
+    & .e-figure {
+      animation: intro-ink-in 2.6s 0.9s cubic-bezier(0.3, 0.6, 0.3, 1) backwards;
+    }
+
+    & .e-figure .bloom {
+      animation: intro-bloom 3.4s 0.9s ease-out backwards;
+    }
+
+    & .e-staff {
+      animation: intro-draw-x 1.2s 1.8s var(--ease-wipe) backwards;
+    }
+
+    & .e-notes-track {
+      animation: intro-flow-x calc(42s / var(--intro-bg-speed)) linear infinite;
     }
 
     & :is(.menu-button, .deck) {
@@ -899,6 +1179,38 @@
 @keyframes intro-rule {
   from {
     border-block-end-color: transparent;
+  }
+}
+
+@keyframes intro-strip {
+  to {
+    translate: 0 -50%;
+  }
+}
+
+@keyframes intro-flow-x {
+  to {
+    translate: -50% 0;
+  }
+}
+
+/* The figure's fade slides up from below its feet. */
+@keyframes intro-ink-in {
+  from {
+    mask-position: 0 0%;
+  }
+}
+
+@keyframes intro-bloom {
+  from {
+    opacity: 0.8;
+    scale: 1.08;
+  }
+}
+
+@keyframes intro-draw-x {
+  from {
+    clip-path: inset(0 100% 0 0);
   }
 }
 

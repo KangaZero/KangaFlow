@@ -463,10 +463,11 @@
   /* Fixed dark ink for text drawn ON bright fills (gold, white marks); does
      not flip with the theme, unlike --qa-ink. */
   --qa-on-bright: oklch(0.2 0.02 260);
-  /* Title screen (components/intro): always a dark scene, whatever the theme,
-     so it pins the dark slab and a near-white ink instead of flipping. */
-  --intro-slab: oklch(0.16 0.02 260);
-  --intro-ink: oklch(0.98 0.005 260);
+  /* Title screen (components/intro): the theme's own slab and ink, so the
+     scene follows the theme (paper in light, slab in dark, mantle in
+     terminal). Resolved on <html>, where the theme class sits. */
+  --intro-slab: var(--qa-slab);
+  --intro-ink: var(--qa-ink);
   /* Hanko seal: the theme's red, so terminal gets its own pink-red. As TEXT
      the light-theme red is 4.3:1 on white, so light mode inks it darker. */
   --qa-seal: var(--destructive);

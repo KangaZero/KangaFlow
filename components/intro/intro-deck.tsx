@@ -24,7 +24,6 @@ import {
   type ReactNode,
   type RefObject,
   type ToggleEvent,
-  useEffect,
   useId,
   useRef,
   useState,
@@ -32,8 +31,10 @@ import {
 
 import { AnimatedTooltip } from "@/components/ui/animated-tooltip"
 import { formatSecondsToMMSS } from "@/components/widgets/tracks"
+import { useIntroLevels } from "@/hooks/use-intro-levels"
 import type { IntroMusic } from "@/hooks/use-intro-music"
 import { interpolate } from "@/lib/i18n"
+import { type Band, liftLevel } from "@/lib/intro/levels"
 import {
   chapterAtIndex,
   chapterIndexAt,
@@ -56,7 +57,8 @@ const METER_BANDS = [
   [400, 800],
   [800, 1600],
   [1600, 4000],
-] as const satisfies readonly (readonly [number, number])[]
+] as const satisfies readonly Band[]
+const METER_GAIN = 1.6
 const METER_REST = 0.25
 
 // The chapter list wipes in and slices out on AnimatedTooltip's diagonal. The
@@ -171,10 +173,7 @@ export function IntroDeck({ music, meterOn, playRef }: IntroDeckProps) {
       data-playing={music.playing ? "" : undefined}
     >
       <div className="deck-head">
-        <Meter
-          active={meterOn && music.playing && !music.muted}
-          music={music}
-        />
+        <Meter active={meterOn} music={music} />
         <div className="deck-meta">
           <p className="deck-title">{chapterTitle(chapterIndex)}</p>
           <p className="deck-sub">{translate("intro.deck.subtitle")}</p>
@@ -383,46 +382,27 @@ function Transport({
 }
 
 /**
- * The cover's five bars, driven by the music itself (an AnalyserNode on the
- * audio graph), so no note data ships with the page. Runs only while music
- * plays and motion is on; otherwise the bars rest.
+ * The cover's five bars, one per band of the music (useIntroLevels). Runs only
+ * while music plays and motion is on; otherwise the bars rest.
  */
 function Meter({ active, music }: { active: boolean; music: IntroMusic }) {
   const bars = useRef<(HTMLElement | null)[]>([])
-  const { analyser } = music
 
-  useEffect(() => {
-    const node = analyser.current
-    const rest = (): void => {
-      for (const bar of bars.current) bar?.style.removeProperty("scale")
-    }
-    if (!(active && node)) return rest()
-    const data = new Uint8Array(node.frequencyBinCount)
-    const binHz = node.context.sampleRate / node.fftSize
-    const ranges = METER_BANDS.map(([low, high]) => {
-      const from = Math.floor(low / binHz)
-      return [from, Math.max(from + 1, Math.ceil(high / binHz))] as const
-    })
-    let frame = 0
-    const draw = (): void => {
-      frame = requestAnimationFrame(draw)
-      node.getByteFrequencyData(data)
-      ranges.forEach(([from, to], index) => {
-        let sum = 0
-        for (let bin = from; bin < to; bin++) sum += data[bin] ?? 0
-        const level = Math.min(1, (sum / ((to - from) * 255)) * 1.6)
+  useIntroLevels(music, {
+    bands: METER_BANDS,
+    enabled: active,
+    gain: METER_GAIN,
+    onLevels: (levels) => {
+      for (const [index, level] of levels.entries())
         bars.current[index]?.style.setProperty(
           "scale",
-          `1 ${(METER_REST + (1 - METER_REST) * level).toFixed(3)}`
+          `1 ${liftLevel(level, METER_REST).toFixed(3)}`
         )
-      })
-    }
-    frame = requestAnimationFrame(draw)
-    return () => {
-      cancelAnimationFrame(frame)
-      rest()
-    }
-  }, [active, analyser])
+    },
+    onRest: () => {
+      for (const bar of bars.current) bar?.style.removeProperty("scale")
+    },
+  })
 
   return (
     <div aria-hidden="true" className="deck-cover">

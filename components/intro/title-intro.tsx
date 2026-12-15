@@ -42,6 +42,7 @@ import {
   useState,
 } from "react"
 import { IntroDeck } from "@/components/intro/intro-deck"
+import { IntroScene } from "@/components/intro/intro-scene"
 import {
   IntroScreen,
   IntroWordmark,
@@ -149,6 +150,8 @@ function TitleScreen() {
   const motionAllowed = !isReducedMotion(animationPref, useOsReducedMotion())
   const music = useIntroMusic()
   const [motionPaused, setMotionPaused] = useState(false)
+  // The meter and the scene follow the music only while motion runs.
+  const followMusic = motionAllowed && !motionPaused
 
   const dialogRef = useRef<HTMLDialogElement>(null)
   const enterRef = useRef<HTMLButtonElement>(null)
@@ -297,7 +300,7 @@ function TitleScreen() {
       ref={dialogRef}
       style={{ zIndex: Z_LAYERS.intro }}
     >
-      <div aria-hidden="true" className="band" />
+      <IntroScene music={music} swellOn={followMusic} />
       <div className="type">
         {locale === "ja" ? (
           <div className="title-ja">
@@ -362,11 +365,7 @@ function TitleScreen() {
           >
             {translate(`command.locales.${otherLocale}`)}
           </button>
-          <IntroDeck
-            meterOn={motionAllowed && !motionPaused}
-            music={music}
-            playRef={playRef}
-          />
+          <IntroDeck meterOn={followMusic} music={music} playRef={playRef} />
         </div>
 
         <p aria-hidden="true" className="legend">
