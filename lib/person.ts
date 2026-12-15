@@ -1,5 +1,4 @@
 // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
-import { getLocalTimeZone } from "@/lib/timezone"
 
 // Single source of truth for personal / about structure: which jobs, studies,
 // links and tech exist, plus proper nouns. Translatable prose (intro, pitches,
@@ -12,8 +11,6 @@ export const person = {
   githubUsername: "KangaZero",
   lastName: "Yong",
 
-  // IANA time zone (falls back to Asia/Tokyo); used for the weather forecast.
-  location: getLocalTimeZone(),
   // [latitude, longitude] for Tokyo.
   locationCoordinates: [35.660504, 139.724981],
   name: "Samuel Wai Weng Yong",
