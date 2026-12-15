@@ -12,9 +12,3 @@ export function getVisitorTimeZone(): string | undefined {
   const { timeZone } = Intl.DateTimeFormat().resolvedOptions()
   return timeZone === "" ? undefined : timeZone
 }
-
-// Local, dependency-free replacement for the portfolio's
-// @/utils/getLocalTimeZone: the visitor's zone, falling back to Asia/Tokyo.
-export function getLocalTimeZone(): string {
-  return getVisitorTimeZone() ?? "Asia/Tokyo"
-}

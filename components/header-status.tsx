@@ -3,7 +3,6 @@
 
 import { useReducedMotion } from "motion/react"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { person } from "@/lib/person"
 import { cn } from "@/lib/utils"
 import { useLocale } from "@/providers/locale-provider"
 
@@ -89,7 +88,7 @@ export function HeaderStatus({ className }: { className?: string }) {
   // Same three lines as the HeaderDate hover card (single i18n source).
   const texts = useMemo(
     () => [
-      `${translate("headerCard.basedIn")} ${person.location}`,
+      `${translate("headerCard.basedIn")} ${translate("headerCard.city")}`,
       translate("headerCard.workplace"),
       translate("headerCard.status"),
     ],
