@@ -1,19 +1,16 @@
 "use client"
 // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
-// Calm tooltip for environment widgets. The site-wide AnimatedTooltip carries
-// the rebel/ransom styling, which the desktop environment deliberately avoids;
-// this wraps the shadcn (Radix) tooltip with the same `label` / `side` props so
-// widget call sites stay one-line swaps.
+// Tooltip for environment widgets: the bar's own BarTooltip, so every desktop
+// tooltip is one component and follows the skin through one rule
+// (skin-kangaflow.css styles [data-env-part="bar-tip"]; the simple skin keeps
+// its glass label). The site-wide AnimatedTooltip carries the rebel/ransom
+// styling, which the desktop environment deliberately avoids. Same `label` /
+// `side` props as before, so widget call sites stay one-line.
 
 import type * as React from "react"
 
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
-import { Z_LAYERS } from "@/lib/z-order"
+import { BarTooltip } from "@/components/niri/bar-tooltip"
+import type { TooltipSide } from "@/lib/niri-bar"
 
 export function WidgetTooltip({
   label,
@@ -21,22 +18,12 @@ export function WidgetTooltip({
   children,
 }: {
   label: string
-  side?: "top" | "bottom" | "left" | "right"
+  side?: TooltipSide
   children: React.ReactElement
 }): React.JSX.Element {
   return (
-    <TooltipProvider delayDuration={350}>
-      <Tooltip>
-        <TooltipTrigger asChild>{children}</TooltipTrigger>
-        {/* Above the window band: floating widgets stack well over z-50. */}
-        <TooltipContent
-          side={side}
-          sideOffset={6}
-          style={{ zIndex: Z_LAYERS.popover }}
-        >
-          {label}
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <BarTooltip label={label} side={side}>
+      {children}
+    </BarTooltip>
   )
 }

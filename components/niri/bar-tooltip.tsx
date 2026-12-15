@@ -1,6 +1,7 @@
 "use client"
 // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
-// Quiet, native-feeling tooltip for the environment top bar. The site-wide
+// Quiet, native-feeling tooltip for the environment: the top bar, and the
+// widgets through WidgetTooltip (one skin rule for both). The site-wide
 // AnimatedTooltip carries the rebel/ransom styling, which the desktop
 // environment deliberately avoids. Small glass label, opens after 400ms on
 // hover and instantly on keyboard focus (Radix behaviour), optional shortcut
