@@ -70,19 +70,19 @@ const SELF_ACTING_KEYS: ReadonlySet<string> = new Set([
   "Meta",
   "CapsLock",
 ])
-/** Click targets that act on their own (leave, deck controls, keycaps). */
-const SELF_ACTING = ".enter, .deck, .keys, [popover]"
+/** Click targets that act on their own (leave, language switch, deck controls, keycaps). */
+const SELF_ACTING = ".enter, .language, .deck, .keys, [popover]"
 /** Key targets whose keys act on their own (sliders, toolbar, keycaps). */
 const SELF_ACTING_KEY_TARGETS = ".deck, .keys, [popover]"
 
-// Two stops: Enter and the deck's ▶. ↓/→ go to the deck (below Enter in EN,
-// right of the vertical Enter tab in JA), ↑/← come back.
+// Three stops: Enter, the language switch and the deck's ▶. → goes to the
+// language switch, ↓ to the deck, ↑/← come back to Enter.
 const NAV_KEYS = {
   ArrowDown: "deck",
   ArrowLeft: "enter",
-  ArrowRight: "deck",
+  ArrowRight: "language",
   ArrowUp: "enter",
-} as const satisfies Record<string, "deck" | "enter">
+} as const satisfies Record<string, "deck" | "enter" | "language">
 
 function isNavKey(key: string): key is keyof typeof NAV_KEYS {
   return Object.hasOwn(NAV_KEYS, key)
@@ -143,7 +143,7 @@ export function TitleIntro() {
 }
 
 function TitleScreen() {
-  const { locale, translate } = useLocale()
+  const { locale, otherLocale, setLocale, translate } = useLocale()
   const { animationPref, setIsIntroComplete } = useGlobalStates()
   const motionAllowed = !isReducedMotion(animationPref, useOsReducedMotion())
   const music = useIntroMusic()
@@ -151,6 +151,7 @@ function TitleScreen() {
 
   const dialogRef = useRef<HTMLDialogElement>(null)
   const enterRef = useRef<HTMLButtonElement>(null)
+  const languageRef = useRef<HTMLButtonElement>(null)
   const playRef = useRef<HTMLButtonElement>(null)
   const titleId = useId()
   // One-shot: the first qualifying press starts the music. Spent by any start.
@@ -237,7 +238,12 @@ function TitleScreen() {
     }
     if (!isNavKey(event.key)) return
     event.preventDefault()
-    const stop = NAV_KEYS[event.key] === "deck" ? playRef : enterRef
+    const stop =
+      NAV_KEYS[event.key] === "deck"
+        ? playRef
+        : NAV_KEYS[event.key] === "language"
+          ? languageRef
+          : enterRef
     stop.current?.focus()
   }
 
@@ -320,13 +326,22 @@ function TitleScreen() {
 
         <div className="menu">
           <button
-            className="enter"
+            className="menu-button enter"
             onClick={leave}
             ref={enterRef}
-            style={{ "--n": 0 }}
+            style={{ "--n": 4 }}
             type="button"
           >
             {translate("intro.enter")}
+          </button>
+          <button
+            className="menu-button language"
+            onClick={() => setLocale(otherLocale)}
+            ref={languageRef}
+            style={{ "--n": locale === "ja" ? 20 : 2 }}
+            type="button"
+          >
+            {translate(`command.locales.${otherLocale}`)}
           </button>
           <IntroDeck
             meterOn={motionAllowed && !motionPaused}
@@ -337,7 +352,7 @@ function TitleScreen() {
 
         <p aria-hidden="true" className="legend">
           <span>
-            <kbd>↑↓</kbd>
+            <kbd>↑↓←→</kbd>
             {translate("settings.legend.move")}
           </span>
           <span>

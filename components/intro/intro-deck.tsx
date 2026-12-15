@@ -19,6 +19,7 @@ import {
   VolumeOff,
 } from "lucide-react"
 import {
+  type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
@@ -28,6 +29,7 @@ import {
   useState,
 } from "react"
 
+import { AnimatedTooltip } from "@/components/ui/animated-tooltip"
 import { formatSecondsToMMSS } from "@/components/widgets/tracks"
 import type { IntroMusic } from "@/hooks/use-intro-music"
 import { interpolate } from "@/lib/i18n"
@@ -39,6 +41,7 @@ import {
   nextChapterStart,
   previousChapterStart,
 } from "@/lib/intro/music"
+import { WIPE_GONE, WIPE_HIDDEN, WIPE_SHOWN } from "@/lib/rebel-motion"
 import { useLocale } from "@/providers/locale-provider"
 
 const SAMPLES_URL = "https://github.com/sfzinstruments/SalamanderGrandPiano"
@@ -53,6 +56,15 @@ const METER_BANDS = [
   [1600, 4000],
 ] as const satisfies readonly (readonly [number, number])[]
 const METER_REST = 0.25
+
+// The chapter list wipes in and slices out on AnimatedTooltip's diagonal. The
+// polygons stay in lib/rebel-motion and reach the CSS transition
+// (title-intro.css, motion layer) as custom properties.
+const LIST_WIPE = {
+  "--wipe-gone": WIPE_GONE,
+  "--wipe-hidden": WIPE_HIDDEN,
+  "--wipe-shown": WIPE_SHOWN,
+} as const satisfies CSSProperties
 
 type IntroDeckProps = {
   music: IntroMusic
@@ -158,16 +170,18 @@ export function IntroDeck({ music, meterOn, playRef }: IntroDeckProps) {
         <span aria-hidden="true" className="deck-no">
           {`${String(chapterIndex + 1).padStart(2, "0")}/${INTRO_CHAPTERS.length}`}
         </span>
-        <button
-          aria-label={translate("intro.deck.chapters")}
-          className="dkey"
-          data-pop="list"
-          popoverTarget={listId}
-          title={translate("intro.deck.chapters")}
-          type="button"
-        >
-          <ListMusic aria-hidden />
-        </button>
+        {/* Hint above: the chapter list opens to the deck's right. */}
+        <AnimatedTooltip label={translate("intro.deck.chapters")} side="top">
+          <button
+            aria-label={translate("intro.deck.chapters")}
+            className="dkey"
+            data-pop="list"
+            popoverTarget={listId}
+            type="button"
+          >
+            <ListMusic aria-hidden />
+          </button>
+        </AnimatedTooltip>
       </div>
 
       <div className="deck-seek">
@@ -225,7 +239,12 @@ export function IntroDeck({ music, meterOn, playRef }: IntroDeckProps) {
         <output>{Math.round(music.volume)}</output>
       </div>
 
-      <div className="deck-pop deck-list" id={listId} popover="auto">
+      <div
+        className="deck-pop deck-list"
+        id={listId}
+        popover="auto"
+        style={LIST_WIPE}
+      >
         <ol>
           {INTRO_CHAPTERS.map(({ id, start }, index) => (
             <li key={id}>
@@ -307,36 +326,37 @@ function Transport({
       onKeyDown={handleKeyDown}
       role="toolbar"
     >
+      {/* Hints below: the volume pop-out opens above its key. */}
       {keys.map((key, index) => (
-        <button
-          aria-label={key.label}
-          aria-pressed={key.pressed}
-          className={key.primary ? "dkey primary" : "dkey"}
-          data-pop={"popover" in key ? "vol" : undefined}
-          key={key.id}
-          onClick={"onPress" in key ? key.onPress : undefined}
-          onFocus={() => setCurrent(index)}
-          popoverTarget={"popover" in key ? key.popover : undefined}
-          ref={(node) => {
-            buttons.current[index] = node
-            if (key.id === "play") playRef.current = node
-          }}
-          tabIndex={index === current ? 0 : -1}
-          title={key.label}
-          type="button"
-        >
-          {key.primary
-            ? [0, 1, 2].map((k) => (
-                <span
-                  aria-hidden="true"
-                  className="ring"
-                  key={k}
-                  style={{ "--k": k }}
-                />
-              ))
-            : null}
-          {key.icon}
-        </button>
+        <AnimatedTooltip key={key.id} label={key.label} side="bottom">
+          <button
+            aria-label={key.label}
+            aria-pressed={key.pressed}
+            className={key.primary ? "dkey primary" : "dkey"}
+            data-pop={"popover" in key ? "vol" : undefined}
+            onClick={"onPress" in key ? key.onPress : undefined}
+            onFocus={() => setCurrent(index)}
+            popoverTarget={"popover" in key ? key.popover : undefined}
+            ref={(node) => {
+              buttons.current[index] = node
+              if (key.id === "play") playRef.current = node
+            }}
+            tabIndex={index === current ? 0 : -1}
+            type="button"
+          >
+            {key.primary
+              ? [0, 1, 2].map((k) => (
+                  <span
+                    aria-hidden="true"
+                    className="ring"
+                    key={k}
+                    style={{ "--k": k }}
+                  />
+                ))
+              : null}
+            {key.icon}
+          </button>
+        </AnimatedTooltip>
       ))}
     </div>
   )

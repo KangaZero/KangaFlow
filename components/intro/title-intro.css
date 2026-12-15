@@ -38,6 +38,7 @@
   &:modal {
     overscroll-behavior: contain;
   }
+
   &::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
@@ -78,6 +79,7 @@
     z-index: 2;
     pointer-events: none;
   }
+
   & .type :is(button, a, input, section, [popover]) {
     pointer-events: auto;
   }
@@ -89,6 +91,7 @@
     justify-items: center;
     gap: 14px;
   }
+
   & .lead {
     margin: 0;
     padding: 0.35em 1.1em 0.35em 0.7em;
@@ -100,6 +103,7 @@
     clip-path: polygon(0 0, 100% 0, calc(100% - 0.7em) 100%, 0 100%);
     transform: skewX(var(--kf-skew));
   }
+
   & .name {
     display: flex;
     margin: 0;
@@ -109,12 +113,14 @@
     color: var(--intro-ink);
     transform: skewX(var(--kf-skew)) rotate(-2deg);
   }
+
   & :is(.name, .title-ja h1) > [aria-hidden] {
     display: inline-block;
     text-shadow:
       0.055em 0.055em 0 var(--primary),
       0.11em 0.11em 0 color-mix(in oklab, black 35%, transparent);
   }
+
   & .credit {
     margin: 6px 0 0;
     padding: 0.3em 0.7em;
@@ -136,6 +142,7 @@
     align-items: flex-start;
     gap: 16px;
   }
+
   & .title-ja h1 {
     margin: 0;
     writing-mode: vertical-rl;
@@ -144,6 +151,7 @@
     color: var(--intro-ink);
     transform: skewY(var(--kf-skew-v));
   }
+
   & .title-ja .credit {
     margin: 0;
     padding: 0.7em 0.3em;
@@ -153,7 +161,8 @@
   }
 
   /* ── Menu: a full-screen layout layer. DOM order = keyboard order (Enter,
-        then the deck); each locale places the two on the grid. ── */
+        the language switch, then the deck); each locale places them on the
+        grid. ── */
   & .menu {
     position: absolute;
     inset: 0;
@@ -161,10 +170,10 @@
     grid-template: 44% auto auto 1fr / 1fr auto 1fr;
     row-gap: 10px;
   }
-  & .enter {
+
+  & .menu-button {
     position: relative;
     z-index: 0;
-    grid-area: 2 / 2;
     justify-self: start;
     padding: 6px 18px;
     border: 0;
@@ -176,7 +185,8 @@
     cursor: pointer;
     transform: skewX(-12deg) translateX(calc(var(--n) * 10px));
   }
-  & .enter::before {
+
+  & .menu-button::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -186,17 +196,29 @@
     transform-origin: left;
     scale: 0 1;
   }
-  & .enter:is(:hover, :focus-visible) {
+
+  & .menu-button:is(:hover, :focus-visible) {
     color: var(--primary-foreground);
     transform: skewX(-12deg) translateX(calc(var(--n) * 10px + 14px))
       scale(1.08);
   }
-  & .enter:is(:hover, :focus-visible)::before {
+
+  & .menu-button:is(:hover, :focus-visible)::before {
     scale: 1 1;
   }
-  & .enter:focus-visible {
+
+  & .menu-button:focus-visible {
     outline: 2px solid var(--qa-hi);
     outline-offset: 2px;
+  }
+
+  & .enter {
+    grid-area: 2 / 2;
+  }
+
+  & .language {
+    grid-area: 2 / 3;
+    margin-inline-start: -10rem;
   }
 
   /* ── Legend + keycaps ── */
@@ -213,6 +235,7 @@
     color: color-mix(in oklab, var(--intro-ink) 78%, transparent);
     background: color-mix(in oklab, var(--intro-slab) 78%, transparent);
   }
+
   & .legend kbd {
     margin-inline-end: 4px;
     padding: 0 5px;
@@ -223,6 +246,7 @@
     border-block-end-width: 3px;
     border-radius: 3px;
   }
+
   & .keys {
     position: absolute;
     inset-block-end: 14px;
@@ -230,6 +254,7 @@
     display: flex;
     gap: 8px;
   }
+
   & .keys button {
     padding: 4px 10px;
     border: 2px solid color-mix(in oklab, var(--qa-hi) 55%, transparent);
@@ -240,6 +265,7 @@
     cursor: pointer;
     transform: skewX(var(--kf-skew));
   }
+
   & .keys button:focus-visible {
     outline: 3px solid var(--qa-hi);
     outline-offset: 2px;
@@ -278,6 +304,7 @@
     align-items: center;
     gap: 10px;
   }
+
   & .deck-cover {
     display: flex;
     flex: none;
@@ -289,6 +316,7 @@
     background: var(--qa-hi);
     transform: skewX(var(--kf-skew));
   }
+
   /* Meter bars: at rest a quarter high; the analyser writes `scale` while
      music plays and motion is on. */
   & .deck-cover i {
@@ -298,33 +326,40 @@
     transform-origin: bottom;
     scale: 1 0.25;
   }
+
   & .deck-meta {
     flex: 1;
     min-inline-size: 0;
   }
+
   & :is(.deck-title, .deck-sub) {
     margin: 0;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
   }
+
   & .deck-title {
     font: italic 800 14px / 1.25 var(--font-sans);
   }
+
   & .deck-sub {
     font: 10px / 1.4 var(--font-mono);
     color: color-mix(in oklab, var(--intro-ink) 72%, transparent);
   }
+
   & .deck-no {
     font: 800 10px / 1 var(--font-mono);
     font-variant-numeric: tabular-nums;
     color: var(--qa-gold);
   }
+
   & .deck-seek {
     position: relative;
     display: grid;
     gap: 2px;
   }
+
   & .deck-ticks {
     position: absolute;
     inset-block-start: 17px;
@@ -332,6 +367,7 @@
     block-size: 5px;
     pointer-events: none;
   }
+
   & .deck-ticks i {
     position: absolute;
     inset-inline-start: var(--x);
@@ -339,6 +375,7 @@
     block-size: 5px;
     background: var(--qa-gold);
   }
+
   & .deck-time {
     display: flex;
     justify-content: space-between;
@@ -346,6 +383,7 @@
     font-variant-numeric: tabular-nums;
     color: color-mix(in oklab, var(--intro-ink) 72%, transparent);
   }
+
   & .deck-keys {
     display: flex;
     align-items: center;
@@ -375,22 +413,26 @@
     block-size: 16px;
     transform: skewX(calc(var(--kf-skew) * -1));
   }
+
   &:focus-visible {
     outline: 3px solid var(--qa-hi);
     outline-offset: 2px;
   }
+
   &[aria-pressed="true"],
   .deck:has(.deck-list:popover-open) &[data-pop="list"],
   .deck:has(.deck-vol:popover-open) &[data-pop="vol"] {
     border-color: var(--qa-hi);
     background: color-mix(in oklab, var(--qa-hi) 22%, transparent);
   }
+
   @media (hover: hover) {
     &:hover {
       border-color: var(--qa-gold);
     }
   }
 }
+
 .title-intro .dkey.primary {
   min-inline-size: 48px;
   min-block-size: 40px;
@@ -405,6 +447,7 @@
     fill: currentColor;
   }
 }
+
 /* Sonar rings around ▶ while music plays (animated in the motion block). */
 .title-intro .ring {
   position: absolute;
@@ -449,6 +492,7 @@
     box-shadow: inset 0 0 0 1px
       color-mix(in oklab, var(--qa-hi) 65%, transparent);
   }
+
   &::-webkit-slider-thumb {
     appearance: none;
     inline-size: var(--thumb);
@@ -460,16 +504,19 @@
     box-shadow: 2px 2px 0 var(--qa-gold);
     transform: skewX(var(--kf-skew));
   }
+
   &::-moz-range-track {
     block-size: var(--track);
     background: color-mix(in oklab, var(--qa-hi) 18%, transparent);
     box-shadow: inset 0 0 0 1px
       color-mix(in oklab, var(--qa-hi) 65%, transparent);
   }
+
   &::-moz-range-progress {
     block-size: var(--track);
     background: var(--qa-hi);
   }
+
   &::-moz-range-thumb {
     inline-size: var(--thumb);
     block-size: var(--thumb);
@@ -479,6 +526,7 @@
     box-shadow: 2px 2px 0 var(--qa-gold);
     transform: skewX(var(--kf-skew));
   }
+
   &:focus-visible {
     outline: 2px solid var(--qa-hi);
     outline-offset: 4px;
@@ -502,23 +550,27 @@
     margin: 8px;
   }
 }
+
 .title-intro .deck-vol {
   @supports (position-area: block-start) {
     position-area: block-start;
     position-try-fallbacks: flip-block;
   }
+
   &:popover-open {
     display: grid;
     grid-template-columns: 140px 3ch;
     gap: 10px;
     align-items: center;
   }
+
   & output {
     font: 800 11px / 1 var(--font-mono);
     font-variant-numeric: tabular-nums;
     color: var(--qa-gold);
   }
 }
+
 .title-intro .deck-list {
   inline-size: min(300px, 92vw);
   max-block-size: min(60vh, 360px);
@@ -526,14 +578,21 @@
   padding: 4px;
   scrollbar-color: var(--qa-hi) transparent;
 
+  /* Always right of the deck, centred on its height, in both locales
+	   (inline-end is the right: the deck is horizontal in JA too). span-all,
+	   not center: a center track is only as tall as the deck, so the taller
+	   list would always count as overflowing and skip to a fallback; span-all
+	   still centres on the deck (normal = anchor-center) and only gives up
+	   when the viewport runs out. No room: the left, then below, then above. */
   @supports (position-area: block-start) {
     position-anchor: --intro-deck;
-    position-area: inline-end span-block-start;
+    position-area: inline-end span-all;
     position-try-fallbacks:
       flip-inline,
-      block-start span-inline-end,
-      block-end span-inline-end;
+      block-end span-inline-end,
+      block-start span-inline-end;
   }
+
   & ol {
     display: grid;
     gap: 2px;
@@ -541,6 +600,7 @@
     padding: 0;
     list-style: none;
   }
+
   & button {
     display: grid;
     grid-template-columns: 2.4em 1fr auto;
@@ -556,15 +616,18 @@
     background: none;
     cursor: pointer;
   }
+
   @media (hover: hover) {
     & button:hover {
       border-color: color-mix(in oklab, var(--qa-hi) 45%, transparent);
     }
   }
+
   & button:focus-visible {
     outline: 2px solid var(--qa-hi);
     outline-offset: -2px;
   }
+
   & button[aria-current="true"] {
     font-style: italic;
     font-weight: 700;
@@ -572,15 +635,18 @@
     background: color-mix(in oklab, var(--qa-hi) 14%, transparent);
     box-shadow: 3px 3px 0 var(--qa-gold);
   }
+
   & :is(.n, .t) {
     font: 10px / 1 var(--font-mono);
     font-variant-numeric: tabular-nums;
     color: color-mix(in oklab, var(--intro-ink) 70%, transparent);
   }
+
   & button[aria-current="true"] :is(.n, .t) {
     font-weight: 800;
     color: var(--qa-gold);
   }
+
   & .deck-credit {
     margin: 6px 0 2px;
     padding: 6px 8px 0;
@@ -589,18 +655,21 @@
     border-block-start: 1px solid
       color-mix(in oklab, var(--qa-hi) 35%, transparent);
   }
+
   & .deck-credit a {
     color: inherit;
     text-underline-offset: 2px;
   }
+
   & .deck-credit a:focus-visible {
     outline: 2px solid var(--qa-hi);
     outline-offset: 2px;
   }
 }
 
-/* ── JA: Enter is a vertical tab in the left column; the deck sits in the
-      middle of the screen (no EN stagger offset: truly centred). ── */
+/* ── JA: the menu tabs (Enter, the language switch) stand vertically on the
+      left; the deck sits in the middle of the screen (no EN stagger offset:
+      truly centred). ── */
 .title-intro:lang(ja) {
   & .band {
     background:
@@ -617,10 +686,12 @@
       );
     mask: linear-gradient(100deg, black 0 40%, transparent 40%);
   }
+
   & .menu {
     grid-template: 9% auto 1fr / clamp(16px, 3cqi, 48px) auto 1fr;
   }
-  & .enter {
+
+  & .menu-button {
     align-self: start;
     padding: 18px 6px;
     writing-mode: vertical-rl;
@@ -628,30 +699,27 @@
     letter-spacing: 0.3em;
     transform: skewY(var(--kf-skew-v)) translateY(calc(var(--n) * 10px));
   }
-  & .enter::before {
+
+  & .menu-button::before {
     clip-path: polygon(0 3%, 92% 0, 100% 96%, 8% 100%);
     transform-origin: top;
     scale: 1 0;
   }
-  & .enter:is(:hover, :focus-visible) {
+
+  & .menu-button:is(:hover, :focus-visible) {
     transform: skewY(var(--kf-skew-v)) translateY(calc(var(--n) * 10px + 14px))
       scale(1.08);
   }
-  & .enter:is(:hover, :focus-visible)::before {
+
+  & .menu-button:is(:hover, :focus-visible)::before {
     scale: 1 1;
   }
+
   & .deck {
     grid-area: 1 / 1 / -1 / -1;
     place-self: center;
     margin-block-start: 0;
     translate: none;
-  }
-  /* The menu sits to the deck's left, so the chapter list opens below it. */
-  @supports (position-area: block-start) {
-    & .deck-list {
-      position-area: block-end span-inline-end;
-      position-try-fallbacks: flip-block;
-    }
   }
 }
 
@@ -662,31 +730,39 @@
     & .title {
       inset-block-start: 14%;
     }
+
     & .name {
       font-size: clamp(34px, 12cqi, 54px);
     }
+
     & .menu {
       grid-template-rows: 38% auto auto 1fr;
     }
+
     & .enter {
       font-size: 16px;
     }
+
     & .legend {
       display: none;
     }
   }
+
   .title-intro:lang(ja) {
     & .title-ja {
       inset-block-start: 9%;
       inset-inline-end: 16px;
     }
+
     & .title-ja h1 {
       font-size: clamp(32px, 10cqi, 44px);
     }
+
     & .enter {
       padding: 12px 4px;
       font-size: 14px;
     }
+
     & .deck {
       place-self: end center;
       inline-size: min(360px, calc(100cqi - 32px));
@@ -710,49 +786,99 @@
       animation: intro-rise 0.5s calc(var(--bar) * 2 + var(--beat) * 2.5)
         var(--ease-tab) backwards;
     }
+
     & .name > [aria-hidden] {
       animation: pm-drop 0.55s calc(var(--bar) * 3 + var(--i) * 50ms)
         var(--ease-slam) backwards;
     }
+
     & .title-ja h1 > [aria-hidden] {
       animation: pm-drop 0.55s calc(var(--bar) * 3 + var(--g) * var(--beat))
         var(--ease-slam) backwards;
     }
+
     & .title .credit {
       animation:
         intro-fade 0.6s calc(var(--bar) * 4) ease backwards,
         intro-rule 0.6s calc(var(--bar) * 4) var(--ease-wipe) backwards;
     }
+
     & .title-ja .credit {
       animation: intro-fade 0.6s calc(var(--bar) * 4) ease backwards;
     }
+
     & .band {
       animation: pm-wipe 0.45s var(--ease-wipe) backwards;
     }
-    & :is(.enter, .deck) {
+
+    & :is(.menu-button, .deck) {
       animation: pm-tab-in 0.4s calc(0.15s + var(--n) * 0.05s) var(--ease-tab)
         backwards;
     }
-    &:lang(ja) :is(.enter, .deck) {
+
+    &:lang(ja) :is(.menu-button, .deck) {
       animation-name: intro-tab-in-v;
     }
+
     & .legend {
       animation: intro-fade 0.4s 0.3s ease backwards;
     }
 
-    & .enter {
+    & .menu-button {
       transition:
         color 0.2s,
         transform 0.25s var(--ease-slam);
     }
-    & .enter::before {
+
+    & .menu-button::before {
       transition: scale 0.18s ease-out;
     }
-    & .enter:is(:hover, :focus-visible)::before {
+
+    & .menu-button:is(:hover, :focus-visible)::before {
       transition: scale 0.25s var(--ease-slam);
     }
+
     & .deck[data-playing] .ring {
       animation: intro-sonar 1.5s calc(var(--k) * 0.5s) ease-out infinite;
+    }
+
+    /* Chapter list (a top-layer popover): wipes in on AnimatedTooltip's
+		   diagonal with a small slam, slices out to the right (polygons set
+		   inline by IntroDeck). overlay + display stay discrete until the exit
+		   ends (modern-web-guidance: animate-to-from-top-layer). allow-discrete
+		   sits inside the shorthand on purpose: the production build hoists a
+		   separate transition-behavior above the shorthand, which resets it. */
+    & .deck-list {
+      transform-origin: left center;
+      clip-path: var(--wipe-gone);
+      opacity: 0;
+      translate: 14px 0;
+      transition:
+        clip-path 0.16s ease-in,
+        opacity 0.16s,
+        translate 0.16s ease-in,
+        overlay 0.16s allow-discrete,
+        display 0.16s allow-discrete;
+    }
+
+    & .deck-list:popover-open {
+      clip-path: var(--wipe-shown);
+      opacity: 1;
+      translate: 0 0;
+      transition:
+        clip-path 0.3s var(--ease-wipe),
+        opacity 0.12s,
+        scale 0.35s var(--ease-slam),
+        rotate 0.35s var(--ease-slam),
+        overlay 0.3s allow-discrete,
+        display 0.3s allow-discrete;
+
+      @starting-style {
+        clip-path: var(--wipe-hidden);
+        opacity: 0;
+        scale: 1.06;
+        rotate: -2deg;
+      }
     }
   }
 }
@@ -763,16 +889,19 @@
     translate: 0 14px;
   }
 }
+
 @keyframes intro-fade {
   from {
     opacity: 0;
   }
 }
+
 @keyframes intro-rule {
   from {
     border-block-end-color: transparent;
   }
 }
+
 /* pm-tab-in, but for the vertical JA tab: it drops from above. */
 @keyframes intro-tab-in-v {
   from {
@@ -780,11 +909,13 @@
     translate: 0 -60px;
   }
 }
+
 @keyframes intro-sonar {
   from {
     opacity: 0.55;
     scale: 1;
   }
+
   to {
     opacity: 0;
     scale: 1.6 1.9;
