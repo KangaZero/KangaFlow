@@ -14,8 +14,13 @@ import { useLocale } from "@/providers/locale-provider"
 // would be a fresh identity every render and rebuild the cat each time.
 export function Neko() {
   const { translate } = useLocale()
-  const { animationPref, onekoEnabled, onekoFollowCursor, onekoInverted } =
-    useGlobalStates()
+  const {
+    animationPref,
+    isIntroComplete,
+    onekoEnabled,
+    onekoFollowCursor,
+    onekoInverted,
+  } = useGlobalStates()
   // Same resolution the terminal's reduced-motion warning uses: the site's
   // animation preference first, then the OS setting.
   const reduceMotion = isReducedMotion(animationPref, useReducedMotion())
@@ -24,10 +29,11 @@ export function Neko() {
   const messages = translate("neko.speech")
 
   // Every dependency is a primitive or a stable reference, so the cat is
-  // rebuilt only when a setting that shapes it actually changes; the cleanup
-  // always destroys the previous instance first (never two cats at once).
+  // rebuilt only when a setting that shapes it actually changes, and it waits
+  // until the title screen has gone; the cleanup always destroys the previous
+  // instance first (never two cats at once).
   useEffect(() => {
-    if (!onekoEnabled || reduceMotion) {
+    if (!isIntroComplete || !onekoEnabled || reduceMotion) {
       return
     }
     // The cat's code (lib/oneko) is fetched only once someone enables it;
@@ -46,7 +52,7 @@ export function Neko() {
       cancelled = true
       destroy?.()
     }
-  }, [messages, onekoEnabled, onekoFollowCursor, reduceMotion])
+  }, [messages, onekoEnabled, onekoFollowCursor, reduceMotion, isIntroComplete])
 
   // The settings-title easter egg summons a "negative" neko. Flagged on <html>
   // so a single CSS rule (globals.css) inverts the element Oneko appends to
