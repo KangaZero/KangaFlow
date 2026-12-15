@@ -1,7 +1,14 @@
 // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
 import { describe, expect, it } from "vitest"
 
-import { interpolate, isLocale, t, translations } from "@/lib/i18n"
+import {
+  interpolate,
+  isLocale,
+  LOCALES,
+  nextLocale,
+  t,
+  translations,
+} from "@/lib/i18n"
 
 describe("i18n t()", () => {
   it("returns the string for the requested locale", () => {
@@ -23,6 +30,25 @@ describe("i18n t()", () => {
     expect(isLocale("ja")).toBe(true)
     expect(isLocale("de")).toBe(false)
     expect(isLocale(undefined)).toBe(false)
+  })
+})
+
+describe("nextLocale()", () => {
+  it("switches between the two locales", () => {
+    expect(nextLocale("en")).toBe("ja")
+    expect(nextLocale("ja")).toBe("en")
+  })
+
+  it("visits every locale once before wrapping back", () => {
+    for (const start of LOCALES) {
+      const seen = new Set([start])
+      let current = nextLocale(start)
+      while (current !== start) {
+        seen.add(current)
+        current = nextLocale(current)
+      }
+      expect([...seen].sort()).toEqual([...LOCALES].sort())
+    }
   })
 })
 

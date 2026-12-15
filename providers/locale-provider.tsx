@@ -3,13 +3,15 @@
 
 import * as React from "react"
 
-import { type Locale, type Translate, t } from "@/lib/i18n"
+import { type Locale, nextLocale, type Translate, t } from "@/lib/i18n"
 
 const COOKIE = "NEXT_LOCALE"
 const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365
 
 type LocaleContextValue = {
   locale: Locale
+  /** Where a one-button language switch goes (see nextLocale). */
+  otherLocale: Locale
   setLocale: (locale: Locale) => void
   translate: Translate
 }
@@ -63,7 +65,7 @@ function LocaleProvider({
   )
 
   const value = React.useMemo<LocaleContextValue>(
-    () => ({ locale, setLocale, translate }),
+    () => ({ locale, otherLocale: nextLocale(locale), setLocale, translate }),
     [locale, setLocale, translate]
   )
 

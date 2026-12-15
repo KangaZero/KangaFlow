@@ -17,7 +17,7 @@ import { useLocale } from "@/providers/locale-provider"
 export function ShortcutDispatcher() {
   const router = useRouter()
   const { theme, setTheme } = useTheme()
-  const { locale, setLocale } = useLocale()
+  const { locale, otherLocale, setLocale } = useLocale()
   const {
     shortcuts,
     // isCommandPaletteOpen,
@@ -82,7 +82,7 @@ export function ShortcutDispatcher() {
         setIsMediaPlayerOpen(!isMediaPlayerOpen)
         break
       case "toggleLanguage":
-        setLocale(locale === "en" ? "ja" : "en")
+        setLocale(otherLocale)
         break
       case "cycleAchievementLayout":
         setAchievementLayout(nextAchievementLayout(achievementLayout))

@@ -10,6 +10,15 @@ export const LOCALES: readonly Locale[] = ["en", "ja"]
 
 export const DEFAULT_LOCALE: Locale = "en"
 
+/**
+ * The locale a one-button language switch goes to: the next in LOCALES order
+ * (wraps). With two locales that is simply the other one.
+ */
+export function nextLocale(current: Locale): Locale {
+  const index = LOCALES.indexOf(current)
+  return LOCALES[(index + 1) % LOCALES.length] ?? current
+}
+
 // Narrows an arbitrary string (route param, cookie, navigator.language) to a
 // supported Locale.
 export function isLocale(value: string | undefined): value is Locale {

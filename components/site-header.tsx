@@ -109,7 +109,7 @@ function ThemePillHover({
 
 export function SiteHeader() {
   const currentPath = usePathname() as AppPath
-  const { locale, setLocale, translate } = useLocale()
+  const { locale, otherLocale, setLocale, translate } = useLocale()
   const {
     animationPref,
     setIsSettingsOpen,
@@ -138,7 +138,6 @@ export function SiteHeader() {
   const isAchievements = rest.startsWith("/achievements")
   const isTimeline = rest.startsWith("/timeline")
   const isEnvironment = rest.startsWith("/environment")
-  const other = locale === "en" ? "ja" : "en"
 
   // The environment page is an immersive desktop; hide the site chrome there
   // unless the user has opted to keep it (persisted setting).
@@ -256,14 +255,14 @@ export function SiteHeader() {
           <Button
             aria-label={translate("nav.language")}
             className="group relative overflow-hidden"
-            onClick={() => setLocale(other)}
+            onClick={() => setLocale(otherLocale)}
             size="icon"
             variant="ghost"
           >
             <PillHover>
               <Languages />
             </PillHover>
-            <span className="sr-only">{other}</span>
+            <span className="sr-only">{otherLocale}</span>
           </Button>
         </AnimatedTooltip>
 
