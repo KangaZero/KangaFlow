@@ -74,9 +74,12 @@ function loadVimMode(): boolean {
 }
 
 const SOUND_EFFECTS_STORAGE_KEY = "kangaflow:soundEffects"
+// On by default: the setting is also the title screen's music switch (♪), so a
+// new visitor hears the waltz; a stored choice always wins.
+const DEFAULT_SOUND_EFFECTS = true
 
 function loadSoundEffects(): boolean {
-  return safeLocalStorage.getItem(SOUND_EFFECTS_STORAGE_KEY) === "true"
+  return loadBoolean(SOUND_EFFECTS_STORAGE_KEY, DEFAULT_SOUND_EFFECTS)
 }
 
 const AMBIENCE_STORAGE_KEY = "kangaflow:ambience"
@@ -351,7 +354,7 @@ const DEFAULT_GLOBAL_STATES: GlobalStatesContextValue = {
   setVimMode: () => {},
   shortcuts: [...DEFAULT_SHORTCUTS],
   showChromeInEnvironment: false,
-  soundEffects: false,
+  soundEffects: DEFAULT_SOUND_EFFECTS,
   terminalFile: null,
   theme: DEFAULT_THEME,
   toggleTheme: async () => {},
@@ -421,7 +424,7 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
   const [showChromeInEnvironment, setShowChromeInEnvironment] = useState(false)
   const [animationPref, setAnimationPref] = useState<AnimationPref>("system")
   const [vimMode, setVimMode] = useState(false)
-  const [soundEffects, setSoundEffects] = useState(false)
+  const [soundEffects, setSoundEffects] = useState(DEFAULT_SOUND_EFFECTS)
   const [ambience, setAmbience] = useState(false)
   const [onekoEnabled, setOnekoEnabled] = useState(DEFAULT_ONEKO_ENABLED)
   const [onekoFollowCursor, setOnekoFollowCursor] = useState(

@@ -23,6 +23,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
+  type ToggleEvent,
   useEffect,
   useId,
   useRef,
@@ -42,6 +43,7 @@ import {
   previousChapterStart,
 } from "@/lib/intro/music"
 import { WIPE_GONE, WIPE_HIDDEN, WIPE_SHOWN } from "@/lib/rebel-motion"
+import { playSfx } from "@/lib/sfx/play"
 import { useLocale } from "@/providers/locale-provider"
 
 const SAMPLES_URL = "https://github.com/sfzinstruments/SalamanderGrandPiano"
@@ -60,6 +62,12 @@ const METER_REST = 0.25
 // The chapter list wipes in and slices out on AnimatedTooltip's diagonal. The
 // polygons stay in lib/rebel-motion and reach the CSS transition
 // (title-intro.css, motion layer) as custom properties.
+// Pop-outs sound like the pause menu opening and closing. From the popover's
+// own toggle event, so Esc and a click outside are heard as well.
+function popSound(event: ToggleEvent<HTMLDivElement>): void {
+  playSfx(event.newState === "open" ? "menu-open" : "menu-close")
+}
+
 const LIST_WIPE = {
   "--wipe-gone": WIPE_GONE,
   "--wipe-hidden": WIPE_HIDDEN,
@@ -90,7 +98,8 @@ export function IntroDeck({ music, meterOn, playRef }: IntroDeckProps) {
         ? "low"
         : "high"
 
-  // Explicit plays from the deck also lift a mute (the visitor asked for sound).
+  // Explicit plays from the deck also lift a mute: the visitor asked for
+  // sound, so this switches Sound effects on (the mute is that setting).
   function playFrom(seconds?: number): void {
     if (music.muted) music.setMuted(false)
     void music.play(seconds)
@@ -112,7 +121,10 @@ export function IntroDeck({ music, meterOn, playRef }: IntroDeckProps) {
       icon: <Orbit aria-hidden />,
       id: "loop",
       label: translate("mediaPlayer.loop"),
-      onPress: music.toggleLoop,
+      onPress: () => {
+        music.toggleLoop()
+        playSfx(music.loop ? "toggle-off" : "toggle-on")
+      },
       pressed: music.loop,
     },
     {
@@ -221,7 +233,12 @@ export function IntroDeck({ music, meterOn, playRef }: IntroDeckProps) {
         {status}
       </p>
 
-      <div className="deck-pop deck-vol" id={volumeId} popover="auto">
+      <div
+        className="deck-pop deck-vol"
+        id={volumeId}
+        onToggle={popSound}
+        popover="auto"
+      >
         <input
           aria-label={translate("mediaPlayer.volume")}
           aria-valuetext={`${Math.round(music.volume)}%`}
@@ -242,6 +259,7 @@ export function IntroDeck({ music, meterOn, playRef }: IntroDeckProps) {
       <div
         className="deck-pop deck-list"
         id={listId}
+        onToggle={popSound}
         popover="auto"
         style={LIST_WIPE}
       >
@@ -316,7 +334,9 @@ function Transport({
         : move === "last"
           ? count - 1
           : (((current + move) % count) + count) % count
+    if (next === current) return
     buttons.current[next]?.focus()
+    playSfx("menu-move")
   }
 
   return (

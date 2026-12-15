@@ -802,7 +802,7 @@ const en = {
     showChromeInEnvironment: "Show header on the environment page",
     soundEffects: "Sound effects",
     soundEffectsHint:
-      "Play short synthesised sounds for toggles, windows, notifications and achievements.",
+      "Play short synthesised sounds for toggles, windows, notifications and achievements, and the title screen's music.",
     storageUnavailable:
       "Changes apply right away but will be lost on reload. Private browsing or a blocked-storage setting usually causes this.",
     storageUnavailableTitle: "This browser is blocking storage",

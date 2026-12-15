@@ -9,11 +9,18 @@
 //                                       └─────→ analyser (the deck's meter)
 //
 // "pass" drops to INTRO_REPEAT_GAIN on looped passes; "master" is the deck's
-// volume and mute. Like the piano, this is something the visitor plays, so it
-// uses the shared context directly (not the Sound effects gate): the deck's own
-// mute and volume are its off switch.
+// volume and mute. It uses the shared context directly (not playSfx's gate,
+// which waits for a gesture and rate-limits), but its mute IS the Sound effects
+// setting (on by default): the title screen's ♪ keycap and Settings → Sound
+// effects are one switch, and flipping either fades a playing waltz live.
 
-import { type RefObject, useEffect, useRef, useState } from "react"
+import {
+  type RefObject,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react"
 
 import { withBasePath } from "@/lib/base-path"
 import {
@@ -25,17 +32,18 @@ import {
   resumePoint,
 } from "@/lib/intro/music"
 import { getSharedAudio } from "@/lib/sfx/context"
+import { useGlobalStates } from "@/providers/global-state-provider"
 
 /** How long a context that will not start may hold up the screen before we give up and stay silent. */
 const START_TIMEOUT_MS = 600
 const PAUSE_FADE_S = 0.15
+const MUTE_FADE_S = 0.15
 const CLOSE_FADE_S = 1
 /** setTargetAtTime reaches ~98% of its target after 4 time constants. */
 const TIME_CONSTANTS_PER_FADE = 4
 
-// Kept for the session, so a replayed title screen keeps the visitor's choice.
+// Kept for the session, so a replayed title screen keeps the visitor's volume.
 let sessionVolume = INTRO_DEFAULT_VOLUME
-let sessionMuted = false
 
 type Graph = {
   ctx: AudioContext
@@ -51,6 +59,7 @@ export type IntroMusic = {
   position: number
   /** Percent, 0 to 100. */
   volume: number
+  /** Sound effects off (the site setting); setMuted writes that setting. */
   muted: boolean
   loop: boolean
   /** Null until the first play builds the audio graph. */
@@ -98,7 +107,8 @@ export function useIntroMusic(): IntroMusic {
   const [playing, setPlaying] = useState(false)
   const [position, setPosition] = useState(0)
   const [volume, setVolumeState] = useState(sessionVolume)
-  const [muted, setMutedState] = useState(sessionMuted)
+  const { soundEffects, setSoundEffects } = useGlobalStates()
+  const muted = !soundEffects
   const [loop, setLoop] = useState(true)
 
   const graph = useRef<Graph | null>(null)
@@ -106,6 +116,8 @@ export function useIntroMusic(): IntroMusic {
   // Mirrors for the media-element listeners, which outlive any one render.
   const loopRef = useRef(loop)
   const positionRef = useRef(0)
+  // play() awaits the context first, so it reads the mute at fade-in time.
+  const mutedRef = useRef(muted)
   // Bumped by every play/pause, so a pause scheduled after a fade only lands if
   // nothing restarted the element meanwhile (a seek is pause + play).
   const generation = useRef(0)
@@ -164,7 +176,12 @@ export function useIntroMusic(): IntroMusic {
     g.pass.gain.value = 1
     g.element.currentTime = start
     updatePosition(start)
-    rampTo(g.master.gain, targetGain(sessionVolume, sessionMuted), g.ctx, 0.05)
+    rampTo(
+      g.master.gain,
+      targetGain(sessionVolume, mutedRef.current),
+      g.ctx,
+      0.05
+    )
     try {
       await g.element.play()
     } catch {
@@ -201,18 +218,34 @@ export function useIntroMusic(): IntroMusic {
     if (g)
       rampTo(
         g.master.gain,
-        targetGain(sessionVolume, sessionMuted),
+        targetGain(sessionVolume, mutedRef.current),
         g.ctx,
         0.05
       )
   }
 
   function setMuted(next: boolean): void {
-    sessionMuted = next
-    setMutedState(next)
-    const g = graph.current
-    if (g) rampTo(g.master.gain, targetGain(sessionVolume, next), g.ctx, 0.15)
+    setSoundEffects(!next)
   }
+
+  // Follow the setting wherever it changes (the ♪ keycap, the deck's ▶,
+  // Settings): fade a playing waltz to the new level. An Effect Event, so it
+  // reads `playing` fresh without re-running on every play/pause; stop() clears
+  // `playing` at once, so a closing fade is never raised again.
+  const applyMute = useEffectEvent((isMuted: boolean) => {
+    mutedRef.current = isMuted
+    const g = graph.current
+    if (g && playing)
+      rampTo(
+        g.master.gain,
+        targetGain(sessionVolume, isMuted),
+        g.ctx,
+        MUTE_FADE_S
+      )
+  })
+  useEffect(() => {
+    applyMute(muted)
+  }, [muted])
 
   function toggleLoop(): void {
     loopRef.current = !loopRef.current

@@ -50,6 +50,7 @@ import { useIntroMusic } from "@/hooks/use-intro-music"
 import { useOsReducedMotion } from "@/lib/hooks/use-os-reduced-motion"
 import { INTRO_EXIT_TRANSITION } from "@/lib/intro/transition"
 import { isReducedMotion } from "@/lib/isReducedMotion"
+import { playSfx } from "@/lib/sfx/play"
 import { Z_LAYERS } from "@/lib/z-order"
 import { useGlobalStates } from "@/providers/global-state-provider"
 import { useLocale } from "@/providers/locale-provider"
@@ -233,6 +234,7 @@ function TitleScreen() {
       if (event.key === "ArrowUp" && target.closest('[role="toolbar"]')) {
         event.preventDefault()
         enterRef.current?.focus()
+        playSfx("menu-move")
       }
       return
     }
@@ -244,7 +246,20 @@ function TitleScreen() {
         : NAV_KEYS[event.key] === "language"
           ? languageRef
           : enterRef
-    stop.current?.focus()
+    // The pause menu's cursor sound, only when focus really moves.
+    if (stop.current && stop.current !== document.activeElement) {
+      stop.current.focus()
+      playSfx("menu-move")
+    }
+  }
+
+  // ♪: the Sound effects setting. The sound waits a frame so it is gated on
+  // the NEW state (SfxSync updates the gate in an effect): switching on is
+  // heard, switching off is silent, like the music it also controls.
+  function toggleSound(): void {
+    const turningOn = music.muted
+    music.setMuted(!music.muted)
+    requestAnimationFrame(() => playSfx(turningOn ? "toggle-on" : "toggle-off"))
   }
 
   // Enter, Esc and any other close request call this. The music fades at
@@ -257,6 +272,7 @@ function TitleScreen() {
   function leave(): void {
     if (leaving.current) return
     leaving.current = true
+    playSfx("menu-close")
     music.fadeOut()
     startTransition(() => {
       if (motionAllowed) addTransitionType(INTRO_EXIT_TRANSITION)
@@ -336,7 +352,10 @@ function TitleScreen() {
           </button>
           <button
             className="menu-button language"
-            onClick={() => setLocale(otherLocale)}
+            onClick={() => {
+              setLocale(otherLocale)
+              playSfx("menu-tab")
+            }}
             ref={languageRef}
             style={{ "--n": locale === "ja" ? 20 : 2 }}
             type="button"
@@ -352,7 +371,7 @@ function TitleScreen() {
 
         <p aria-hidden="true" className="legend">
           <span>
-            <kbd>↑↓←→</kbd>
+            <kbd>←↑↓→</kbd>
             {translate("settings.legend.move")}
           </span>
           <span>
@@ -371,13 +390,16 @@ function TitleScreen() {
             aria-label={translate(
               motionPaused ? "intro.motionPlay" : "intro.motionPause"
             )}
-            onClick={() => setMotionPaused((paused) => !paused)}
+            onClick={() => {
+              setMotionPaused(!motionPaused)
+              playSfx(motionPaused ? "toggle-on" : "toggle-off")
+            }}
             type="button"
           >
             <span aria-hidden="true">{motionPaused ? "▶" : "❚❚"}</span>{" "}
             {translate("intro.motion")}
           </button>
-          <button onClick={() => music.setMuted(!music.muted)} type="button">
+          <button onClick={toggleSound} type="button">
             <span aria-hidden="true">♪</span>{" "}
             <span className="sr-only">{translate("intro.music")} </span>
             {translate(music.muted ? "settings.off" : "settings.on")}
