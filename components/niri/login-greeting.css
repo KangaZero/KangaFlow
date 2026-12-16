@@ -1,7 +1,7 @@
 /* [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
    Login greeting ("A · Celestial arc", html-ui-plan mockup): the sky arc, the
-   sun/moon riding it to the real hour, and the greeting, played over the
-   flame burn-out. The KangaFlow skin restyles it in skin-kangaflow.css via the
+   sun/moon riding it to the real hour, and the greeting, played once the
+   flame burn-out has cleared the lock screen. The KangaFlow skin restyles it in skin-kangaflow.css via the
    data-env-part hooks.
 
    Static rules are the FINAL state, so with no animation (reduced motion, a
@@ -56,9 +56,9 @@
   }
 }
 
-/* Day-part sky over a dark centre scrim: the burn has consumed the lock
-   screen by the second half, so this is what keeps the text legible over
-   whatever desktop wallpaper shows through. */
+/* Day-part sky over a dark centre scrim: the lock screen is gone by the
+   time this plays, so this is what keeps the text legible over whatever
+   desktop wallpaper shows through. */
 .lg-wash {
   /* Glow sits over the sun/moon (inline --lg-sun-x); centred on phones. */
   --lg-wash-x: var(--lg-sun-x, 50%);

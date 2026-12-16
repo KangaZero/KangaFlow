@@ -85,12 +85,18 @@ const FLAME: [number, number, number] = [0.78, 0.365, 1]
 const DENIED: [number, number, number] = [1, 0.28, 0.24]
 const CARD_INTENSITY = 0.8
 const BURN_MS = 2400
+// The lock layer's fade before it unmounts. After a full burn the layer is
+// already empty (nothing to see); without HTML-in-canvas, or with reduced
+// motion, this is what clears the lock screen.
+const LAYER_FADE_S = 0.3
 const RING_C = 2 * Math.PI * 20 // lockout ring circumference (r = 20)
 
 // Keys that shouldn't wake the lock screen on their own.
 const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock"])
 
-type Phase = "lock" | "card" | "success"
+// burn → greeting: the lock layer (both FlameWraps) unmounts between them, so
+// the greeting never plays over the burn and no re-render can bring it back.
+type Phase = "lock" | "card" | "burn" | "greeting"
 
 function BlinkingCaret(): React.JSX.Element {
   return (
@@ -141,6 +147,7 @@ export function LoginScreen({
   // The status line (wrong password, attempts) describes the password field.
   const statusId = useId()
   const rootRef = useRef<HTMLDivElement>(null)
+  const lockLayerRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
   const cardFlameRef = useRef<FlameWrapInstance>(null)
@@ -192,7 +199,7 @@ export function LoginScreen({
 
   const startBurn = useCallback(() => {
     playSfx("unlock-burn")
-    setPhase("success")
+    setPhase("burn")
   }, [])
 
   // Any key or click while the greeting plays skips to its end.
@@ -202,7 +209,9 @@ export function LoginScreen({
 
   useEffect(() => {
     function onKey(e: KeyboardEvent): void {
-      if (phase === "success") {
+      // Swallowed from unlock to hand-over (a second Ctrl+Alt+Q must not
+      // restart the burn); skip is a no-op until the greeting is on screen.
+      if (phase === "burn" || phase === "greeting") {
         if (e.repeat || MODIFIER_KEYS.has(e.key)) return
         e.preventDefault()
         skipGreeting()
@@ -227,36 +236,34 @@ export function LoginScreen({
     return () => window.removeEventListener("keydown", onKey)
   }, [phase, wake, backToLock, startBurn, skipGreeting])
 
-  // The greeting (login-greeting.tsx) is played through its ref: a React
-  // state change here would re-render the FlameWraps, which re-apply their
-  // props every render and would snap the burn back to idle for a frame.
-  const playGreeting = useCallback(
-    (): Promise<void> => greetingRef.current?.play() ?? Promise.resolve(),
-    []
-  )
+  // Ends the burn: fade the lock layer, then unmount it (phase "greeting").
+  // While mounted, every re-render (the 15s clock tick, a parent render) makes
+  // the FlameWraps re-apply their idle props, which brings back the card's
+  // flame ring and the rim halo over a finished burn. Unmounted, they can't.
+  const clearLockLayer = useCallback(async (): Promise<void> => {
+    const layer = lockLayerRef.current
+    if (layer) await animate(layer, { opacity: 0 }, { duration: LAYER_FADE_S })
+  }, [])
 
-  // Success: today's burn-out (card ignites, then the whole screen erupts and
-  // dies away), with the greeting played over its final phase.
+  // Burn: today's burn-out (card ignites, then the whole screen erupts and
+  // dies away). Reduced motion skips straight to the fade.
   useEffect(() => {
-    if (phase !== "success") return
+    if (phase !== "burn") return
     let cancelled = false
     let raf = 0
+    const toGreeting = async (): Promise<void> => {
+      await clearLockLayer()
+      if (!cancelled) setPhase("greeting")
+    }
 
     if (reduced) {
-      // Fades only: greeting + overlay fade, then hand over.
-      void (async () => {
-        const root = rootRef.current
-        await playGreeting()
-        if (root) await animate(root, { opacity: 0 }, { duration: 0.3 })
-        if (!cancelled) onBurnCompleteRef.current()
-      })()
+      void toGreeting()
       return () => {
         cancelled = true
       }
     }
 
     const start = performance.now()
-    let greeting: Promise<void> | null = null
     function step(time: number): void {
       const t = clamp01((time - start) / BURN_MS)
       const cardT = easeInOut(clamp01(t / 0.4))
@@ -288,21 +295,31 @@ export function LoginScreen({
         turbulence: lerp(0.5, 0.8, ignite),
       })
 
-      if (t >= 0.6 && greeting === null) greeting = playGreeting()
       if (t < 1) {
         raf = requestAnimationFrame(step)
         return
       }
-      void (greeting ?? Promise.resolve()).then(() => {
-        if (!cancelled) onBurnCompleteRef.current()
-      })
+      void toGreeting()
     }
     raf = requestAnimationFrame(step)
     return () => {
       cancelled = true
       cancelAnimationFrame(raf)
     }
-  }, [phase, reduced, playGreeting])
+  }, [phase, reduced, clearLockLayer])
+
+  // Greeting: only once the lock layer is gone, then hand over. Played
+  // through the ref (login-greeting.tsx drives its own CSS animations).
+  useEffect(() => {
+    if (phase !== "greeting") return
+    let cancelled = false
+    void (greetingRef.current?.play() ?? Promise.resolve()).then(() => {
+      if (!cancelled) onBurnCompleteRef.current()
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [phase])
 
   // Wrong password: the flame flares red, then cools back over ~1.5s. Driven
   // per frame (like the burn) so any re-render is corrected on the next frame.
@@ -408,376 +425,391 @@ export function LoginScreen({
     <div
       className="fixed inset-0"
       data-env-lock=""
-      onPointerDown={phase === "success" ? skipGreeting : undefined}
+      onPointerDown={phase === "greeting" ? skipGreeting : undefined}
       ref={rootRef}
       style={{ zIndex: Z_LAYERS.toast + 50 }}
     >
-      {/* Full-screen burn layer: idle at intensity 0, erupts on unlock. Its
-          content is the lock screen itself. */}
-      <FlameWrap
-        color={FLAME}
-        distortion={10}
-        ember={2}
-        height={240}
-        intensity={0}
-        melt={8}
-        radius={0}
-        ref={screenFlameRef}
-        rim={2.5}
-        scale={0.75}
-        scorch={0}
-        smoke={0}
-        sparks={0}
-        speed={0.5}
-        spread={140}
-        style={{ inset: 0, position: "absolute" }}
-        turbulence={0.5}
-        turbulenceReach={40}
-        turbulenceScale={0.5}
-      >
-        <div
-          className="absolute inset-0 overflow-hidden"
-          onPointerDown={atLock ? wake : undefined}
-        >
-          <div
-            aria-hidden
-            className={cn(
-              "absolute -inset-[4%] bg-cover bg-center",
-              !reduced && "login-kenburns"
-            )}
-          >
-            {/* The desktop's own wallpaper setting. Client-only (resolved after
-                hydration, once the theme is known), like EnvironmentView. */}
-            <WallpaperBackground
-              className="absolute inset-0"
-              id={envSettings.wallpaper}
-              theme={theme}
-            />
-          </div>
-          <div
-            aria-hidden
-            className={cn(
-              "absolute inset-0 transition-[backdrop-filter,background-color] duration-700",
-              atLock
-                ? // Dense enough that the white clock/date/hint clear WCAG AA
-                  // over the brightest wallpaper (the light-theme cat photo).
-                  "bg-gradient-to-b from-black/60 via-black/45 to-black/70"
-                : "bg-black/45 backdrop-blur-2xl backdrop-saturate-110"
-            )}
-          />
-          <div
-            className={cn(
-              "absolute left-1/2 -translate-x-1/2 text-center text-white [text-shadow:0_2px_30px_rgb(0_0_0/0.5)]",
-              "origin-top transition-[top,transform,opacity] duration-700 ease-[cubic-bezier(.2,.8,.2,1)]",
-              atLock ? "top-[22%] scale-100" : "top-[6%] scale-[0.42]",
-              phase === "success" && "opacity-0"
-            )}
+      {phase === "greeting" ? null : (
+        // The lock layer: everything the burn consumes. Faded, then unmounted
+        // before the greeting (see clearLockLayer).
+        <div className="absolute inset-0" ref={lockLayerRef}>
+          {/* Full-screen burn layer: idle at intensity 0, erupts on unlock. Its
+              content is the lock screen itself. */}
+          <FlameWrap
+            color={FLAME}
+            distortion={10}
+            ember={2}
+            height={240}
+            intensity={0}
+            melt={8}
+            radius={0}
+            ref={screenFlameRef}
+            rim={2.5}
+            scale={0.75}
+            scorch={0}
+            smoke={0}
+            sparks={0}
+            speed={0.5}
+            spread={140}
+            style={{ inset: 0, position: "absolute" }}
+            turbulence={0.5}
+            turbulenceReach={40}
+            turbulenceScale={0.5}
           >
             <div
-              className="text-[clamp(64px,11vw,132px)] leading-none font-extralight tracking-tight tabular-nums"
-              data-env-part="lock-clock"
+              className="absolute inset-0 overflow-hidden"
+              onPointerDown={atLock ? wake : undefined}
             >
-              {timeLabel}
-            </div>
-            <div
-              className="mt-2.5 text-[15px] font-medium"
-              data-env-part="lock-date"
-            >
-              {dateLabel}
-            </div>
-          </div>
-          <p
-            className={cn(
-              "absolute bottom-[9%] left-1/2 -translate-x-1/2 text-[13px] tracking-[0.08em] text-white transition-opacity [text-shadow:0_1px_12px_rgb(0_0_0/0.6)]",
-              atLock ? !reduced && "login-hint" : "opacity-0"
-            )}
-          >
-            {translate("environment.login.pressAnyKey")}
-          </p>
-        </div>
-      </FlameWrap>
-
-      {phase !== "lock" ? (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center pt-[8vh]">
-          <motion.div
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            className="pointer-events-auto relative z-10 w-95 max-w-[calc(100vw-32px)]"
-            initial={
-              reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 60 }
-            }
-            ref={cardRef}
-            transition={
-              reduced
-                ? { duration: 0.25 }
-                : { damping: 18, stiffness: 220, type: "spring" }
-            }
-          >
-            {/* Flame licking the card's rim */}
-            <FlameWrap
-              className="w-full"
-              color={FLAME}
-              distortion={7}
-              ember={1.25}
-              intensity={CARD_INTENSITY}
-              melt={5}
-              // The flame traces the card's corners; the KangaFlow skin squares
-              // the card (skin-kangaflow.css), so the flame follows.
-              radius={envSettings.skin === "kangaflow" ? 0 : 18}
-              ref={cardFlameRef}
-              rim={2.15}
-              scale={0.85}
-              scorch={1.3}
-              smoke={0.55}
-              sparkSize={1.4}
-              sparkSpeed={0.55}
-              sparks={0.85}
-              speed={0.5}
-              spread={54}
-              style={{ height: 300 }}
-              turbulence={0.34}
-              turbulenceReach={28}
-              turbulenceScale={0.7}
-            >
-              <motion.div
-                animate={{ opacity: 1, scale: phase === "success" ? 0 : 1 }}
+              <div
+                aria-hidden
                 className={cn(
-                  "glass-ink text-foreground flex h-full w-full flex-col justify-center rounded-[18px] border bg-(--glass-fill) px-7 py-6 backdrop-blur-xl",
-                  "shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.2),0_40px_80px_-30px_rgb(0_0_0/0.8)]",
-                  deniedActive
-                    ? "border-destructive/60"
-                    : "border-foreground/15"
+                  "absolute -inset-[4%] bg-cover bg-center",
+                  !reduced && "login-kenburns"
                 )}
-                data-env-surface="card"
-                data-invalid={deniedActive}
-                initial={{ opacity: 0 }}
-                style={{ transformOrigin: "center" }}
+              >
+                {/* The desktop's own wallpaper setting. Client-only (resolved after
+                    hydration, once the theme is known), like EnvironmentView. */}
+                <WallpaperBackground
+                  className="absolute inset-0"
+                  id={envSettings.wallpaper}
+                  theme={theme}
+                />
+              </div>
+              <div
+                aria-hidden
+                className={cn(
+                  "absolute inset-0 transition-[backdrop-filter,background-color] duration-700",
+                  atLock
+                    ? // Dense enough that the white clock/date/hint clear WCAG AA
+                      // over the brightest wallpaper (the light-theme cat photo).
+                      "bg-gradient-to-b from-black/60 via-black/45 to-black/70"
+                    : "bg-black/45 backdrop-blur-2xl backdrop-saturate-110"
+                )}
+              />
+              <div
+                className={cn(
+                  "absolute left-1/2 -translate-x-1/2 text-center text-white [text-shadow:0_2px_30px_rgb(0_0_0/0.5)]",
+                  "origin-top transition-[top,transform,opacity] duration-700 ease-[cubic-bezier(.2,.8,.2,1)]",
+                  atLock ? "top-[22%] scale-100" : "top-[6%] scale-[0.42]",
+                  phase === "burn" && "opacity-0"
+                )}
+              >
+                <div
+                  className="text-[clamp(64px,11vw,132px)] leading-none font-extralight tracking-tight tabular-nums"
+                  data-env-part="lock-clock"
+                >
+                  {timeLabel}
+                </div>
+                <div
+                  className="mt-2.5 text-[15px] font-medium"
+                  data-env-part="lock-date"
+                >
+                  {dateLabel}
+                </div>
+              </div>
+              <p
+                className={cn(
+                  "absolute bottom-[9%] left-1/2 -translate-x-1/2 text-[13px] tracking-[0.08em] text-white transition-opacity [text-shadow:0_1px_12px_rgb(0_0_0/0.6)]",
+                  atLock ? !reduced && "login-hint" : "opacity-0"
+                )}
+              >
+                {translate("environment.login.pressAnyKey")}
+              </p>
+            </div>
+          </FlameWrap>
+
+          {phase !== "lock" ? (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center pt-[8vh]">
+              <motion.div
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                className="pointer-events-auto relative z-10 w-95 max-w-[calc(100vw-32px)]"
+                initial={
+                  reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 60 }
+                }
+                ref={cardRef}
                 transition={
-                  phase === "success"
-                    ? { duration: 0.4, ease: "easeIn" }
-                    : { duration: 0.6, ease: "easeOut" }
+                  reduced
+                    ? { duration: 0.25 }
+                    : { damping: 18, stiffness: 220, type: "spring" }
                 }
               >
-                <div className="mb-5 flex items-center gap-3">
-                  <div
-                    aria-hidden
-                    className="from-primary/90 to-primary/40 relative size-11 shrink-0 overflow-hidden rounded-full bg-gradient-to-br"
-                    data-env-part="avatar"
-                  >
-                    <div
-                      className="absolute inset-x-1 top-1.5 bottom-0 bg-white/90"
-                      style={{
-                        mask: `url(${avatarSrc.src}) center bottom / contain no-repeat`,
-                        WebkitMask: `url(${avatarSrc.src}) center bottom / contain no-repeat`,
-                      }}
-                    />
-                  </div>
-                  <div>
-                    <p className="font-semibold" data-env-part="heading">
-                      {person.firstName.split(" ")[0]} {person.lastName}
-                    </p>
-                    <p className="text-muted-foreground mt-0.5 font-mono text-[11px] tracking-[0.14em] uppercase">
-                      {translate("environment.login.locked")}
-                    </p>
-                  </div>
-                </div>
-
-                {locked ? (
-                  <div className="border-destructive/35 bg-destructive/10 flex items-center gap-3 rounded-xl border p-3">
-                    <svg
-                      aria-hidden
-                      className="size-12 shrink-0 -rotate-90"
-                      viewBox="0 0 48 48"
-                    >
-                      <circle
-                        className="stroke-foreground/15"
-                        cx="24"
-                        cy="24"
-                        fill="none"
-                        r="20"
-                        strokeWidth="4"
-                      />
-                      <circle
-                        className="stroke-destructive transition-[stroke-dashoffset] duration-200 ease-linear"
-                        cx="24"
-                        cy="24"
-                        fill="none"
-                        r="20"
-                        strokeDasharray={RING_C}
-                        strokeDashoffset={RING_C * (1 - remaining / LOCKOUT_MS)}
-                        strokeLinecap="round"
-                        strokeWidth="4"
-                      />
-                    </svg>
-                    <p className="text-sm">
-                      <span className="text-destructive block font-mono text-xl font-semibold tabular-nums">
-                        {seconds}
-                        {translate("environment.login.secondsShort")}
-                      </span>
-                      {translate("environment.login.tooManyAttempts")}
-                    </p>
-                  </div>
-                ) : (
-                  <div
+                {/* Flame licking the card's rim */}
+                <FlameWrap
+                  className="w-full"
+                  color={FLAME}
+                  distortion={7}
+                  ember={1.25}
+                  intensity={CARD_INTENSITY}
+                  melt={5}
+                  // The flame traces the card's corners; the KangaFlow skin squares
+                  // the card (skin-kangaflow.css), so the flame follows.
+                  radius={envSettings.skin === "kangaflow" ? 0 : 18}
+                  ref={cardFlameRef}
+                  rim={2.15}
+                  scale={0.85}
+                  scorch={1.3}
+                  smoke={0.55}
+                  sparkSize={1.4}
+                  sparkSpeed={0.55}
+                  sparks={0.85}
+                  speed={0.5}
+                  spread={54}
+                  style={{ height: 300 }}
+                  turbulence={0.34}
+                  turbulenceReach={28}
+                  turbulenceScale={0.7}
+                >
+                  <motion.div
+                    animate={{ opacity: 1, scale: phase === "burn" ? 0 : 1 }}
                     className={cn(
-                      "relative flex h-11 items-center gap-2 rounded-xl border px-3 transition-[border-color,box-shadow,background-color]",
+                      "glass-ink text-foreground flex h-full w-full flex-col justify-center rounded-[18px] border bg-(--glass-fill) px-7 py-6 backdrop-blur-xl",
+                      "shadow-[inset_0_1px_0_rgb(255_255_255/0.2),0_2px_6px_rgb(0_0_0/0.2),0_40px_80px_-30px_rgb(0_0_0/0.8)]",
                       deniedActive
-                        ? "border-destructive/75 bg-destructive/10"
-                        : "border-foreground/15 bg-foreground/5 focus-within:border-primary focus-within:ring-primary/20 focus-within:ring-4"
+                        ? "border-destructive/60"
+                        : "border-foreground/15"
                     )}
-                    data-env-part="field"
+                    data-env-surface="card"
                     data-invalid={deniedActive}
+                    initial={{ opacity: 0 }}
+                    style={{ transformOrigin: "center" }}
+                    transition={
+                      phase === "burn"
+                        ? { duration: 0.4, ease: "easeIn" }
+                        : { duration: 0.6, ease: "easeOut" }
+                    }
                   >
-                    {deniedActive && deniedKey > 0 && !reduced ? (
-                      <span
+                    <div className="mb-5 flex items-center gap-3">
+                      <div
                         aria-hidden
-                        className="login-ripple border-destructive pointer-events-none absolute -inset-px rounded-[inherit] border-[1.5px]"
-                        key={deniedKey}
-                      />
-                    ) : null}
-                    <label className="sr-only" htmlFor={passwordId}>
-                      {translate("environment.login.password")}
-                    </label>
-                    {showPassword ? (
-                      <input
-                        aria-describedby={statusId}
-                        aria-invalid={deniedActive}
-                        autoComplete="current-password"
-                        className={inputClass}
-                        disabled={loading}
-                        id={passwordId}
-                        onChange={onPasswordChange}
-                        onKeyDown={onKeyDown}
-                        placeholder={translate("environment.login.password")}
-                        ref={passwordRef}
-                        type="text"
-                        value={password}
-                      />
-                    ) : (
-                      <div className="relative flex min-h-5 flex-1 items-center gap-1 overflow-hidden">
-                        {passwordFocused && password.length === 0 ? (
-                          <BlinkingCaret />
-                        ) : null}
-                        {password.length === 0 ? (
-                          <span className="text-muted-foreground font-mono text-sm">
-                            {translate("environment.login.password")}
-                          </span>
-                        ) : (
-                          password.split("").map((_, idx) => {
-                            const entry = LANG_ICONS[idx % LANG_ICONS.length]
-                            if (!entry) return null
-                            const { Icon, color } = entry
-                            return (
-                              <Icon
-                                aria-hidden
-                                // biome-ignore lint/suspicious/noArrayIndexKey: order is purely positional
-                                key={idx}
-                                style={{ color, flexShrink: 0, fontSize: 14 }}
-                              />
-                            )
-                          })
-                        )}
-                        {passwordFocused && password.length > 0 ? (
-                          <BlinkingCaret />
-                        ) : null}
-                        {/* Hidden input captures keystrokes when icons are shown.
-                            Pinned to this (relative) field so a click anywhere on
-                            the icons focuses it, without its default-width box
-                            spilling over — and swallowing clicks on — the eye
-                            toggle beside it. */}
-                        <input
-                          aria-describedby={statusId}
-                          aria-invalid={deniedActive}
-                          autoComplete="current-password"
-                          className="absolute inset-0 size-full opacity-0"
-                          disabled={loading}
-                          id={passwordId}
-                          onBlur={onPasswordBlur}
-                          onChange={onPasswordChange}
-                          onFocus={onPasswordFocus}
-                          onKeyDown={onKeyDown}
-                          ref={passwordRef}
-                          type="password"
-                          value={password}
+                        className="from-primary/90 to-primary/40 relative size-11 shrink-0 overflow-hidden rounded-full bg-gradient-to-br"
+                        data-env-part="avatar"
+                      >
+                        <div
+                          className="absolute inset-x-1 top-1.5 bottom-0 bg-white/90"
+                          style={{
+                            mask: `url(${avatarSrc.src}) center bottom / contain no-repeat`,
+                            WebkitMask: `url(${avatarSrc.src}) center bottom / contain no-repeat`,
+                          }}
                         />
                       </div>
-                    )}
-                    <button
-                      aria-label={translate(
-                        showPassword
-                          ? "environment.login.hidePassword"
-                          : "environment.login.showPassword"
-                      )}
-                      aria-pressed={showPassword}
-                      className="text-muted-foreground hover:text-foreground focus-visible:ring-primary relative grid size-7 shrink-0 place-items-center rounded-md transition-colors outline-none focus-visible:ring-2"
-                      data-env-part="key"
-                      onClick={toggleShowPassword}
-                      type="button"
-                    >
-                      {showPassword ? (
-                        <EyeOff className="size-4" />
-                      ) : (
-                        <Eye className="size-4" />
-                      )}
-                    </button>
-                    <button
-                      aria-label={translate("environment.login.unlock")}
-                      className="bg-primary text-primary-foreground focus-visible:ring-primary relative grid size-8 shrink-0 place-items-center rounded-lg shadow-[0_6px_18px_-6px_var(--primary)] transition-transform outline-none hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-95 disabled:opacity-50"
-                      data-env-part="key-primary"
-                      disabled={loading}
-                      onClick={submit}
-                      type="button"
-                    >
-                      <svg
-                        aria-hidden
-                        className="size-4"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeLinecap="round"
-                        strokeWidth="2.4"
-                        viewBox="0 0 24 24"
+                      <div>
+                        <p className="font-semibold" data-env-part="heading">
+                          {person.firstName.split(" ")[0]} {person.lastName}
+                        </p>
+                        <p className="text-muted-foreground mt-0.5 font-mono text-[11px] tracking-[0.14em] uppercase">
+                          {translate("environment.login.locked")}
+                        </p>
+                      </div>
+                    </div>
+
+                    {locked ? (
+                      <div className="border-destructive/35 bg-destructive/10 flex items-center gap-3 rounded-xl border p-3">
+                        <svg
+                          aria-hidden
+                          className="size-12 shrink-0 -rotate-90"
+                          viewBox="0 0 48 48"
+                        >
+                          <circle
+                            className="stroke-foreground/15"
+                            cx="24"
+                            cy="24"
+                            fill="none"
+                            r="20"
+                            strokeWidth="4"
+                          />
+                          <circle
+                            className="stroke-destructive transition-[stroke-dashoffset] duration-200 ease-linear"
+                            cx="24"
+                            cy="24"
+                            fill="none"
+                            r="20"
+                            strokeDasharray={RING_C}
+                            strokeDashoffset={
+                              RING_C * (1 - remaining / LOCKOUT_MS)
+                            }
+                            strokeLinecap="round"
+                            strokeWidth="4"
+                          />
+                        </svg>
+                        <p className="text-sm">
+                          <span className="text-destructive block font-mono text-xl font-semibold tabular-nums">
+                            {seconds}
+                            {translate("environment.login.secondsShort")}
+                          </span>
+                          {translate("environment.login.tooManyAttempts")}
+                        </p>
+                      </div>
+                    ) : (
+                      <div
+                        className={cn(
+                          "relative flex h-11 items-center gap-2 rounded-xl border px-3 transition-[border-color,box-shadow,background-color]",
+                          deniedActive
+                            ? "border-destructive/75 bg-destructive/10"
+                            : "border-foreground/15 bg-foreground/5 focus-within:border-primary focus-within:ring-primary/20 focus-within:ring-4"
+                        )}
+                        data-env-part="field"
+                        data-invalid={deniedActive}
                       >
-                        <path d="M5 12h14M13 6l6 6-6 6" />
-                      </svg>
-                    </button>
-                  </div>
-                )}
+                        {deniedActive && deniedKey > 0 && !reduced ? (
+                          <span
+                            aria-hidden
+                            className="login-ripple border-destructive pointer-events-none absolute -inset-px rounded-[inherit] border-[1.5px]"
+                            key={deniedKey}
+                          />
+                        ) : null}
+                        <label className="sr-only" htmlFor={passwordId}>
+                          {translate("environment.login.password")}
+                        </label>
+                        {showPassword ? (
+                          <input
+                            aria-describedby={statusId}
+                            aria-invalid={deniedActive}
+                            autoComplete="current-password"
+                            className={inputClass}
+                            disabled={loading}
+                            id={passwordId}
+                            onChange={onPasswordChange}
+                            onKeyDown={onKeyDown}
+                            placeholder={translate(
+                              "environment.login.password"
+                            )}
+                            ref={passwordRef}
+                            type="text"
+                            value={password}
+                          />
+                        ) : (
+                          <div className="relative flex min-h-5 flex-1 items-center gap-1 overflow-hidden">
+                            {passwordFocused && password.length === 0 ? (
+                              <BlinkingCaret />
+                            ) : null}
+                            {password.length === 0 ? (
+                              <span className="text-muted-foreground font-mono text-sm">
+                                {translate("environment.login.password")}
+                              </span>
+                            ) : (
+                              password.split("").map((_, idx) => {
+                                const entry =
+                                  LANG_ICONS[idx % LANG_ICONS.length]
+                                if (!entry) return null
+                                const { Icon, color } = entry
+                                return (
+                                  <Icon
+                                    aria-hidden
+                                    // biome-ignore lint/suspicious/noArrayIndexKey: order is purely positional
+                                    key={idx}
+                                    style={{
+                                      color,
+                                      flexShrink: 0,
+                                      fontSize: 14,
+                                    }}
+                                  />
+                                )
+                              })
+                            )}
+                            {passwordFocused && password.length > 0 ? (
+                              <BlinkingCaret />
+                            ) : null}
+                            {/* Hidden input captures keystrokes when icons are shown.
+                                Pinned to this (relative) field so a click anywhere on
+                                the icons focuses it, without its default-width box
+                                spilling over — and swallowing clicks on — the eye
+                                toggle beside it. */}
+                            <input
+                              aria-describedby={statusId}
+                              aria-invalid={deniedActive}
+                              autoComplete="current-password"
+                              className="absolute inset-0 size-full opacity-0"
+                              disabled={loading}
+                              id={passwordId}
+                              onBlur={onPasswordBlur}
+                              onChange={onPasswordChange}
+                              onFocus={onPasswordFocus}
+                              onKeyDown={onKeyDown}
+                              ref={passwordRef}
+                              type="password"
+                              value={password}
+                            />
+                          </div>
+                        )}
+                        <button
+                          aria-label={translate(
+                            showPassword
+                              ? "environment.login.hidePassword"
+                              : "environment.login.showPassword"
+                          )}
+                          aria-pressed={showPassword}
+                          className="text-muted-foreground hover:text-foreground focus-visible:ring-primary relative grid size-7 shrink-0 place-items-center rounded-md transition-colors outline-none focus-visible:ring-2"
+                          data-env-part="key"
+                          onClick={toggleShowPassword}
+                          type="button"
+                        >
+                          {showPassword ? (
+                            <EyeOff className="size-4" />
+                          ) : (
+                            <Eye className="size-4" />
+                          )}
+                        </button>
+                        <button
+                          aria-label={translate("environment.login.unlock")}
+                          className="bg-primary text-primary-foreground focus-visible:ring-primary relative grid size-8 shrink-0 place-items-center rounded-lg shadow-[0_6px_18px_-6px_var(--primary)] transition-transform outline-none hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-95 disabled:opacity-50"
+                          data-env-part="key-primary"
+                          disabled={loading}
+                          onClick={submit}
+                          type="button"
+                        >
+                          <svg
+                            aria-hidden
+                            className="size-4"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeWidth="2.4"
+                            viewBox="0 0 24 24"
+                          >
+                            <path d="M5 12h14M13 6l6 6-6 6" />
+                          </svg>
+                        </button>
+                      </div>
+                    )}
 
-                <div className="text-muted-foreground mt-2.5 flex min-h-[18px] items-center justify-between text-[11.5px]">
-                  <span
-                    aria-live="polite"
-                    className={cn(
-                      "font-mono tracking-[0.06em]",
-                      status ? "text-destructive" : "",
-                      // The ring already shows the countdown; keep it for
-                      // screen readers only.
-                      locked && "sr-only"
-                    )}
-                    data-env-part="status"
-                    id={statusId}
-                  >
-                    {status}
-                  </span>
-                  <span
-                    className={cn(
-                      "text-amber-500 transition-opacity",
-                      capsLock ? "opacity-100" : "opacity-0"
-                    )}
-                  >
-                    {translate("environment.login.capsLock")}
-                  </span>
-                </div>
-                <p className="text-muted-foreground mt-3 text-center font-mono text-[0.6rem] tracking-[0.2em] uppercase">
-                  {translate("environment.login.forceEntry")}
-                </p>
+                    <div className="text-muted-foreground mt-2.5 flex min-h-[18px] items-center justify-between text-[11.5px]">
+                      <span
+                        aria-live="polite"
+                        className={cn(
+                          "font-mono tracking-[0.06em]",
+                          status ? "text-destructive" : "",
+                          // The ring already shows the countdown; keep it for
+                          // screen readers only.
+                          locked && "sr-only"
+                        )}
+                        data-env-part="status"
+                        id={statusId}
+                      >
+                        {status}
+                      </span>
+                      <span
+                        className={cn(
+                          "text-amber-500 transition-opacity",
+                          capsLock ? "opacity-100" : "opacity-0"
+                        )}
+                      >
+                        {translate("environment.login.capsLock")}
+                      </span>
+                    </div>
+                    <p className="text-muted-foreground mt-3 text-center font-mono text-[0.6rem] tracking-[0.2em] uppercase">
+                      {translate("environment.login.forceEntry")}
+                    </p>
+                  </motion.div>
+                </FlameWrap>
               </motion.div>
-            </FlameWrap>
-          </motion.div>
+            </div>
+          ) : null}
         </div>
-      ) : null}
+      )}
 
-      {/* Greeting: a sibling ABOVE the burn layer, never inside a FlameWrap
-          (its shader would warp and melt it). Played over the burn's final
-          phase through the ref. */}
+      {/* Greeting: a sibling of the lock layer, never inside a FlameWrap
+          (its shader would warp and melt it). Played through the ref once
+          the lock layer has unmounted. */}
       <LoginGreeting name={firstName} now={now} ref={greetingRef} />
     </div>
   )

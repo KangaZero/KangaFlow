@@ -68,7 +68,7 @@ function hold(ms: number, signal: AbortSignal): Promise<void> {
 }
 
 /**
- * The time-of-day greeting played over the lock screen's burn-out: the sky
+ * The time-of-day greeting played after the lock screen's burn-out: the sky
  * arc draws and the sun/moon rides it to the real hour, then the greeting and
  * date rise in. Styling and timing live in login-greeting.css (and the
  * KangaFlow skin); this only renders the final layout and starts / awaits /
@@ -141,7 +141,7 @@ export function LoginGreeting({
   const skip = useCallback((): void => {
     const root = rootRef.current
     // Only once it is on screen: the Enter that unlocked reaches the window
-    // listener after the phase flipped to "success" and must not skip it.
+    // listener after the phase flipped to "burn" and must not skip it.
     if (root?.dataset.envGreeting !== "playing") return
     skipRef.current.abort()
     finishCountsRef.current?.()
