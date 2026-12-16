@@ -103,8 +103,7 @@
     .osk-grip,
     .osk-tab,
     .osk-toggle,
-    .osk-half-grip,
-    .osk-restore-dot
+    .osk-half-grip
   ):focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
@@ -264,7 +263,7 @@
      raster): median press cost ~220ms without this, ~75ms with it. */
   will-change: transform;
 }
-/* The grip and the restore dot sit inside an AnimatedTooltip wrapper, so their
+/* The grip and the restore button sit inside an AnimatedTooltip wrapper, so their
    placement (and frameless show/hide) lives on the wrapper, not the button:
    an absolutely placed button inside the wrapper would lose its anchor. */
 .osk-grip-anchor {
@@ -544,7 +543,9 @@
 
 /* ── "Hide keyboard frame" (data-frameless on the root) ──
    Only the keyboard's own frame goes: slab border/background/shadow/blur, the
-   capsule, grab bars and footer. Keycaps stay put and keep working. Only the
+   capsule, grab bars and footer. Keycaps stay put and keep working. A skin
+   styles the slab frame under `.osk-root:not([data-frameless])` only, so this
+   reset never depends on which stylesheet loaded last. Only the
    hiding direction delays `visibility` (so the fade plays); revealing flips it
    at once, so focus can return to the toggle in the same frame. */
 .osk-capsule,
@@ -566,35 +567,34 @@
     opacity 0.22s ease,
     visibility 0.22s allow-discrete;
 }
-.osk-dot-anchor {
+/* The restore button (an eye, the counterpart of the hide toggle's eye-off).
+   It sits just above the left slab's top-right corner, in the space the
+   hidden capsule keeps, so it never covers a key on any board or screen. Its
+   own surface keeps the icon readable over the bare wallpaper; skins restyle
+   it through --restore-fill / --restore-shadow. */
+.osk-restore-anchor {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  right: 0;
+  bottom: calc(100% + 6px);
   z-index: 2;
   display: none;
 }
-.osk-restore-dot {
-  position: relative;
-  display: block;
-  width: 14px;
-  height: 14px;
-  border-radius: 99px;
-  cursor: pointer;
-  opacity: 0.25;
-  transition: opacity 0.15s;
-}
-.osk-restore-dot::before {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  border-radius: inherit;
-  background: var(--primary);
-}
-.osk-root[data-frameless] .osk-dot-anchor {
+.osk-root[data-frameless] .osk-restore-anchor {
   display: flex;
 }
-.osk-restore-dot:is(:hover, :focus-visible) {
-  opacity: 1;
+.osk-icon-btn.osk-restore {
+  width: max(26px, var(--target));
+  height: max(26px, var(--target));
+  color: var(--foreground);
+  background: var(
+    --restore-fill,
+    color-mix(in oklab, var(--card) 85%, transparent)
+  );
+  box-shadow: var(--restore-shadow, 0 4px 14px rgb(0 0 0 / 0.3));
+}
+.osk-icon-btn.osk-restore:is(:hover, :focus-visible) {
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 
 /* Reduced motion (the site's animation preference, resolved in JS so "off"
@@ -608,7 +608,7 @@
     .osk-foot,
     .osk-grip-anchor,
     .osk-half-grip,
-    .osk-restore-dot,
+    .osk-restore,
     .osk-ball,
     .osk-ball-icon
   ) {

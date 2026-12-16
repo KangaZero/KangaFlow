@@ -14,6 +14,7 @@
 import "@/components/widgets/keyboard-widget.css"
 
 import {
+  Eye,
   EyeOff,
   GripVertical,
   Keyboard,
@@ -112,7 +113,7 @@ const NUDGE: Partial<Record<string, Offset>> = {
   ArrowUp: { x: 0, y: -NUDGE_PX },
 }
 
-type FocusRequest = "toggle" | "dot" | null
+type FocusRequest = "toggle" | "restore" | null
 
 function loadPrefs(): KeyboardPrefs {
   return safeLocalStorage.getJson(
@@ -196,7 +197,7 @@ export function KeyboardWidget(): React.JSX.Element | null {
 
   const rootRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
-  const dotRef = useRef<HTMLButtonElement>(null)
+  const restoreRef = useRef<HTMLButtonElement>(null)
   const keyRefs = useRef(new Map<KeyId, HTMLButtonElement>())
   const pointers = useRef(new Map<number, KeyId>())
   const focusRequest = useRef<FocusRequest>(null)
@@ -284,9 +285,9 @@ export function KeyboardWidget(): React.JSX.Element | null {
   }, [announce, translate])
 
   const hideFrame = (viaKeyboard: boolean): void => {
-    // The toggle is about to vanish: keyboard users land on the restore dot;
+    // The toggle is about to vanish: keyboard users land on the restore button;
     // pointer users keep focus in their text field.
-    focusRequest.current = viaKeyboard ? "dot" : null
+    focusRequest.current = viaKeyboard ? "restore" : null
     setFrameless(true)
     announce(translate("widgets.keyboard.announce.frameHidden"))
   }
@@ -297,7 +298,9 @@ export function KeyboardWidget(): React.JSX.Element | null {
     const request = focusRequest.current
     focusRequest.current = null
     if (request === "toggle") toggleRef.current?.focus({ preventScroll: true })
-    if (request === "dot") dotRef.current?.focus({ preventScroll: true })
+    if (request === "restore") {
+      restoreRef.current?.focus({ preventScroll: true })
+    }
   }, [frameless])
 
   // Esc restores the frame (capture phase, so a field's own Esc handling can't
@@ -908,18 +911,20 @@ export function KeyboardWidget(): React.JSX.Element | null {
                       </AnimatedTooltip>
                       {half === "L" ? (
                         <AnimatedTooltip
-                          className="osk-dot-anchor"
+                          className="osk-restore-anchor"
                           label={translate("widgets.keyboard.showFrame")}
                           side="top"
                         >
                           <button
                             aria-label={translate("widgets.keyboard.showFrame")}
-                            className="osk-restore-dot"
+                            className="osk-icon-btn osk-restore"
                             onClick={showFrame}
                             onPointerDown={keepCaret}
-                            ref={dotRef}
+                            ref={restoreRef}
                             type="button"
-                          />
+                          >
+                            <Eye aria-hidden className="size-3.5" />
+                          </button>
                         </AnimatedTooltip>
                       ) : null}
                       <fieldset className="osk-half">

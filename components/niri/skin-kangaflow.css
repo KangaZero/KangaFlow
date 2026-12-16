@@ -720,8 +720,14 @@
   }
   & .osk-root {
     --slab-border: 2px;
+    /* The frameless restore button, in the slab language. */
+    --restore-fill: var(--qa-slab);
+    --restore-shadow: 2px 2px 0 var(--qa-gold);
   }
-  & .osk-slab {
+  /* Framed only. "Hide keyboard frame" must win whatever order this file and
+     the keyboard's stylesheet load in (both are lazy chunks), so the frame is
+     not styled at all while frameless instead of racing the reset. */
+  & .osk-root:not([data-frameless]) .osk-slab {
     border: var(--slab-border) solid
       color-mix(in oklab, var(--qa-hi) 45%, transparent);
     border-radius: 0;
