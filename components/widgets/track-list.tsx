@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils"
 import { useLocale } from "@/providers/locale-provider"
 
 type TrackListProps = {
-  currentIndex: number
+  currentIndex: number | null
   favoritedIndices: readonly number[]
   restIndices: readonly number[]
   onSelect: (index: number) => void

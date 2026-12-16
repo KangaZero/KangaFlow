@@ -58,6 +58,34 @@ export const PLAYLIST: readonly [Track, ...Track[]] = [
   },
 ]
 
+// Selection helpers. `null` means no track is selected yet ("Nothing playing");
+// it is NOT index 0, so these compare against null instead of testing
+// truthiness (0 is falsy and is the first track).
+
+/** The selected track, or null when nothing is selected (or out of range). */
+export function trackAt(index: number | null): Track | null {
+  return index === null ? null : (PLAYLIST[index] ?? null)
+}
+
+/**
+ * The index one step away, wrapping at both ends. With nothing selected,
+ * "next" starts at the first track and "previous" at the last.
+ */
+export function stepIndex(index: number | null, step: 1 | -1): number {
+  const count = PLAYLIST.length
+  if (index === null) return step === 1 ? 0 : count - 1
+  return (((index + step) % count) + count) % count
+}
+
+/** Guard for a stored track id (localStorage is untrusted). */
+export function isTrackSrc(value: unknown): value is TrackSrc {
+  return (
+    typeof value === "string" &&
+    value.startsWith("/tracks/") &&
+    value.endsWith(".mp3")
+  )
+}
+
 // Format a whole-second count as m:ss (e.g. 258 → "4:18"). Pure + exported so it
 // can be unit-tested independently of the component.
 export function formatSecondsToMMSS(

@@ -6,7 +6,7 @@
 // nothing has been played yet it shows a disabled "Nothing playing" capsule
 // instead of disappearing, so the bar layout never jumps.
 
-import { Music, SkipBack, SkipForward } from "lucide-react"
+import { SkipBack, SkipForward } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import type * as React from "react"
 import { useCallback, useState } from "react"
@@ -23,7 +23,7 @@ import { VolumeOffIcon } from "@/components/animate-ui/icons/volume-off"
 import { ElasticSlider } from "@/components/ElasticSlider"
 import { BarTooltip, barTooltipSide } from "@/components/niri/bar-tooltip"
 import type { BorderRadius } from "@/components/niri/settings"
-import { PLAYLIST } from "@/components/widgets/tracks"
+import { PLAYLIST, stepIndex, type Track } from "@/components/widgets/tracks"
 import { SPRING_PILL, TWEEN_FAST } from "@/lib/motion"
 import { trackProgress } from "@/lib/niri-bar"
 import { cn } from "@/lib/utils"
@@ -70,7 +70,8 @@ export function MediaMiniPill({
   const [focused, setFocused] = useState(false)
 
   const wd = envSettings.widgetDefaults.media
-  const track = PLAYLIST[mediaCurrentIndex] ?? PLAYLIST[0]
+  const track =
+    mediaCurrentIndex !== null ? (PLAYLIST[mediaCurrentIndex] as Track) : null
   const isLooping = wd.options.isLooping
   const currentDuration = wd.options.currentDuration
   // Once something has played this session the control stays usable when
@@ -78,10 +79,9 @@ export function MediaMiniPill({
   // on it alone would flip a paused pill back to "Nothing playing").
   const [hasPlayed, setHasPlayed] = useState(isMediaPlayerPlaying)
   if (isMediaPlayerPlaying && !hasPlayed) setHasPlayed(true)
-  const hasMedia = isMediaPlayerPlaying || currentDuration > 0 || hasPlayed
-  const expanded = hasMedia && (hovered || focused)
-  const progress = trackProgress(currentDuration, track.duration)
-  const count = PLAYLIST.length
+  // const hasMedia = isMediaPlayerPlaying || currentDuration > 0 || hasPlayed
+  const expanded = hovered || focused
+  const progress = trackProgress(currentDuration, track?.duration ?? 0)
   const tipSide = barTooltipSide(barPosition)
   const volume = wd.options.currentVolume
 
@@ -126,46 +126,50 @@ export function MediaMiniPill({
 
   // Disabled capsule: same footprint, so the bar never reflows when playback
   // starts. Nothing to control yet, so it is not focusable.
-  if (!hasMedia) {
-    return (
-      <div
-        className={cn(
-          // foreground/80, not muted: muted text on the translucent bar glass
-          // fell under AA over light wallpapers.
-          "bg-foreground/6 text-foreground/80 flex items-center gap-1.5 rounded-(--env-radius)",
-          vertical ? "flex-col px-0.5 py-1" : "h-7.5 pr-2.5 pl-1"
-        )}
-        data-env-part="bar-media"
-        // A variable, not an inline border-radius, so the KangaFlow skin can
-        // square it (inline styles beat any stylesheet).
-        style={
-          {
-            "--env-radius": `${Math.max(barRadius - 3, 6)}px`,
-          } as React.CSSProperties
-        }
-      >
-        <span
-          className="bg-foreground/10 grid size-6 place-items-center rounded-full"
-          data-env-part="bar-media-disc"
-        >
-          <Music aria-hidden className="size-3" />
-        </span>
-        {vertical ? (
-          <span className="sr-only">
-            {translate("mediaPlayer.nothingPlaying")}
-          </span>
-        ) : (
-          <span className="text-[0.6875rem]">
-            {translate("mediaPlayer.nothingPlaying")}
-          </span>
-        )}
-      </div>
-    )
-  }
+  // if (!hasMedia) {
+  //   return (
+  //     <div
+  //       className={cn(
+  //         // foreground/80, not muted: muted text on the translucent bar glass
+  //         // fell under AA over light wallpapers.
+  //         "bg-foreground/6 text-foreground/80 flex items-center gap-1.5 rounded-(--env-radius)",
+  //         vertical ? "flex-col px-0.5 py-1" : "h-7.5 pr-2.5 pl-1"
+  //       )}
+  //       data-env-part="bar-media"
+  //       // A variable, not an inline border-radius, so the KangaFlow skin can
+  //       // square it (inline styles beat any stylesheet).
+  //       style={
+  //         {
+  //           "--env-radius": `${Math.max(barRadius - 3, 6)}px`,
+  //         } as React.CSSProperties
+  //       }
+  //     >
+  //       <span
+  //         className="bg-foreground/10 grid size-6 place-items-center rounded-full"
+  //         data-env-part="bar-media-disc"
+  //       >
+  //         <Music aria-hidden className="size-3" />
+  //       </span>
+  //       {vertical ? (
+  //         <span className="sr-only">
+  //           {translate("mediaPlayer.nothingPlaying")}
+  //         </span>
+  //       ) : (
+  //         <span className="text-[0.6875rem]">
+  //           {translate("mediaPlayer.nothingPlaying")}
+  //         </span>
+  //       )}
+  //     </div>
+  //   )
+  // }
 
   return (
     <motion.div
-      aria-label={`${translate("mediaPlayer.nowPlaying")}: ${track.title}`}
+      aria-label={
+        track?.title?.trim()
+          ? `${translate("mediaPlayer.nowPlaying")}: ${track.title}`
+          : translate("mediaPlayer.nothingPlaying")
+      }
       className={cn(
         "bg-foreground/6 hover:bg-foreground/9 text-foreground focus-visible:ring-primary flex items-center gap-1.5 rounded-(--env-radius) transition-colors outline-none focus-visible:ring-2",
         vertical ? "flex-col px-0.5 py-1" : "h-7.5 pr-2 pl-1"
@@ -227,7 +231,7 @@ export function MediaMiniPill({
           aria-hidden
           className="from-primary to-primary/40 relative flex size-4.5 items-end justify-center gap-[1.5px] overflow-hidden rounded-full bg-linear-to-br pb-1"
           style={
-            track.coverSrc
+            track?.coverSrc
               ? {
                   backgroundImage: `url(${track.coverSrc})`,
                   backgroundSize: "cover",
@@ -270,7 +274,7 @@ export function MediaMiniPill({
               <motion.div
                 animate={{ x: [0, "-50%"] }}
                 className="flex text-[0.6875rem] font-medium whitespace-nowrap"
-                key={`marquee-${track.title}`}
+                key={`marquee-${track?.title ?? "nothing"}`}
                 transition={{
                   x: {
                     duration: 10,
@@ -280,9 +284,11 @@ export function MediaMiniPill({
                   },
                 }}
               >
-                <span className="shrink-0 pr-7">{track.title}</span>
+                <span className="shrink-0 pr-7">
+                  {track?.title ?? translate("mediaPlayer.nothingPlaying")}
+                </span>
                 <span aria-hidden className="shrink-0 pr-7">
-                  {track.title}
+                  {track?.title ?? translate("mediaPlayer.nothingPlaying")}
                 </span>
               </motion.div>
             ) : (
@@ -294,7 +300,7 @@ export function MediaMiniPill({
                 key="static"
                 transition={TWEEN_FAST}
               >
-                {track.title}
+                {track?.title ?? translate("mediaPlayer.nothingPlaying")}
               </motion.span>
             )}
           </AnimatePresence>
@@ -321,7 +327,7 @@ export function MediaMiniPill({
                 aria-label={translate("mediaPlayer.previous")}
                 className={TRANSPORT}
                 onClick={() => {
-                  setMediaCurrentIndex((i) => (i - 1 + count) % count)
+                  setMediaCurrentIndex((i) => stepIndex(i, -1))
                   setIsMediaPlayerPlaying(true)
                 }}
                 type="button"
@@ -334,7 +340,10 @@ export function MediaMiniPill({
                 isMediaPlayerPlaying ? "mediaPlayer.pause" : "mediaPlayer.play"
               )}
               className={cn(TRANSPORT, "rounded-full")}
-              onClick={() => setIsMediaPlayerPlaying((v) => !v)}
+              onClick={() => {
+                if (!mediaCurrentIndex) setMediaCurrentIndex(0)
+                setIsMediaPlayerPlaying((v) => !v)
+              }}
               type="button"
             >
               <svg aria-hidden className="size-3" viewBox="0 0 24 24">
@@ -352,7 +361,7 @@ export function MediaMiniPill({
                 aria-label={translate("mediaPlayer.next")}
                 className={TRANSPORT}
                 onClick={() => {
-                  setMediaCurrentIndex((i) => (i + 1) % count)
+                  setMediaCurrentIndex((i) => stepIndex(i, 1))
                   setIsMediaPlayerPlaying(true)
                 }}
                 type="button"

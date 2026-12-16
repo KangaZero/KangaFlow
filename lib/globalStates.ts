@@ -54,8 +54,9 @@ export type GlobalStatesContextValue = {
   // without prop-drilling. Setters support functional-update form.
   isMediaPlayerPlaying: boolean
   setIsMediaPlayerPlaying: Dispatch<SetStateAction<boolean>>
-  mediaCurrentIndex: number
-  setMediaCurrentIndex: Dispatch<SetStateAction<number>>
+  // null = no track selected yet (the pill reads "Nothing playing").
+  mediaCurrentIndex: number | null
+  setMediaCurrentIndex: Dispatch<SetStateAction<number | null>>
   isTrackListOpen: boolean
   setIsTrackListOpen: Dispatch<SetStateAction<boolean>>
   // Widget floating panels — notes, alarm, calendar (ephemeral).

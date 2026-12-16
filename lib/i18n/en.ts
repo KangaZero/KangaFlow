@@ -1107,8 +1107,7 @@ const en = {
       layoutName: "Colemak-DH",
       move: "Move keyboard (drag; drop on the bottom edge to dock)",
       qwertyMapping: "QWERTY mapping",
-      qwertyMappingHint:
-        "QWERTY mapping: light the on-screen key at the same position as the physical key (off: light the key with the same legend, for a Colemak keyboard)",
+      qwertyMappingHint: "I don't use QWERTY!",
       region: "On-screen keyboard: Corne v4 split, Colemak-DH",
       showFrame: "Show keyboard frame (Esc)",
       sublabel: "On-screen Corne v4 split keyboard",

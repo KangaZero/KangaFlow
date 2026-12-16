@@ -31,8 +31,7 @@ import {
   WIDGET_IDS,
   type WidgetId,
 } from "@/components/niri/settings"
-import type { TrackSrc } from "@/components/widgets/tracks"
-import { PLAYLIST } from "@/components/widgets/tracks"
+import { isTrackSrc, PLAYLIST } from "@/components/widgets/tracks"
 import { ANIMATION_STORAGE_KEY } from "@/lib/animations-boot"
 import {
   type AchievementLayout,
@@ -181,12 +180,7 @@ function pickWidgetDefaults(value: unknown): EnvSettings["widgetDefaults"] {
     mw.options && typeof mw.options === "object" ? mw.options : {}
   ) as Record<string, unknown>
   const rawTrack = opts.currentTrack
-  const track: TrackSrc =
-    typeof rawTrack === "string" &&
-    rawTrack.startsWith("/tracks/") &&
-    rawTrack.endsWith(".mp3")
-      ? (rawTrack as TrackSrc)
-      : mediaDef.options.currentTrack
+  const track = isTrackSrc(rawTrack) ? rawTrack : mediaDef.options.currentTrack
 
   return {
     alarm: pickBase("alarm"),
@@ -319,7 +313,7 @@ const DEFAULT_GLOBAL_STATES: GlobalStatesContextValue = {
   isSettingsOpen: false,
   isTerminalOpen: false,
   isTrackListOpen: false,
-  mediaCurrentIndex: 0,
+  mediaCurrentIndex: null,
   noteLineNumbers: "off",
   onekoEnabled: DEFAULT_ONEKO_ENABLED,
   onekoFollowCursor: DEFAULT_ONEKO_FOLLOW_CURSOR,
@@ -388,7 +382,9 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
   const [isMediaPlayerOpen, setIsMediaPlayerOpen] = useState(false)
   const [isMediaPlayerPlaying, setIsMediaPlayerPlaying] = useState(false)
-  const [mediaCurrentIndex, setMediaCurrentIndex] = useState(0)
+  const [mediaCurrentIndex, setMediaCurrentIndex] = useState<number | null>(
+    null
+  )
   const [isTrackListOpen, setIsTrackListOpen] = useState(false)
   const [isNotesOpen, setIsNotesOpen] = useState(false)
   const [isAlarmOpen, setIsAlarmOpen] = useState(false)

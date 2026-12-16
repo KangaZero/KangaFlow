@@ -28,7 +28,12 @@ import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { DraggableWindow } from "@/components/widgets/draggable-window"
 import { TrackList } from "@/components/widgets/track-list"
-import { formatSecondsToMMSS, PLAYLIST } from "@/components/widgets/tracks"
+import {
+  formatSecondsToMMSS,
+  PLAYLIST,
+  stepIndex,
+  type Track,
+} from "@/components/widgets/tracks"
 import { WidgetTooltip } from "@/components/widgets/widget-tooltip"
 import { withBasePath } from "@/lib/base-path"
 import { useIsClient } from "@/lib/hooks/use-is-client"
@@ -82,7 +87,7 @@ export function MediaPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null)
   const isPlayingRef = useRef(false)
   const currentTimeSecRef = useRef(0)
-  const track = PLAYLIST[currentIndex] ?? PLAYLIST[0]
+  const track = currentIndex ? (PLAYLIST[currentIndex] as Track) : PLAYLIST[0]
   const shouldReduceMotion = useReducedMotion()
   // App animation preference + OS setting: reduced → the accordion snaps.
   const reduceListMotion = isReducedMotion(animationPref, shouldReduceMotion)
@@ -95,7 +100,9 @@ export function MediaPlayer() {
   // Persist current track src whenever the index changes (so the bar and next
   // session can resume from the right track). Also resets currentDuration to 0.
   useEffect(() => {
-    const src = (PLAYLIST[currentIndex] ?? PLAYLIST[0]).src
+    const src = currentIndex
+      ? (PLAYLIST[currentIndex] as Track).src
+      : PLAYLIST[0].src
     setEnvSettings((prev) => ({
       ...prev,
       widgetDefaults: {
@@ -184,7 +191,7 @@ export function MediaPlayer() {
     // When loop is false, "ended" fires and we advance to the next track.
     const onEnded = () => {
       setCurrentTimeSec(0)
-      setCurrentIndex((i) => (i + 1) % PLAYLIST.length)
+      setCurrentIndex((i) => stepIndex(i, 1))
     }
     const onLoadedMetadata = () =>
       setAudioDuration(
@@ -238,7 +245,7 @@ export function MediaPlayer() {
     setCurrentTimeSec(0)
   }
 
-  const goToNext = (): void => goToIndex(currentIndex + 1)
+  const goToNext = (): void => goToIndex(stepIndex(currentIndex, 1))
 
   const toggleFavorite = useCallback((index: number): void => {
     setFavorites((prev) => {
@@ -268,6 +275,7 @@ export function MediaPlayer() {
 
   // The list lives inside the player: opening it from elsewhere (the bar's
   // mini pill toggles the same state) also opens the player so it is visible.
+  // WARNING: Make sure if media player is to be close, need to close both trackList and mediaPlayer, else mediaPlayer will remain open due to the code below
   useEffect(() => {
     if (showList && !isMediaPlayerOpen) setIsMediaPlayerOpen(true)
   }, [showList, isMediaPlayerOpen, setIsMediaPlayerOpen])
@@ -279,7 +287,7 @@ export function MediaPlayer() {
       if (audio) audio.currentTime = 0
       return
     }
-    goToIndex(currentIndex - 1)
+    goToIndex(stepIndex(currentIndex, -1))
   }
 
   return (
@@ -304,7 +312,10 @@ export function MediaPlayer() {
         isOpen={isMediaPlayerOpen}
         minHeight={180}
         minWidth={280}
-        onClose={() => setIsMediaPlayerOpen(false)}
+        onClose={() => {
+          setShowList(false)
+          setIsMediaPlayerOpen(false)
+        }}
         storageKey="media-player"
         title={translate("mediaPlayer.nowPlaying")}
       >
@@ -431,11 +442,7 @@ export function MediaPlayer() {
             >
               <WidgetTooltip
                 label={
-                  (
-                    PLAYLIST[
-                      (currentIndex - 1 + PLAYLIST.length) % PLAYLIST.length
-                    ] ?? PLAYLIST[0]
-                  ).title
+                  (PLAYLIST[stepIndex(currentIndex, -1)] ?? PLAYLIST[0]).title
                 }
                 side="top"
               >
@@ -510,8 +517,7 @@ export function MediaPlayer() {
             >
               <WidgetTooltip
                 label={
-                  PLAYLIST[(currentIndex + 1) % PLAYLIST.length]?.title ??
-                  PLAYLIST[0].title
+                  (PLAYLIST[stepIndex(currentIndex, 1)] ?? PLAYLIST[0]).title
                 }
                 side="top"
               >

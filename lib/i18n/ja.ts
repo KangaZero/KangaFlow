@@ -1101,8 +1101,7 @@ const ja = {
       layoutName: "Colemak-DH",
       move: "キーボードを移動（ドラッグ。画面下端に落とすとドッキング）",
       qwertyMapping: "QWERTY 配置で対応",
-      qwertyMappingHint:
-        "QWERTY 配置で対応：押した物理キーと同じ位置のキーを光らせます（オフ：同じ刻印のキーを光らせます。Colemak キーボード向け）",
+      qwertyMappingHint: "QWERTY配列なんて使わへん",
       region: "オンスクリーンキーボード：Corne v4 分割型、Colemak-DH",
       showFrame: "キーボードの枠を表示（Esc）",
       sublabel: "Corne v4 分割型オンスクリーンキーボード",

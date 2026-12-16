@@ -161,7 +161,8 @@ export type WidgetStartup<T extends WidgetId> = T extends "media"
 
 type MediaPlayerOptions = {
   currentVolume: number
-  currentTrack: TrackSrc
+  // Last selected track, restored on the next visit; null = none selected.
+  currentTrack: TrackSrc | null
   currentDuration: number
   isLooping: boolean
 }
@@ -235,7 +236,7 @@ export const DEFAULT_ENV_SETTINGS: EnvSettings = {
       offset: null,
       options: {
         currentDuration: 0,
-        currentTrack: "/tracks/kapustin-eight-concert-etudes-op40-7.mp3",
+        currentTrack: null,
         currentVolume: 100,
         isLooping: false,
       },
