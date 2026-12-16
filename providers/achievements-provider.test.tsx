@@ -4,7 +4,11 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { applyUnlock, createInitialAchievements } from "@/lib/achievements"
+import {
+  type AchievementId,
+  applyUnlock,
+  createInitialAchievements,
+} from "@/lib/achievements"
 import {
   AchievementsProvider,
   useAchievements,
@@ -12,12 +16,16 @@ import {
 
 ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
 
-// Read at call time, so a test can end the intro between renders.
-const intro = vi.hoisted(() => ({ complete: false }))
-vi.mock("@/providers/global-state-provider", () => ({
-  useGlobalStates: () => ({ isIntroComplete: intro.complete }),
+// Read at call time, so a test can end the intro or switch the theme
+// between renders. `theme` is undefined until next-themes resolves it.
+const site = vi.hoisted(() => ({
+  introComplete: false,
+  theme: "dark" as string | undefined,
 }))
-vi.mock("next-themes", () => ({ useTheme: () => ({ theme: "dark" }) }))
+vi.mock("@/providers/global-state-provider", () => ({
+  useGlobalStates: () => ({ isIntroComplete: site.introComplete }),
+}))
+vi.mock("next-themes", () => ({ useTheme: () => ({ theme: site.theme }) }))
 
 // The persisted key is a contract with returning visitors: renaming it loses
 // their progress, so the test pins the literal.
@@ -43,13 +51,14 @@ function render(): void {
   })
 }
 
-const unlocked = (id: string): boolean =>
+const unlocked = (id: AchievementId): boolean =>
   latest?.achievements.some((a) => a.id === id && a.isUnlocked) ?? false
 
 beforeEach(() => {
   localStorage.clear()
   latest = null
-  intro.complete = false
+  site.introComplete = false
+  site.theme = "dark"
   container = document.createElement("div")
   document.body.append(container)
   root = createRoot(container)
@@ -70,7 +79,7 @@ describe("AchievementsProvider: New Beginnings", () => {
       AT
     )
     localStorage.setItem(STORAGE_KEY, JSON.stringify(stored))
-    intro.complete = true
+    site.introComplete = true
     render()
 
     expect(unlocked("eos")).toBe(true)
@@ -83,9 +92,37 @@ describe("AchievementsProvider: New Beginnings", () => {
     render()
     expect(unlocked("new-beginnings")).toBe(false)
 
-    intro.complete = true
+    site.introComplete = true
     render()
     expect(unlocked("new-beginnings")).toBe(true)
     expect(latest?.currentUnlocked?.id).toBe("new-beginnings")
+  })
+})
+
+describe("AchievementsProvider: Eos", () => {
+  it("ignores the theme's first resolve", () => {
+    site.introComplete = true
+    site.theme = undefined
+    render()
+    site.theme = "dark"
+    render()
+    expect(unlocked("eos")).toBe(false)
+  })
+
+  it("skips a switch made during the intro, and counts one after it", () => {
+    render()
+    site.theme = "light"
+    render()
+    expect(unlocked("eos")).toBe(false)
+
+    // The intro ends: the earlier switch stays skipped...
+    site.introComplete = true
+    render()
+    expect(unlocked("eos")).toBe(false)
+
+    // ...and the next one counts.
+    site.theme = "terminal"
+    render()
+    expect(unlocked("eos")).toBe(true)
   })
 })
