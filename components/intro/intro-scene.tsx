@@ -1,23 +1,20 @@
 "use client"
 // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
-// The title screen's background (html-ui-plan "E1 · Staff", decorative):
-// the theme's own slab as the ground, a faint strip of the site's motifs
-// drifting up, a staff whose notes flow right to left, and the avatar's
-// silhouette inking in, waist-deep, with watercolour edges.
+// The title screen's background (html-ui-plan "E1 · Staff"): the theme's own
+// slab as the ground, a faint strip of the site's motifs drifting up, the
+// live score of the waltz on a staff across the screen (IntroScore), and the
+// avatar's silhouette inking in, waist-deep, with watercolour edges.
 //
 // Deterministic and server-rendered: no randomness, so the static HTML paints
 // the same scene React hydrates. Every loop is CSS (title-intro.css, motion
 // layer), so motion off shows the still pose and the Motion keycap pauses it.
-// The one script-driven value is --intro-swell: while the music plays, the
-// notes lift with its loudness (useIntroLevels); at rest it is 1.
 
 import { EighthNote, EighthNotes } from "lucide-react"
-import { type CSSProperties, useId, useRef } from "react"
+import { type CSSProperties, useId } from "react"
 
-import { useIntroLevels } from "@/hooks/use-intro-levels"
+import { IntroScore } from "@/components/intro/intro-score"
 import type { IntroMusic } from "@/hooks/use-intro-music"
 import { withBasePath } from "@/lib/base-path"
-import type { Band } from "@/lib/intro/levels"
 
 /**
  * The avatar silhouette (public/images/avatar.png), traced once with potrace
@@ -63,32 +60,6 @@ const MOTIFS = [
   ["note", 31, 88, 1.1, -10],
   ["chevron", 48, 82, 0.8, 8],
 ] as const satisfies readonly Motif[]
-
-/** [glyph, x %, staff position in half-steps from the top line, accent?] */
-type StaffNote = readonly [
-  glyph: Extract<Glyph, "beam" | "note">,
-  x: number,
-  step: number,
-  accent: boolean,
-]
-
-/** One tile of the staff's notes; drawn twice, like the motifs. */
-const STAFF_NOTES = [
-  ["note", 3, 6, false],
-  ["note", 12, 4, true],
-  ["beam", 21, 3, false],
-  ["note", 32, 5, false],
-  ["note", 40, 2, true],
-  ["beam", 51, 4, false],
-  ["note", 62, 7, false],
-  ["note", 70, 3, true],
-  ["beam", 79, 5, false],
-  ["note", 90, 1, false],
-] as const satisfies readonly StaffNote[]
-
-/** The swell follows the piano's whole body, as one band. */
-const SWELL_BANDS = [[60, 4000]] as const satisfies readonly Band[]
-const SWELL_GAIN = 2
 
 function GlyphMark({
   className,
@@ -181,45 +152,17 @@ function MotifTile() {
   )
 }
 
-function NotesTile() {
-  return (
-    <div className="e-notes-tile">
-      {STAFF_NOTES.map(([glyph, x, step, accent]) => (
-        <GlyphMark
-          className={accent ? "nt hi" : "nt"}
-          glyph={glyph}
-          key={x}
-          style={{ "--p": step, "--x": `${x}%` }}
-        />
-      ))}
-    </div>
-  )
-}
-
 export function IntroScene({
   music,
-  swellOn,
+  paged,
 }: {
   music: IntroMusic
-  /** Motion allowed and not paused; the music's own state is checked too. */
-  swellOn: boolean
+  /** The score pages instead of scrolling: motion off or paused. */
+  paged: boolean
 }) {
   // One title screen at a time, but a per-instance id keeps filter
   // references honest if that ever changes.
   const filterId = useId()
-  const swell = useRef<HTMLDivElement>(null)
-
-  useIntroLevels(music, {
-    bands: SWELL_BANDS,
-    enabled: swellOn,
-    gain: SWELL_GAIN,
-    onLevels: ([level = 1]) => {
-      swell.current?.style.setProperty("--intro-swell", level.toFixed(3))
-    },
-    onRest: () => {
-      swell.current?.style.removeProperty("--intro-swell")
-    },
-  })
 
   return (
     <div
@@ -264,14 +207,7 @@ export function IntroScene({
           <MotifTile />
         </div>
       </div>
-      <div className="e-staff">
-        <div className="e-notes sw" ref={swell}>
-          <div className="e-notes-track">
-            <NotesTile />
-            <NotesTile />
-          </div>
-        </div>
-      </div>
+      <IntroScore music={music} paged={paged} />
       <div className="e-subject">
         <div className="e-figure">
           <i className="bloom" />

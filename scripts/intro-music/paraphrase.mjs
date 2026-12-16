@@ -1391,10 +1391,31 @@ function interp(spec, i, span) {
 export const TEMPO = 1.3
 // segment: strain { id, texture, pass?, select?, barsLimit?, vary?, counter?, harmony?, tags? }
 //          or passage { passage }; both { label, bpm, dyn, dynSpan?, strict?, rubato?, lilt?, swell?, lastRit? }
+//          and, for the live score only, { heading?, words? }: the word its tempo mark opens with, and
+//          expression words under the staff as [barIndex, word]. Neither touches the recording.
+// `score` is what the title screen's live score draws (melody.mjs -> lib/intro/melody.ts); `events` alone
+// feed the MIDI file, so the recording does not depend on it.
+//   melody   [timeSec, midi, beats, durSec, vel, "mel" | "orn"]  the right hand's tune and its ornaments
+//   bars     [timeSec, bpm]                                the bar lines, with the bar's written tempo: the
+//                                                          plan's, and the closing bar's ritardando. An inner
+//                                                          bar's agogic stretch, the phrase rubato and the lilt
+//                                                          are playing, not writing, so they stay out.
+//   bass     timeSec                                       downbeat basses: where a pianist changes pedal
+//   phrases  [fromSec, toSec]                              a strain's four-bar phrases
+//   segments [timeSec, key | null, bpm, heading | null]    each plan segment's key and tempo mark
+//   words    [timeSec, word]                               the plan's expression words, at their bars
 export function render(sections, plan) {
   const byId = new Map(sections.map((s) => [s.id, s]))
   const events = [],
     marks = [],
+    score = {
+      bars: [],
+      bass: [],
+      melody: [],
+      phrases: [],
+      segments: [],
+      words: [],
+    },
     debug = { combos: [], motifs: [], segments: [], varied: [] }
   let t = 0
   for (const seg of plan) {
@@ -1419,19 +1440,36 @@ export function render(sections, plan) {
       t0,
     }
     marks.push([t, seg.label])
+    const scale = seg.tempo ?? TEMPO
+    score.segments.push([
+      t,
+      (seg.passage
+        ? tags.find((tag) => tag.key)?.key
+        : byId.get(seg.id)?.key) ?? null,
+      Math.round(interp(seg.bpm, 0, n) * scale),
+      seg.heading ?? null,
+    ])
+    const words = new Map(seg.words ?? [])
+    let phraseStart = t
     bars.forEach((bar, i) => {
       const strict = i < (seg.strict ?? 0)
       let stretch = bar.stretch ?? 1
       if (seg.rubato !== false && !strict)
         stretch *= PHRASE[i % 4] * (i % 8 === 7 ? 1.05 : 1)
       if (i === n - 1) stretch *= seg.lastRit ?? 1
-      const beatSec =
-        (60 / (interp(seg.bpm, i, n) * (seg.tempo ?? TEMPO))) * stretch
+      const beatSec = (60 / (interp(seg.bpm, i, n) * scale)) * stretch
       const swell =
         seg.swell === false
           ? 0
           : 0.07 * Math.sin((Math.PI * ((i % 4) + 0.5)) / 4)
       const dyn = interp(seg.dyn ?? 1, i, span) + swell
+      const written =
+        (interp(seg.bpm, i, n) * scale) /
+        (i === n - 1 ? (bar.stretch ?? 1) * (seg.lastRit ?? 1) : 1)
+      score.bars.push([t, Math.round(written * 10) / 10])
+      const word = words.get(i)
+      if (word) score.words.push([t, word])
+      if (i % 4 === 0) phraseStart = t
       const lilt = !!seg.lilt && !strict && bar.beats === 3 && !bar.shifted
       const time = (b) => t + (lilt ? warp(b) : b) * beatSec
       for (const [b, m, d, v, role] of bar.ev) {
@@ -1450,6 +1488,9 @@ export function render(sections, plan) {
             : dd * beatSec
         const vel = Math.min(MAX_VEL, vv * dyn)
         events.push([start, fold(m), dur, vel])
+        if (role === "mel" || role === "orn")
+          score.melody.push([start, fold(m), dd, dur, vel, role])
+        if (role === "bass" && b === 0) score.bass.push(start)
         if (role === "mel" || role === "ctr") info.mel.push(vel)
         else if (role === "acc" || role === "fig") info.acc.push(vel)
         if (seg.passage) info.sig.push([start - t0, fold(m)])
@@ -1460,13 +1501,18 @@ export function render(sections, plan) {
         debug.combos.push({ t: time(cb.b), ...cb, segment: seg.label })
       if (bar.varied) debug.varied.push([seg.label, i, bar.varied.join("+")])
       t += bar.beats * beatSec
+      if (!seg.passage && (i % 4 === 3 || i === n - 1))
+        score.phrases.push([phraseStart, t])
     })
     info.t1 = t
     debug.motifs.push(...motifs.filter((m) => m.notes.length))
     debug.segments.push(info)
   }
   events.sort((a, b) => a[0] - b[0] || a[1] - b[1])
-  return { debug, events, length: t, marks }
+  // Pickups and ornaments land before their bar's own start: time order, as for events.
+  score.melody.sort((a, b) => a[0] - b[0] || a[1] - b[1])
+  score.bass.sort((a, b) => a - b)
+  return { debug, events, length: t, marks, score }
 }
 
 // Sections split across pages share an id: join their bars, keep the later page's endings.
@@ -1503,6 +1549,7 @@ export const PLAN = [
       [8, 0.72],
       [10, 0.9],
     ],
+    heading: "Moderato",
     id: "W1-s1",
     label: "Preludio: Waltz 1 (Eb); motto A, then motto B left hanging on Ab",
     lastRit: 1.7,
@@ -1519,11 +1566,16 @@ export const PLAN = [
   },
   {
     bpm: 84,
+    heading: "Cadenza",
     label:
       "Cadenza (nocturne): motto A sung over a Bb7 arpeggio, motto B as fioritura, its neighbour cell",
     passage: "cadenza",
     rubato: false,
     swell: false,
+    words: [
+      [0, "cantabile"],
+      [2, "leggierissimo"],
+    ],
   },
   // Animato takes up the climb the Preludio left hanging (b9-10) and completes it through the 2nd ending,
   // instead of restarting W1 from bar 1 (which replayed the Preludio's first 10 bars straight after the cadenza).
@@ -1537,6 +1589,7 @@ export const PLAN = [
       [2, 1.1],
       [7, 1],
     ],
+    heading: "Animato",
     id: "W1-s1",
     label: "Waltz 1 (Eb), animato: the hanging climb taken up and completed",
     lastRit: 1.08,
@@ -1568,6 +1621,7 @@ export const PLAN = [
       [12, 0.62],
       [14, 0.72],
     ],
+    heading: "Tempo di valse",
     id: "W1-s2",
     label: "Waltz 1, second strain (Eb): ends on A's neighbour C-Bb",
     lastRit: 1.05,
@@ -1601,6 +1655,7 @@ export const PLAN = [
       [5, 0.82],
       [7, 0.72],
     ],
+    heading: "Tempo di valse",
     id: "W2-s1",
     label: "Waltz 2 (C), leggiero: A's neighbour a third lower",
     lastRit: 1.15,
@@ -1615,6 +1670,7 @@ export const PLAN = [
     ],
     texture: "leggiero",
     vary: [{ bars: [5, 5], op: "fill" }],
+    words: [[0, "leggiero"]],
   },
   {
     bpm: [
@@ -1626,6 +1682,7 @@ export const PLAN = [
     passage: "link2",
     rubato: false,
     swell: false,
+    words: [[1, "dolce"]],
   },
   {
     bpm: [
@@ -1646,6 +1703,7 @@ export const PLAN = [
       [15, 0.95],
       [18, 1.05],
     ],
+    heading: "Tempo di valse",
     id: "W2-s2",
     label: "Waltz 2, second strain (Ab), dolce: the lyrical centre",
     lastRit: 1.15,
@@ -1656,6 +1714,7 @@ export const PLAN = [
       { bars: [7, 7], op: "fioritura" },
       { bars: [14, 14], op: "fioritura" },
     ],
+    words: [[0, "dolce"]],
   },
   {
     bpm: [
@@ -1679,6 +1738,7 @@ export const PLAN = [
       [9, 0.95],
       [11, 0.8],
     ],
+    heading: "Tempestoso",
     id: "W3-s2",
     label: "Waltz 3, second strain (D minor), tempestoso",
     lastRit: 1.2,
@@ -1697,6 +1757,7 @@ export const PLAN = [
       [4, 104],
     ],
     dyn: [0.62, 0.55],
+    heading: "Recitativo",
     id: "W3-intro",
     label:
       "Link: W3 intro, chromatic E-D-C-B-Bb in the bass (motto B mirrored) -> C7",
@@ -1720,6 +1781,7 @@ export const PLAN = [
       [9, 1],
       [16, 1],
     ],
+    heading: "Brillante",
     id: "W3-s1",
     label: "Waltz 3 (F), brillante: its head is motto B mirrored",
     lastRit: 1.12,
@@ -1762,6 +1824,7 @@ export const PLAN = [
       [12, 0.98],
       [16, 0.9],
     ],
+    heading: "Animato",
     id: "W4-s1",
     label: "Waltz 4 (Bb), animato: varied repeat",
     lastRit: 1.05,
@@ -1787,6 +1850,7 @@ export const PLAN = [
       [10, 1],
       [12, 1.1],
     ],
+    heading: "Tempo di valse",
     id: "W4-s2",
     label: "Waltz 4, second strain (Eb): its Eb-F-G-Ab climb is motto B",
     lastRit: 1.35,
@@ -1868,6 +1932,7 @@ export const PLAN = [
       [14, 1.15],
       [15, 0.62],
     ],
+    heading: "Grandioso",
     id: "W1-s1",
     label:
       "Apotheosis: Waltz 1 in three hands + W3 head (motto B mirrored) in counterpoint",
@@ -1894,6 +1959,7 @@ export const PLAN = [
     rubato: false,
     swell: false,
     tempo: 1,
+    words: [[0, "morendo"]],
   },
 ]
 

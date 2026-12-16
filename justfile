@@ -35,6 +35,11 @@ typecheck:
 test:
     pnpm exec vitest run
 
+# Regenerate the title screen's live-score data (lib/intro/melody.ts) from
+# the arrangement (scripts/intro-music/paraphrase.mjs).
+melody:
+    node scripts/intro-music/melody.mjs
+
 # Regenerate the vendored Tokyo ward geometry (lib/tokyo-map-data.ts).
 map-data:
     node scripts/build-tokyo-map.mjs

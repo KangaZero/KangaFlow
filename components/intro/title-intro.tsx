@@ -150,7 +150,8 @@ function TitleScreen() {
   const motionAllowed = !isReducedMotion(animationPref, useOsReducedMotion())
   const music = useIntroMusic()
   const [motionPaused, setMotionPaused] = useState(false)
-  // The meter and the scene follow the music only while motion runs.
+  // While motion runs, the meter follows the music and the score scrolls;
+  // otherwise the meter rests and the score turns pages.
   const followMusic = motionAllowed && !motionPaused
 
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -300,7 +301,7 @@ function TitleScreen() {
       ref={dialogRef}
       style={{ zIndex: Z_LAYERS.intro }}
     >
-      <IntroScene music={music} swellOn={followMusic} />
+      <IntroScene music={music} paged={!followMusic} />
       <div className="type">
         {locale === "ja" ? (
           <div className="title-ja">

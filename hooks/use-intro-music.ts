@@ -57,6 +57,11 @@ export type IntroMusic = {
   playing: boolean
   /** Seconds into the piece, 0 to INTRO_LENGTH. */
   position: number
+  /**
+   * The element's exact time in seconds, for visuals that read it every frame
+   * (position only updates on timeupdate, ~4 Hz); position until the first play.
+   */
+  currentTime: () => number
   /** Percent, 0 to 100. */
   volume: number
   /** Sound effects off (the site setting); setMuted writes that setting. */
@@ -278,6 +283,8 @@ export function useIntroMusic(): IntroMusic {
 
   return {
     analyser,
+    currentTime: () =>
+      graph.current?.element.currentTime ?? positionRef.current,
     fadeOut: () => stop(CLOSE_FADE_S),
     loop,
     muted,

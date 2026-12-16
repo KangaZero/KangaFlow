@@ -3,7 +3,13 @@
 // site, so the prerendered <html lang> is the route's locale) and
 // app/(redirect)/layout (the bare "/" that bounces to a locale). Fonts and the
 // global stylesheet are declared once here.
-import { DotGothic16, Fraunces, Geist, Shippori_Mincho } from "next/font/google"
+import {
+  DotGothic16,
+  Fraunces,
+  Geist,
+  Noto_Music,
+  Shippori_Mincho,
+} from "next/font/google"
 import localFont from "next/font/local"
 import type { ReactNode } from "react"
 
@@ -52,6 +58,19 @@ const shipporiMincho = Shippori_Mincho({
   weight: "400",
 })
 
+// The title screen's live score: clefs, accidentals, dynamics and pedal marks
+// (Unicode Musical Symbols). Only that screen draws them, so no preload; the
+// unicode-range keeps every other page from fetching it. "block": a moment
+// of blank staff beats a row of missing-glyph boxes.
+const notoMusic = Noto_Music({
+  adjustFontFallback: false,
+  display: "block",
+  preload: false,
+  subsets: ["music"],
+  variable: "--font-music",
+  weight: "400",
+})
+
 export function RootDocument({
   lang,
   children,
@@ -68,7 +87,8 @@ export function RootDocument({
         jetbrainsMono.variable,
         dotGothic.variable,
         fraunces.variable,
-        shipporiMincho.variable
+        shipporiMincho.variable,
+        notoMusic.variable
       )}
       lang={lang}
       suppressHydrationWarning
