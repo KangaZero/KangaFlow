@@ -23,6 +23,7 @@ import {
   isStringArray,
   reconcileVisitedSocials,
 } from "@/lib/social-stalker"
+import { useGlobalStates } from "@/providers/global-state-provider"
 
 const STORAGE_KEY = "kangaflow.achievements"
 const SOCIALS_STORAGE_KEY = "kangaflow.socials-visited"
@@ -72,6 +73,7 @@ export function AchievementsProvider({
   children: React.ReactNode
 }) {
   const { theme } = useTheme()
+  const { isIntroComplete } = useGlobalStates()
   const [achievements, setAchievements] = React.useState<Achievement[]>(
     createInitialAchievements
   )
@@ -160,13 +162,13 @@ export function AchievementsProvider({
     }
   }, [hydrated, visitedSocials, unlockAchievement])
 
-  // Trigger: New Beginnings on first mount (after hydration, so returning
-  // visitors are deduped and see no toast).
+  // Trigger: New Beginnings on first mount, after hydration (so returning
+  // visitors are deduped and see no toast) and once the intro is over.
   React.useEffect(() => {
-    if (hydrated) {
+    if (hydrated && isIntroComplete) {
       unlockAchievement("new-beginnings")
     }
-  }, [hydrated, unlockAchievement])
+  }, [hydrated, isIntroComplete, unlockAchievement])
 
   // Trigger: Eos when the theme actually changes (not on the initial resolve).
   const previousTheme = React.useRef<string | undefined>(undefined)
@@ -180,9 +182,11 @@ export function AchievementsProvider({
     }
     if (theme !== previousTheme.current) {
       previousTheme.current = theme
-      unlockAchievement("eos")
+      if (isIntroComplete) {
+        unlockAchievement("eos")
+      }
     }
-  }, [theme, unlockAchievement])
+  }, [theme, unlockAchievement, isIntroComplete])
 
   // Trigger: Go Touch Grass (100%) + Speedophile (fast 100%).
   React.useEffect(() => {
