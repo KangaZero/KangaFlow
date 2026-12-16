@@ -1,14 +1,16 @@
 // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
-// DOM glue around the pure Corne engine (lib/corne-engine): holds the engine
-// state, remembers which text field was focused last (the typing target),
-// applies the engine's edit actions to it (lib/text-target), drives auto-repeat
-// for Backspace / arrows, times hold-tap keys against the keymap's tapping
-// term, and mirrors the PHYSICAL keyboard onto the board by `KeyboardEvent.code`
-// (QWERTY position or matching legend, per the "QWERTY mapping" setting) —
-// lighting keys only, never intercepting real typing.
+// DOM glue around the pure keyboard engine (lib/keyboards/engine): holds the
+// engine state for the current board, remembers which text field was focused
+// last (the typing target), applies the engine's edit actions to it
+// (lib/text-target), drives auto-repeat for Backspace / arrows, times hold-tap
+// keys against the tapping term, and mirrors the PHYSICAL keyboard onto the
+// board by `KeyboardEvent.code` (QWERTY position or matching legend, per the
+// "QWERTY mapping" setting) — lighting keys only, never intercepting real
+// typing.
 
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react"
 
+import type { Board, KeyId } from "@/lib/keyboards"
 import {
   activeLayer,
   type EngineEvent,
@@ -18,21 +20,19 @@ import {
   REPEAT_DELAY_MS,
   REPEAT_RATE_MS,
   step,
-} from "@/lib/corne-engine"
+} from "@/lib/keyboards/engine"
 import {
-  bindingAt,
+  type BoardId,
   isInertBinding,
   isPhysicalShift,
-  type KeyId,
-  keyById,
-  keyForCode,
   TAPPING_TERM_MS,
-} from "@/lib/corne-layout"
+} from "@/lib/keyboards/shared"
 import { applyEditAction, isEditableTarget } from "@/lib/text-target"
 
 export type PressSource = "pointer" | "keyboard" | "assistive"
 
 type Options = {
+  board: Board
   isOpen: boolean
   // The widget's own root: focus moving INTO it never changes the target, and
   // physical key events originating inside it are not mirrored.
@@ -43,7 +43,7 @@ type Options = {
   qwertyMapping: boolean
 }
 
-export type CorneKeyboard = {
+export type BoardKeyboard = {
   engine: EngineState
   lit: ReadonlySet<KeyId>
   // `at` is the input event's `timeStamp` (same clock as performance.now()):
@@ -56,14 +56,24 @@ export type CorneKeyboard = {
   focusTarget: () => void
 }
 
-export function useCorneKeyboard({
+// Engine state is tagged with the board it belongs to: switching boards reads
+// as a fresh INITIAL_ENGINE_STATE (derived, no reset effect), since layers,
+// held keys and key ids do not carry over.
+type Tagged = { board: BoardId; state: EngineState }
+
+const stateFor = (tagged: Tagged, board: BoardId): EngineState =>
+  tagged.board === board ? tagged.state : INITIAL_ENGINE_STATE
+
+export function useBoardKeyboard({
+  board,
   isOpen,
   rootRef,
   onInert,
   qwertyMapping,
-}: Options): CorneKeyboard {
-  const engineRef = useRef<EngineState>(INITIAL_ENGINE_STATE)
-  const [engine, setEngine] = useState<EngineState>(INITIAL_ENGINE_STATE)
+}: Options): BoardKeyboard {
+  const initial: Tagged = { board: board.id, state: INITIAL_ENGINE_STATE }
+  const engineRef = useRef<Tagged>(initial)
+  const [tagged, setTagged] = useState<Tagged>(initial)
   const [lit, setLit] = useState<ReadonlySet<KeyId>>(() => new Set())
   const targetRef = useRef<HTMLElement | null>(null)
   const repeatRef = useRef<{ delay: number; interval: number }>({
@@ -96,9 +106,11 @@ export function useCorneKeyboard({
     (
       event: EngineEvent
     ): { acted: boolean; edited: boolean; repeat: boolean } => {
-      const result = step(engineRef.current, event)
-      engineRef.current = result.state
-      setEngine(result.state)
+      const current = stateFor(engineRef.current, board.id)
+      const result = step(board, current, event)
+      const next: Tagged = { board: board.id, state: result.state }
+      engineRef.current = next
+      setTagged(next)
       const target = targetRef.current
       let edited = false
       for (const action of result.actions) {
@@ -111,7 +123,7 @@ export function useCorneKeyboard({
         repeat: result.repeat && edited,
       }
     },
-    []
+    [board]
   )
 
   const dispatch = useCallback(
@@ -168,11 +180,11 @@ export function useCorneKeyboard({
       ) {
         target.focus({ preventScroll: true })
       }
-      const corneKey = keyById(key)
+      const current = stateFor(engineRef.current, board.id)
       // Inert keys (mouse, media, RGB, GUI, F-keys, unbound) only flash.
       if (
-        corneKey === undefined ||
-        isInertBinding(bindingAt(activeLayer(engineRef.current), corneKey))
+        board.keyById(key) === undefined ||
+        isInertBinding(board.bindingAt(activeLayer(board, current), key))
       ) {
         onInertRef.current(key)
         return
@@ -181,10 +193,12 @@ export function useCorneKeyboard({
       // Flash edits with no target or that the target could not take (Enter
       // in a search box without a handler, …). Modifiers only change state.
       if (acted && !edited) onInertRef.current(key)
-      if (isHoldPending(engineRef.current, key)) scheduleHold(key, at)
+      if (isHoldPending(stateFor(engineRef.current, board.id), key)) {
+        scheduleHold(key, at)
+      }
       if (repeat) startRepeat(key)
     },
-    [run, scheduleHold, startRepeat]
+    [board, run, scheduleHold, startRepeat]
   )
 
   const release = useCallback(
@@ -220,9 +234,11 @@ export function useCorneKeyboard({
     return () => document.removeEventListener("focusin", onFocusIn)
   }, [isOpen, rootRef])
 
-  // Physical mirroring: light the Corne key for the pressed `code` (see
-  // keyForCode). The lit key is remembered per `code`, so keyup clears the
-  // right key even if the mode flipped while it was down. Listeners are passive observers — nothing is prevented or re-dispatched.
+  // Physical mirroring: light the board key for the pressed `code` (see
+  // makeKeyForCode). The lit key is remembered per `code`, so keyup clears
+  // the right key even if the mode flipped while it was down. Listeners are
+  // passive observers — nothing is prevented or re-dispatched. A board switch
+  // re-subscribes (run changes), and the cleanup clears the old board's keys.
   useEffect(() => {
     if (!isOpen) return
     const litByCode = new Map<string, KeyId>()
@@ -242,7 +258,7 @@ export function useCorneKeyboard({
       if (!event.isTrusted || event.repeat || fromWidget(event)) return
       if (isPhysicalShift(event.code))
         run({ down: true, type: "physicalShift" })
-      const id = keyForCode(event.code, qwertyMapping)
+      const id = board.keyForCode(event.code, qwertyMapping)
       if (id === null) return
       litByCode.set(event.code, id)
       setLitKey(id, true)
@@ -270,9 +286,10 @@ export function useCorneKeyboard({
       window.removeEventListener("blur", clear)
       clear()
     }
-  }, [isOpen, rootRef, run, qwertyMapping])
+  }, [board, isOpen, rootRef, run, qwertyMapping])
 
-  // Closing drops held keys and transient modifiers (a lock / caps survive).
+  // Closing drops held keys, timers and transient modifiers (a lock / caps
+  // survive). A board switch needs no reset: see `stateFor`.
   useEffect(() => {
     if (isOpen) return
     stopRepeat()
@@ -288,5 +305,12 @@ export function useCorneKeyboard({
     [stopRepeat, clearHoldTimers]
   )
 
-  return { dispatch, engine, focusTarget, lit, press, release }
+  return {
+    dispatch,
+    engine: stateFor(tagged, board.id),
+    focusTarget,
+    lit,
+    press,
+    release,
+  }
 }

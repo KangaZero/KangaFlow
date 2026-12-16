@@ -1,25 +1,41 @@
 /* [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md. */
-/* On-screen Corne v4 keyboard (mockup Variant B: floating glass, split halves).
-   Geometry comes from lib/corne-layout via per-key custom properties (--x, --y,
-   --h, --r in key units); the unit --u scales the whole board. Every colour is
-   a mix of the theme tokens from app/globals.css, so all three themes and the
-   desktop accent apply. The slabs/capsule get GLASS_SURFACE classes; the
-   frameless overrides below are unlayered so they beat those utilities. */
+/* On-screen split keyboard (Torabo Tsuki or Corne v4; floating glass, split
+   halves). Geometry comes from lib/keyboards via per-key custom properties
+   (--x, --y, --h, --r, --ox/--oy in key units) and per-board ones on the root
+   (--board-span, --half-w, --half-h); the unit --u scales the whole board.
+   Every colour is a mix of the theme tokens from app/globals.css, so all three
+   themes and the desktop accent apply. The slabs/capsule get GLASS_SURFACE
+   classes; the frameless overrides below are unlayered so they beat those
+   utilities. Phones get their own layout at the end of the file. */
 
 .osk-root {
   /* Every surface here is glass: use the glass muted ink (globals.css). */
   --muted-foreground: var(--glass-muted-foreground);
-  --u: min(46px, calc((100vw - 160px) / 14));
+  --u: min(46px, calc((100vw - 160px) / var(--board-span, 14)));
   --g: calc(var(--u) * 0.1);
-  --split: calc(var(--u) * 1.4);
+  /* Split and Corne's ext-key gap as unit counts, so the phone --u formula
+     can solve for them. */
+  --split-u: 1.4;
+  --ext-u: 0;
+  --split: calc(var(--u) * (var(--split-u) + var(--ext-u)));
+  /* The slabs' border width (the glass rim hairline; skins may thicken it).
+     One token, so the phone --u formula budgets for what is drawn. */
+  --slab-border: 1px;
+  /* Smallest control size: WCAG 2.5.8, raised for touch below. */
+  --target: 24px;
   font-family: var(--font-mono);
   color: var(--card-foreground);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
 }
+@media (pointer: coarse) {
+  .osk-root {
+    --target: 44px;
+  }
+}
 .osk-root[data-dock="bottom"] {
-  padding-bottom: 10px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
 }
 
 .osk-panel {
@@ -71,7 +87,7 @@
 }
 .osk-icon-btn:hover,
 .osk-grip:hover {
-  background: color-mix(in oklch, var(--foreground) 8%, transparent);
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
   color: var(--foreground);
 }
 .osk-icon-btn[aria-pressed="true"] {
@@ -79,7 +95,7 @@
   color: var(--primary-foreground);
 }
 .osk-icon-btn[data-variant="close"]:hover {
-  background: color-mix(in oklch, var(--destructive) 22%, transparent);
+  background: color-mix(in oklab, var(--destructive) 22%, transparent);
 }
 .osk-root
   :is(
@@ -101,7 +117,7 @@
   padding: 2px;
   border: 0;
   border-radius: 999px;
-  background: color-mix(in oklch, var(--foreground) 6%, transparent);
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
 }
 .osk-tab {
   padding: 3px 9px;
@@ -118,7 +134,7 @@
 .osk-toggle {
   padding: 3px 9px;
   border-radius: 999px;
-  border: 1px solid color-mix(in oklch, var(--foreground) 22%, transparent);
+  border: 1px solid color-mix(in oklab, var(--foreground) 22%, transparent);
   font-size: 10.5px;
   white-space: nowrap;
   color: var(--muted-foreground);
@@ -129,18 +145,101 @@
   color: var(--foreground);
 }
 
+/* ── board select: the capsule title (native <select>) ──
+   Customizable where `appearance: base-select` ships (Chromium); elsewhere the
+   browser's own picker opens, styled only as far as a closed select allows. */
+.osk-board-select {
+  font: 500 11px var(--font-mono);
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
+  border-radius: 999px;
+  padding: 2px 8px;
+  cursor: pointer;
+}
+.osk-board-select:hover {
+  background: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+.osk-board-select:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+@supports (appearance: base-select) {
+  .osk-board-select,
+  .osk-board-select::picker(select) {
+    appearance: base-select;
+  }
+  .osk-board-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .osk-board-select::picker-icon {
+    color: var(--muted-foreground);
+    font-size: 9px;
+  }
+  .osk-board-select::picker(select) {
+    /* Docked at the bottom: open upward, flip when there is no room. */
+    position-area: block-start span-inline-end;
+    position-try-fallbacks: flip-block;
+    margin-block: 6px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    border: 1px solid var(--border);
+    box-shadow: 0 12px 44px rgb(0 0 0 / 0.28);
+    font: 12px var(--font-mono);
+  }
+  .osk-board-select option {
+    gap: 8px;
+    padding: 5px 10px;
+    border-radius: 8px;
+  }
+  .osk-board-select option:is(:hover, :focus-visible) {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+  .osk-board-select option::checkmark {
+    color: var(--primary);
+  }
+  /* allow-discrete sits inside each shorthand entry: a separate
+     transition-behavior is reset by the shorthand in the production build. */
+  .osk-root:not([data-reduced-motion]) .osk-board-select::picker(select) {
+    opacity: 0;
+    translate: 0 0.25rem;
+    transition:
+      opacity 0.15s,
+      translate 0.15s,
+      display 0.15s allow-discrete,
+      overlay 0.15s allow-discrete;
+  }
+  .osk-root:not([data-reduced-motion]) .osk-board-select:open::picker(select) {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @starting-style {
+    .osk-root:not([data-reduced-motion])
+      .osk-board-select:open::picker(select) {
+      opacity: 0;
+      translate: 0 0.25rem;
+    }
+  }
+}
+
 /* ── halves: one glass slab each, independently draggable ── */
 .osk-halves {
   display: flex;
   justify-content: center;
   gap: var(--split);
 }
-.osk-root[data-show-ext] .osk-halves {
-  gap: calc(var(--split) + 2.3 * var(--u));
+.osk-root[data-show-ext] {
+  --ext-u: 2.3;
 }
 .osk-slab {
   position: relative;
   padding: 26px 12px 10px;
+  border-width: var(--slab-border);
   border-radius: 18px;
   pointer-events: auto;
   transition:
@@ -154,8 +253,8 @@
 }
 .osk-half {
   position: relative;
-  width: calc(6 * var(--u));
-  height: calc(5.25 * var(--u));
+  width: calc(var(--half-w, 6) * var(--u));
+  height: calc(var(--half-h, 5.25) * var(--u));
   margin: 0;
   padding: 0;
   border: 0;
@@ -187,7 +286,7 @@
   width: 36px;
   height: 4px;
   border-radius: 4px;
-  background: color-mix(in oklch, var(--foreground) 25%, transparent);
+  background: color-mix(in oklab, var(--foreground) 25%, transparent);
 }
 .osk-half-grip:hover::before {
   background: var(--primary);
@@ -205,13 +304,15 @@
   width: calc(var(--u) - var(--g));
   height: calc(var(--h, 1) * var(--u) - var(--g));
   rotate: var(--r, 0deg);
+  /* ZMK rotates a thumb about rx/ry (a key corner); Corne about the centre. */
+  transform-origin: calc(var(--ox, 0.5) * 100%) calc(var(--oy, 0.5) * 100%);
   border-radius: calc(var(--u) * 0.2);
-  border: 1px solid color-mix(in oklch, var(--foreground) 13%, transparent);
-  background: color-mix(in oklch, var(--card) 88%, var(--foreground));
+  border: 1px solid color-mix(in oklab, var(--foreground) 13%, transparent);
+  background: color-mix(in oklab, var(--card) 88%, var(--foreground));
   box-shadow:
-    inset 0 1px 0 color-mix(in oklch, white 14%, transparent),
+    inset 0 1px 0 color-mix(in oklab, white 14%, transparent),
     0 calc(var(--u) * 0.05) 0
-    color-mix(in oklch, var(--foreground) 16%, transparent);
+    color-mix(in oklab, var(--foreground) 16%, transparent);
   font: 500 calc(var(--u) * 0.32) / 1 var(--font-mono);
   color: var(--foreground);
   cursor: pointer;
@@ -224,7 +325,7 @@
     color 0.12s;
 }
 .osk-key:hover {
-  background: color-mix(in oklch, var(--card) 78%, var(--foreground));
+  background: color-mix(in oklab, var(--card) 78%, var(--foreground));
 }
 .osk-key:focus-visible {
   outline: 2px solid var(--ring);
@@ -238,18 +339,18 @@
 .osk-key[data-kind="inert"] {
   font-size: calc(var(--u) * 0.22);
   color: var(--muted-foreground);
-  background: color-mix(in oklch, var(--card) 55%, transparent);
+  background: color-mix(in oklab, var(--card) 55%, transparent);
   box-shadow: none;
   cursor: not-allowed;
 }
 /* Unbound (KC_NO): a blank cap. */
 .osk-key[data-kind="none"] {
-  background: color-mix(in oklch, var(--card) 40%, transparent);
+  background: color-mix(in oklab, var(--card) 40%, transparent);
   box-shadow: none;
   cursor: default;
 }
 .osk-key:is([data-kind="inert"], [data-kind="none"]):hover {
-  background: color-mix(in oklch, var(--card) 55%, transparent);
+  background: color-mix(in oklab, var(--card) 55%, transparent);
 }
 /* The v4 extension keys only render behind the "+4 ext" toggle. */
 .osk-key[data-ext] {
@@ -260,8 +361,10 @@
 }
 .osk-key:is([data-down], [data-lit]) {
   translate: 0 calc(var(--u) * 0.04);
-  box-shadow: inset 0 1px 0 color-mix(in oklch, white 8%, transparent);
-  background: color-mix(in oklch, var(--primary) 34%, var(--card));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 8%, transparent);
+  /* 24%: --foreground on it clears AA in all three themes (34% was 4.0:1 in
+     terminal). */
+  background: color-mix(in oklab, var(--primary) 24%, var(--card));
   color: var(--foreground);
 }
 .osk-key[data-lit] {
@@ -292,6 +395,104 @@
   color: inherit;
 }
 
+/* ── trackball (Torabo Tsuki: left outer thumb slot) ──
+   Centre + diameter in key units come from the board (--ball-cx/-cy/-d). Idle:
+   a lit sphere in a socket ring. Mouse moving: tinted + halo. Wheel turning:
+   also the scroll icon, its wheel nudging in the scroll direction. The halo
+   animates opacity only (compositor). */
+.osk-ball {
+  --ball-tint: color-mix(in oklab, var(--card) 72%, var(--foreground));
+  --ball-glow: 55%;
+  position: absolute;
+  left: calc((var(--ball-cx) - var(--ball-d) / 2) * var(--u));
+  top: calc((var(--ball-cy) - var(--ball-d) / 2) * var(--u));
+  width: calc(var(--ball-d) * var(--u));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(
+    circle at 34% 30%,
+    color-mix(in oklab, var(--ball-tint) 35%, white) 0 9%,
+    var(--ball-tint) 48%,
+    color-mix(in oklab, var(--ball-tint) 72%, black) 100%
+  );
+  box-shadow:
+    0 0 0 calc(var(--u) * 0.07)
+    color-mix(in oklab, var(--foreground) 16%, transparent),
+    inset 0 calc(var(--u) * -0.06) calc(var(--u) * 0.14)
+    color-mix(in oklab, black 30%, transparent);
+  color: var(--primary-foreground);
+  pointer-events: none;
+  transition: box-shadow 0.2s;
+}
+.osk-ball::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--u) * -0.28);
+  border-radius: 50%;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--primary) var(--ball-glow), transparent),
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.45s ease-out;
+}
+.osk-ball:is([data-ball="move"], [data-ball="scroll"]) {
+  --ball-tint: color-mix(in oklab, var(--primary) 70%, var(--card));
+  box-shadow:
+    0 0 0 calc(var(--u) * 0.07) var(--primary),
+    inset 0 calc(var(--u) * -0.06) calc(var(--u) * 0.14)
+    color-mix(in oklab, black 25%, transparent);
+}
+.osk-ball:is([data-ball="move"], [data-ball="scroll"])::before {
+  opacity: 1;
+  transition-duration: 0.12s;
+}
+.osk-ball-icon {
+  width: 52%;
+  height: 52%;
+  opacity: 0;
+  scale: 0.8;
+  transition:
+    opacity 0.15s,
+    scale 0.15s;
+}
+.osk-ball[data-ball="scroll"] .osk-ball-icon {
+  opacity: 1;
+  scale: 1;
+}
+.osk-root:not([data-reduced-motion])
+  .osk-ball[data-ball="scroll"][data-dir="down"]
+  .osk-ball-icon
+  path {
+  animation: osk-wheel-down 0.45s ease-out infinite;
+}
+.osk-root:not([data-reduced-motion])
+  .osk-ball[data-ball="scroll"][data-dir="up"]
+  .osk-ball-icon
+  path {
+  animation: osk-wheel-up 0.45s ease-out infinite;
+}
+@keyframes osk-wheel-down {
+  from {
+    translate: 0 -1.5px;
+  }
+  to {
+    translate: 0 2px;
+  }
+}
+@keyframes osk-wheel-up {
+  from {
+    translate: 0 2px;
+  }
+  to {
+    translate: 0 -1.5px;
+  }
+}
+
 /* ── footer ── */
 .osk-foot {
   display: flex;
@@ -317,7 +518,7 @@
   gap: 3px;
   padding: 0 6px;
   border-radius: 999px;
-  border: 1px solid color-mix(in oklch, var(--foreground) 12%, transparent);
+  border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
   font-variant-numeric: tabular-nums;
 }
 .osk-flag[data-on] {
@@ -333,11 +534,11 @@
   height: 36px;
   display: grid;
   place-items: center;
-  border: 2px dashed color-mix(in oklch, var(--primary) 70%, transparent);
+  border: 2px dashed color-mix(in oklab, var(--primary) 70%, transparent);
   border-radius: 12px;
   font: 11px var(--font-mono);
   color: var(--foreground);
-  background: color-mix(in oklch, var(--primary) 14%, transparent);
+  background: color-mix(in oklab, var(--primary) 14%, transparent);
   pointer-events: none;
 }
 
@@ -407,7 +608,119 @@
     .osk-foot,
     .osk-grip-anchor,
     .osk-half-grip,
-    .osk-restore-dot
+    .osk-restore-dot,
+    .osk-ball,
+    .osk-ball-icon
   ) {
   transition: none;
+}
+.osk-root[data-reduced-motion] .osk-ball::before {
+  transition: none;
+}
+
+/* ── narrower screens ──
+   Tablets: the tab / title sub-labels go so the capsule fits one row. */
+@media (width <= 56rem) {
+  .osk-root :is(.osk-tab small, .osk-title small) {
+    display: none;
+  }
+}
+
+/* Phones: both halves stay side by side and --u is solved from the width
+   (≈26px keys at 390px). The capsule splits into two rows — grip · board
+   select · four icon buttons, then the layer tabs on one row (never wrapped;
+   they scroll if they must) — and every control grows to --target. The halves
+   cannot be dragged (nowhere to put them), and hold legends (≈4px here) are
+   left to the keys' accessible names. A media query, not a container query:
+   the widget is position: fixed, so the viewport is its container. */
+@media (width <= 35rem) {
+  .osk-root {
+    --target: 44px;
+    --slab-pad: 6px;
+    --split-u: 0.5;
+    --edge: 8px;
+    --u: min(
+      46px,
+      calc(
+        (100vw - 2 * var(--edge) - 4 * (var(--slab-pad) + var(--slab-border))) /
+        (2 * var(--half-w, 6) + var(--split-u) + var(--ext-u))
+      )
+    );
+    padding-inline: var(--edge);
+  }
+  .osk-panel {
+    align-items: stretch;
+    gap: 8px;
+  }
+  /* Icon tracks flex 32→44px (the 24px floor holds at 320px). The select
+     column's floor is `auto` (its min-content), NOT max-content: a max-content
+     floor also grows to fit the tab row spanning it in row 2 (CSS Grid §12.5)
+     and pushes the icons out. */
+  .osk-capsule {
+    display: grid;
+    grid-template-columns:
+      minmax(32px, var(--target)) minmax(auto, 1fr)
+      repeat(4, minmax(32px, var(--target)));
+    gap: 2px;
+    padding: 3px;
+    border-radius: calc(var(--target) / 2 + 3px);
+  }
+  .osk-capsule > :is(.osk-tabs, .osk-ext-slot) {
+    grid-row: 2;
+  }
+  /* A fieldset's UA min-inline-size: min-content would widen the grid. */
+  .osk-capsule > .osk-tabs {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+    justify-content: safe center;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .osk-capsule:has(> .osk-ext-slot) > .osk-tabs {
+    grid-column: 1 / -3;
+  }
+  .osk-capsule > .osk-ext-slot {
+    grid-column: -3 / -1;
+    justify-self: end;
+  }
+  .osk-slot > :is(.osk-icon-btn, .osk-grip) {
+    flex: 1;
+    width: auto;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+  .osk-capsule :is(.osk-tab, .osk-toggle) {
+    display: inline-grid;
+    place-items: center;
+    min-block-size: var(--target);
+    padding-block: 0;
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+  .osk-title {
+    justify-self: start;
+  }
+  .osk-board-select {
+    min-block-size: var(--target);
+  }
+  .osk-grip-anchor {
+    display: none;
+  }
+  .osk-slab {
+    padding: var(--slab-pad);
+    border-radius: 12px;
+    /* biome-ignore lint/complexity/noImportantStyles: Motion writes each slab's drag offset as an inline transform; only !important sets it aside on a phone. The stored offsets come back on a wider screen. */
+    transform: none !important;
+  }
+  .osk-foot {
+    align-self: center;
+  }
+  .osk-hold {
+    display: none;
+  }
+  .osk-key[data-kind="mod"] {
+    font-size: max(7px, calc(var(--u) * 0.24));
+  }
 }

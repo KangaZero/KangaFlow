@@ -14,7 +14,7 @@
 // The edit itself is planned by a pure function over { text, start, end }, so
 // the caret maths is unit-tested without a DOM.
 
-import type { CaretMove, EditAction } from "@/lib/corne-engine"
+import type { CaretMove, EditAction } from "@/lib/keyboards/engine"
 import {
   deleteVimRange,
   insertVimText,

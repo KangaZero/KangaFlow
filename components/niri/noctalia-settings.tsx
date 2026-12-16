@@ -82,6 +82,7 @@ import {
 } from "@/lib/globalStates"
 import type { TranslationKey } from "@/lib/i18n"
 import { isReducedMotion } from "@/lib/isReducedMotion"
+import { BOARD_IDS, type BoardId } from "@/lib/keyboards/shared"
 import {
   SPRING_PANEL,
   SPRING_PILL,
@@ -1258,41 +1259,71 @@ export function NoctaliaSettings(props: {
                             </p>
                           )}
 
-                          {/* Keyboard: physical-key mirroring mode */}
+                          {/* Keyboard: which board, and the physical-key
+                              mirroring mode. Both live in the widget's options
+                              (shared with the widget's own capsule controls). */}
                           {id === "keyboard" ? (
-                            <div className="flex items-center gap-2">
-                              <Keyboard
-                                aria-hidden
-                                className="text-muted-foreground size-3.5"
-                              />
-                              <span
-                                className="flex-1 text-[13px]"
-                                title={translate(
-                                  "widgets.keyboard.qwertyMappingHint"
-                                )}
-                              >
-                                {translate("widgets.keyboard.qwertyMapping")}
-                              </span>
-                              <ToggleSwitch
-                                checked={
-                                  settings.widgetDefaults.keyboard.options
-                                    .qwertyMapping
+                            <>
+                              <SectionLabel icon={Keyboard}>
+                                {translate("widgets.keyboard.board")}
+                              </SectionLabel>
+                              <Segmented<BoardId>
+                                format={(board) =>
+                                  translate(
+                                    `widgets.keyboard.boards.${board}.name`
+                                  )
                                 }
-                                label={translate(
-                                  "widgets.keyboard.qwertyMappingHint"
-                                )}
-                                onToggle={() =>
+                                label={translate("widgets.keyboard.board")}
+                                onSelect={(board) =>
                                   setWidget("keyboard", {
                                     options: {
-                                      qwertyMapping:
-                                        !settings.widgetDefaults.keyboard
-                                          .options.qwertyMapping,
+                                      ...settings.widgetDefaults.keyboard
+                                        .options,
+                                      board,
                                     },
                                   })
                                 }
-                                reduce={reduce}
+                                options={BOARD_IDS}
+                                value={
+                                  settings.widgetDefaults.keyboard.options.board
+                                }
                               />
-                            </div>
+                              <div className="flex items-center gap-2">
+                                <Keyboard
+                                  aria-hidden
+                                  className="text-muted-foreground size-3.5"
+                                />
+                                <span
+                                  className="flex-1 text-[13px]"
+                                  title={translate(
+                                    "widgets.keyboard.qwertyMappingHint"
+                                  )}
+                                >
+                                  {translate("widgets.keyboard.qwertyMapping")}
+                                </span>
+                                <ToggleSwitch
+                                  checked={
+                                    settings.widgetDefaults.keyboard.options
+                                      .qwertyMapping
+                                  }
+                                  label={translate(
+                                    "widgets.keyboard.qwertyMappingHint"
+                                  )}
+                                  onToggle={() =>
+                                    setWidget("keyboard", {
+                                      options: {
+                                        ...settings.widgetDefaults.keyboard
+                                          .options,
+                                        qwertyMapping:
+                                          !settings.widgetDefaults.keyboard
+                                            .options.qwertyMapping,
+                                      },
+                                    })
+                                  }
+                                  reduce={reduce}
+                                />
+                              </div>
+                            </>
                           ) : null}
 
                           {/* Notes: vim-style line-number gutter */}

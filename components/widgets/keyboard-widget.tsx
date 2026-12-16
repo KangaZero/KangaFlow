@@ -1,12 +1,15 @@
 "use client"
 // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
-// On-screen keyboard widget: the owner's Corne v4 split board with their real
-// Vial keymap (Colemak-DH base, Lower / Raise / Adjust; mockup Variant B). Two glass slabs — one per half, each draggable on its own
-// — and a floating capsule with the layer tabs, the ext-key toggle, "Hide
+// On-screen keyboard widget: one of the owner's split boards with its real
+// keymap — Torabo Tsuki (ZMK, trackball; the default) or Corne v4 (Vial) —
+// picked in the capsule's title select or in Settings. Two glass slabs — one
+// per half, each draggable on its own — and a floating capsule with the board
+// select, the layer tabs, the ext-key toggle (Corne), QWERTY mapping, "Hide
 // keyboard frame", dock/float and close. Taps type at the caret of the last
-// focused field without stealing focus; hold-tap keys act on hold; the
-// physical keyboard lights the key with the matching legend. Behaviour lives in lib/corne-engine, data in
-// lib/corne-layout, caret edits in lib/text-target.
+// focused field without stealing focus; hold-tap keys act on hold; physical
+// key presses light the key at the same QWERTY position (or with the same
+// legend, with QWERTY mapping off). Behaviour lives in lib/keyboards/engine,
+// board data in lib/keyboards, caret edits in lib/text-target.
 
 import "@/components/widgets/keyboard-widget.css"
 
@@ -39,7 +42,19 @@ import {
   WIDGET_STORAGE_KEYS,
 } from "@/components/niri/settings"
 import { AnimatedTooltip } from "@/components/ui/animated-tooltip"
-import { CorneKeycap, type KeycapKind } from "@/components/widgets/corne-keycap"
+import { Keycap, type KeycapKind } from "@/components/widgets/keycap"
+import { Trackball } from "@/components/widgets/trackball"
+import { useBoardKeyboard } from "@/lib/hooks/use-board-keyboard"
+import { useIsClient } from "@/lib/hooks/use-is-client"
+import { isReducedMotion } from "@/lib/isReducedMotion"
+import {
+  type DockMode,
+  type KeyboardOptions,
+  type KeyboardPrefs,
+  type Offset,
+  parseKeyboardPrefs,
+} from "@/lib/keyboard-prefs"
+import { BOARDS, type KeyId } from "@/lib/keyboards"
 import {
   activeLayer,
   applyShift,
@@ -49,35 +64,26 @@ import {
   type NavDirection,
   nearestKey,
   type ShiftMode,
-} from "@/lib/corne-engine"
+} from "@/lib/keyboards/engine"
 import {
+  actionOf,
   type Binding,
-  bindingAt,
-  CORNE_KEYS,
-  type CorneKey,
+  BOARD_IDS,
+  type BoardKey,
   charNameOf,
+  doubleTapOf,
   HALVES,
   type Half,
   holdOf,
+  isBoardId,
   isCharToken,
   isFnToken,
   isInertBinding,
-  type KeyId,
   type KeyToken,
-  LAYER_IDS,
   type LayerId,
   NONE,
   tapOf,
-} from "@/lib/corne-layout"
-import { useCorneKeyboard } from "@/lib/hooks/use-corne-keyboard"
-import { useIsClient } from "@/lib/hooks/use-is-client"
-import { isReducedMotion } from "@/lib/isReducedMotion"
-import {
-  type DockMode,
-  type KeyboardPrefs,
-  type Offset,
-  parseKeyboardPrefs,
-} from "@/lib/keyboard-prefs"
+} from "@/lib/keyboards/shared"
 import { SPRING_CONTENT } from "@/lib/motion"
 import { safeLocalStorage } from "@/lib/safe-storage"
 import { cn } from "@/lib/utils"
@@ -106,8 +112,6 @@ const NUDGE: Partial<Record<string, Offset>> = {
   ArrowUp: { x: 0, y: -NUDGE_PX },
 }
 
-const FIRST_KEY: KeyId = "L-0-1"
-
 type FocusRequest = "toggle" | "dot" | null
 
 function loadPrefs(): KeyboardPrefs {
@@ -121,6 +125,9 @@ function loadPrefs(): KeyboardPrefs {
 function savePrefs(patch: Partial<KeyboardPrefs>): void {
   safeLocalStorage.setJson(STORAGE_KEY, { ...loadPrefs(), ...patch })
 }
+
+// Board geometry the stylesheet sizes the key unit and halves from.
+type BoardStyle = Record<"--board-span" | "--half-w" | "--half-h", number>
 
 // Drag bounds (in offset space) that keep `el` inside the viewport.
 function viewportBounds(el: HTMLElement, x: number, y: number) {
@@ -162,7 +169,9 @@ export function KeyboardWidget(): React.JSX.Element | null {
   const anchor = envSettings.widgetDefaults.keyboard.anchor
   const defaultOffset = envSettings.widgetDefaults.keyboard.offset
   // Shared with the settings panel (EnvSettings is the one source of truth).
-  const { qwertyMapping } = envSettings.widgetDefaults.keyboard.options
+  const { board: boardId, qwertyMapping } =
+    envSettings.widgetDefaults.keyboard.options
+  const board = BOARDS[boardId]
 
   // False for the prerender + hydration pass, true after (no extra effect).
   const mounted = useIsClient()
@@ -179,7 +188,10 @@ export function KeyboardWidget(): React.JSX.Element | null {
   const [frameless, setFrameless] = useState(false)
   const [dockHint, setDockHint] = useState(false)
   const [draggingHalf, setDraggingHalf] = useState<Half | null>(null)
-  const [focusKey, setFocusKey] = useState<KeyId>(FIRST_KEY)
+  const [focusKey, setFocusKey] = useState<KeyId>(board.firstKey)
+  // After a board switch the old key is gone: the tab stop falls back.
+  const tabStop =
+    board.keyById(focusKey) === undefined ? board.firstKey : focusKey
   const [announcement, setAnnouncement] = useState("")
 
   const rootRef = useRef<HTMLDivElement>(null)
@@ -216,13 +228,15 @@ export function KeyboardWidget(): React.JSX.Element | null {
   )
 
   const { engine, lit, press, release, dispatch, focusTarget } =
-    useCorneKeyboard({
+    useBoardKeyboard({
+      board,
       isOpen: isKeyboardOpen,
       onInert: flashKey,
       qwertyMapping,
       rootRef,
     })
-  const layer = activeLayer(engine)
+  const layer = activeLayer(board, engine)
+  const showExtKeys = board.hasExt && showExt
   const shiftOn = isShiftActive(engine)
   const ctrlOn = isCtrlActive(engine)
 
@@ -332,20 +346,31 @@ export function KeyboardWidget(): React.JSX.Element | null {
     }
   }
 
-  const toggleQwertyMapping = (): void => {
-    setEnvSettings((prev) => ({
-      ...prev,
-      widgetDefaults: {
-        ...prev.widgetDefaults,
-        keyboard: {
-          ...prev.widgetDefaults.keyboard,
-          options: {
-            ...prev.widgetDefaults.keyboard.options,
-            qwertyMapping: !prev.widgetDefaults.keyboard.options.qwertyMapping,
+  // Board and QWERTY mapping live in EnvSettings, shared with Settings.
+  const updateOptions = (
+    patch: (options: KeyboardOptions) => Partial<KeyboardOptions>
+  ): void => {
+    setEnvSettings((prev) => {
+      const { options } = prev.widgetDefaults.keyboard
+      return {
+        ...prev,
+        widgetDefaults: {
+          ...prev.widgetDefaults,
+          keyboard: {
+            ...prev.widgetDefaults.keyboard,
+            options: { ...options, ...patch(options) },
           },
         },
-      },
-    }))
+      }
+    })
+  }
+
+  const toggleQwertyMapping = (): void =>
+    updateOptions(({ qwertyMapping: on }) => ({ qwertyMapping: !on }))
+
+  const selectBoard = (value: string): void => {
+    // A <select> reports a string; only a known board id is applied.
+    if (isBoardId(value)) updateOptions(() => ({ board: value }))
   }
 
   const toggleExt = (): void => {
@@ -498,17 +523,18 @@ export function KeyboardWidget(): React.JSX.Element | null {
       event.preventDefault()
       // Arrow keys skip hidden extension keys and keys that cannot act.
       const next = nearestKey(
+        board,
         id,
         direction,
         (key) =>
-          (showExt || key.kind !== "ext") &&
-          !isInertBinding(bindingAt(layer, key))
+          (showExtKeys || !key.ext) &&
+          !isInertBinding(board.bindingAt(layer, key.id))
       )
       if (next === null) return
       setFocusKey(next)
       keyRefs.current.get(next)?.focus()
     },
-    [press, showExt, layer]
+    [board, press, showExtKeys, layer]
   )
 
   const onKeyKeyUp = useCallback(
@@ -559,55 +585,58 @@ export function KeyboardWidget(): React.JSX.Element | null {
     }
   }
 
-  // A hold-tap reads "q, hold for Escape"; inert keys say they do nothing here.
+  // A hold-tap reads "q, hold for Escape", a tap dance "Move, double-tap for
+  // Enter" (small legend "2×⏎"); inert keys say they do nothing here.
   const describe = (
     binding: Binding
   ): { legend: string; holdLegend: string | null; aria: string } => {
     const tap = describeToken(tapOf(binding))
     const holdToken = holdOf(binding)
+    const doubleToken = doubleTapOf(binding)
     const hold = holdToken === null ? null : describeToken(holdToken)
-    const name =
-      hold === null
-        ? tap.name
-        : translate("widgets.keyboard.holdAria")
-            .replace("{tap}", tap.name)
-            .replace("{hold}", hold.name)
+    const double = doubleToken === null ? null : describeToken(doubleToken)
+    let name = tap.name
+    if (hold !== null) {
+      name = translate("widgets.keyboard.holdAria")
+        .replace("{tap}", tap.name)
+        .replace("{hold}", hold.name)
+    } else if (double !== null) {
+      name = translate("widgets.keyboard.doubleTapAria")
+        .replace("{tap}", tap.name)
+        .replace("{double}", double.name)
+    }
     const inert = isInertBinding(binding) && tapOf(binding) !== NONE
     return {
       aria: inert
         ? translate("widgets.keyboard.inertAria").replace("{label}", name)
         : name,
-      holdLegend: hold?.legend ?? null,
+      holdLegend:
+        hold?.legend ?? (double === null ? null : `2×${double.legend}`),
       legend: tap.legend,
     }
   }
 
+  // Toggle-style keys report whether they are engaged (aria-pressed).
   const pressedState = (token: KeyToken): boolean | null => {
-    switch (token) {
-      case "Shift":
-        return shiftOn || engine.shiftMode === "caps"
-      case "Ctrl":
-        return ctrlOn
-      case "Lower":
-        return isLayerKeyEngaged(engine, "lower")
-      case "Raise":
-        return isLayerKeyEngaged(engine, "raise")
-      case "Adjust":
-        return isLayerKeyEngaged(engine, "adjust")
-      default:
-        return null
+    const action = actionOf(token)
+    if (action.kind === "layer") {
+      return isLayerKeyEngaged(board, engine, action.layer)
     }
+    if (action.kind !== "mod") return null
+    return action.mod === "Shift"
+      ? shiftOn || engine.shiftMode === "caps"
+      : ctrlOn
   }
 
-  const renderKey = (key: CorneKey): React.JSX.Element => {
-    const binding = bindingAt(layer, key)
+  const renderKey = (key: BoardKey<KeyId>): React.JSX.Element => {
+    const binding = board.bindingAt(layer, key.id)
     const token = tapOf(binding)
     const { legend, holdLegend, aria } = describe(binding)
     return (
-      <CorneKeycap
+      <Keycap
         ariaLabel={aria}
+        boardKey={key}
         caps={token === "Shift" && engine.shiftMode === "caps"}
-        corneKey={key}
         down={engine.down.has(key.id)}
         holdLegend={holdLegend}
         key={key.id}
@@ -623,7 +652,7 @@ export function KeyboardWidget(): React.JSX.Element | null {
         pressed={pressedState(token)}
         reduceMotion={reduce}
         registerRef={registerRef}
-        tabbable={key.id === focusKey}
+        tabbable={key.id === tabStop}
       />
     )
   }
@@ -631,6 +660,11 @@ export function KeyboardWidget(): React.JSX.Element | null {
   if (!mounted) return null
 
   const glass = GLASS_SURFACE[envSettings.glass]
+  const boardStyle: BoardStyle = {
+    "--board-span": board.spanU,
+    "--half-h": board.halfHeightU,
+    "--half-w": board.halfWidthU,
+  }
   const keepCaret = (event: PointerEvent<HTMLElement>): void =>
     event.preventDefault()
 
@@ -649,7 +683,7 @@ export function KeyboardWidget(): React.JSX.Element | null {
             data-dock={dock}
             data-frameless={frameless ? "" : undefined}
             data-reduced-motion={reduce ? "" : undefined}
-            data-show-ext={showExt ? "" : undefined}
+            data-show-ext={showExtKeys ? "" : undefined}
             drag
             dragConstraints={rootBounds.current}
             dragControls={rootDrag}
@@ -658,11 +692,12 @@ export function KeyboardWidget(): React.JSX.Element | null {
             dragMomentum={false}
             exit={{ opacity: 0 }}
             initial={{ opacity: 0 }}
-            key="corne-keyboard"
+            key="osk-keyboard"
             onDrag={onRootDrag}
             onDragEnd={onRootDragEnd}
             ref={rootRef}
             style={{
+              ...boardStyle,
               x: dock === "float" ? rootX : 0,
               y: dock === "float" ? rootY : 0,
               zIndex: Z_LAYERS.keyboard,
@@ -671,7 +706,9 @@ export function KeyboardWidget(): React.JSX.Element | null {
           >
             <motion.section
               animate={{ y: 0 }}
-              aria-label={translate("widgets.keyboard.region")}
+              aria-label={translate(
+                `widgets.keyboard.boards.${board.id}.region`
+              )}
               className="osk-panel"
               exit={{ y: reduce ? 0 : 18 }}
               initial={{ y: reduce ? 0 : 18 }}
@@ -682,6 +719,7 @@ export function KeyboardWidget(): React.JSX.Element | null {
                 onPointerDown={keepCaret}
               >
                 <AnimatedTooltip
+                  className="osk-slot"
                   label={translate("widgets.keyboard.move")}
                   side="top"
                 >
@@ -696,14 +734,31 @@ export function KeyboardWidget(): React.JSX.Element | null {
                   </button>
                 </AnimatedTooltip>
                 <span className="osk-title">
-                  {translate("widgets.keyboard.heading")}{" "}
+                  {/* The title is the board picker (native <select>,
+                      customizable where `appearance: base-select` exists). */}
+                  <select
+                    aria-label={translate("widgets.keyboard.board")}
+                    className="osk-board-select"
+                    name="osk-board"
+                    onChange={(event) => selectBoard(event.currentTarget.value)}
+                    // The capsule keeps the caret on pointerdown; a select must
+                    // still open, so it opts out.
+                    onPointerDown={(event) => event.stopPropagation()}
+                    value={board.id}
+                  >
+                    {BOARD_IDS.map((id) => (
+                      <option key={id} value={id}>
+                        {translate(`widgets.keyboard.boards.${id}.name`)}
+                      </option>
+                    ))}
+                  </select>{" "}
                   <small>· {translate("widgets.keyboard.layoutName")}</small>
                 </span>
                 <fieldset className="osk-tabs">
                   <legend className="sr-only">
                     {translate("widgets.keyboard.layerTabs")}
                   </legend>
-                  {LAYER_IDS.map((id) => (
+                  {board.layers.map((id) => (
                     <button
                       aria-pressed={layer === id}
                       className="osk-tab"
@@ -720,25 +775,31 @@ export function KeyboardWidget(): React.JSX.Element | null {
                     </button>
                   ))}
                 </fieldset>
+                {board.hasExt ? (
+                  <>
+                    <AnimatedTooltip
+                      className="osk-ext-slot"
+                      label={translate("widgets.keyboard.extTitle")}
+                      side="top"
+                    >
+                      <button
+                        aria-describedby={extHintId}
+                        aria-pressed={showExt}
+                        className="osk-toggle"
+                        onClick={toggleExt}
+                        type="button"
+                      >
+                        {translate("widgets.keyboard.extToggle")}
+                      </button>
+                    </AnimatedTooltip>
+                    {/* The tooltip only exists while open; keep the hint readable. */}
+                    <span className="sr-only" id={extHintId}>
+                      {translate("widgets.keyboard.extTitle")}
+                    </span>
+                  </>
+                ) : null}
                 <AnimatedTooltip
-                  label={translate("widgets.keyboard.extTitle")}
-                  side="top"
-                >
-                  <button
-                    aria-describedby={extHintId}
-                    aria-pressed={showExt}
-                    className="osk-toggle"
-                    onClick={toggleExt}
-                    type="button"
-                  >
-                    {translate("widgets.keyboard.extToggle")}
-                  </button>
-                </AnimatedTooltip>
-                {/* The tooltip only exists while open; keep the hint readable. */}
-                <span className="sr-only" id={extHintId}>
-                  {translate("widgets.keyboard.extTitle")}
-                </span>
-                <AnimatedTooltip
+                  className="osk-slot"
                   label={translate("widgets.keyboard.qwertyMappingHint")}
                   side="top"
                 >
@@ -757,6 +818,7 @@ export function KeyboardWidget(): React.JSX.Element | null {
                   {translate("widgets.keyboard.qwertyMappingHint")}
                 </span>
                 <AnimatedTooltip
+                  className="osk-slot"
                   label={translate("widgets.keyboard.hideFrame")}
                   side="top"
                 >
@@ -773,7 +835,11 @@ export function KeyboardWidget(): React.JSX.Element | null {
                     <EyeOff aria-hidden className="size-3.5" />
                   </button>
                 </AnimatedTooltip>
-                <AnimatedTooltip label={dockLabel} side="top">
+                <AnimatedTooltip
+                  className="osk-slot"
+                  label={dockLabel}
+                  side="top"
+                >
                   <button
                     aria-label={dockLabel}
                     className="osk-icon-btn"
@@ -788,6 +854,7 @@ export function KeyboardWidget(): React.JSX.Element | null {
                   </button>
                 </AnimatedTooltip>
                 <AnimatedTooltip
+                  className="osk-slot"
                   label={translate("widgets.keyboard.close")}
                   side="top"
                 >
@@ -859,9 +926,15 @@ export function KeyboardWidget(): React.JSX.Element | null {
                         <legend className="sr-only">
                           {translate(`widgets.keyboard.half.${half}`)}
                         </legend>
-                        {CORNE_KEYS.filter((key) => key.half === half).map(
-                          renderKey
-                        )}
+                        {board.trackball?.half === half ? (
+                          <Trackball
+                            active={isKeyboardOpen}
+                            spot={board.trackball}
+                          />
+                        ) : null}
+                        {board.keys
+                          .filter((key) => key.half === half)
+                          .map(renderKey)}
                       </fieldset>
                     </motion.div>
                   )

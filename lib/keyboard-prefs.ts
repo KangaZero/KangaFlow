@@ -5,7 +5,7 @@
 // offset and the extension-key toggle. Stored JSON is `unknown` until this
 // guard has checked it field by field.
 
-import type { Half } from "@/lib/corne-layout"
+import { type BoardId, type Half, isBoardId } from "@/lib/keyboards/shared"
 
 export const DOCK_MODES = ["bottom", "float"] as const
 export type DockMode = (typeof DOCK_MODES)[number]
@@ -77,11 +77,14 @@ export function parseKeyboardPrefs(raw: unknown): KeyboardPrefs {
 // env settings. The guard sits here with the other keyboard storage guards.
 
 export type KeyboardOptions = {
+  // Which board the widget shows (picker in the capsule and in Settings).
+  board: BoardId
   // Light keys by QWERTY position (true) or by matching legend (false).
   qwertyMapping: boolean
 }
 
 export const DEFAULT_KEYBOARD_OPTIONS: KeyboardOptions = {
+  board: "torabo-tsuki",
   qwertyMapping: true,
 }
 
@@ -89,6 +92,7 @@ export const DEFAULT_KEYBOARD_OPTIONS: KeyboardOptions = {
 export function parseKeyboardOptions(raw: unknown): KeyboardOptions {
   if (!isRecord(raw)) return DEFAULT_KEYBOARD_OPTIONS
   return {
+    board: isBoardId(raw.board) ? raw.board : DEFAULT_KEYBOARD_OPTIONS.board,
     qwertyMapping:
       typeof raw.qwertyMapping === "boolean"
         ? raw.qwertyMapping

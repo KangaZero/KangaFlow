@@ -1,9 +1,10 @@
 "use client"
 // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
-// One Corne keycap: placed absolutely in its half from the layout geometry
-// (CSS custom properties, so the key unit `--u` scales the whole board), with
-// its legend sliding out/in when the layer or Shift changes. Hold-tap keys
-// show the tap legend large and the hold legend small underneath. A real
+// One keycap: placed absolutely in its half from the board geometry (CSS
+// custom properties, so the key unit `--u` scales the whole board; ZMK thumbs
+// rotate about their rx/ry corner via --ox/--oy), with its legend sliding
+// out/in when the layer or Shift changes. Hold-tap and tap-dance keys show the
+// tap legend large and the hold / double-tap legend small underneath. A real
 // <button> with an aria-label; inert and unbound keys are aria-disabled.
 // Pointer and keyboard wiring come from the widget.
 
@@ -11,7 +12,8 @@ import { AnimatePresence, motion } from "motion/react"
 import type { CSSProperties, KeyboardEvent, PointerEvent } from "react"
 import { memo } from "react"
 
-import type { CorneKey, KeyId } from "@/lib/corne-layout"
+import type { KeyId } from "@/lib/keyboards"
+import type { BoardKey } from "@/lib/keyboards/shared"
 
 // Inline custom properties (`--x`, …) alongside the regular style keys.
 type KeyStyle = CSSProperties & Record<`--${string}`, number | string>
@@ -20,10 +22,10 @@ type KeyStyle = CSSProperties & Record<`--${string}`, number | string>
 // display-only (mouse, media, GUI, …), none = unbound (blank).
 export type KeycapKind = "char" | "mod" | "inert" | "none"
 
-export type CorneKeycapProps = {
-  corneKey: CorneKey
+export type KeycapProps = {
+  boardKey: BoardKey<KeyId>
   legend: string
-  // Small secondary legend for a hold-tap's hold action.
+  // Small secondary legend: a hold-tap's hold or a tap dance's double tap.
   holdLegend: string | null
   ariaLabel: string
   kind: KeycapKind
@@ -35,7 +37,7 @@ export type CorneKeycapProps = {
   tabbable: boolean
   reduceMotion: boolean
   // Handlers take the key id so the parent can pass ONE stable callback to
-  // every keycap (keeps `memo` effective across 46 keys).
+  // every keycap (keeps `memo` effective across the whole board).
   registerRef: (id: KeyId, el: HTMLButtonElement | null) => void
   onPointerDown: (id: KeyId, event: PointerEvent<HTMLButtonElement>) => void
   onPointerEnd: (event: PointerEvent<HTMLButtonElement>) => void
@@ -47,8 +49,8 @@ export type CorneKeycapProps = {
 
 const LEGEND_SPRING = { damping: 26, stiffness: 520, type: "spring" } as const
 
-function CorneKeycapImpl({
-  corneKey,
+function KeycapImpl({
+  boardKey,
   legend,
   holdLegend,
   ariaLabel,
@@ -66,15 +68,17 @@ function CorneKeycapImpl({
   onKeyUp,
   onAssistiveClick,
   onFocus,
-}: CorneKeycapProps): React.JSX.Element {
+}: KeycapProps): React.JSX.Element {
   const style: KeyStyle = {
-    "--h": corneKey.h,
-    "--r": `${corneKey.rotate}deg`,
-    "--x": corneKey.x,
-    "--y": corneKey.y,
+    "--h": boardKey.h,
+    "--ox": boardKey.originX,
+    "--oy": boardKey.originY,
+    "--r": `${boardKey.rotate}deg`,
+    "--x": boardKey.x,
+    "--y": boardKey.y,
   }
   const disabled = kind === "inert" || kind === "none"
-  const id = corneKey.id
+  const id = boardKey.id
   const legends = (
     <>
       <span className="osk-tap">{legend}</span>
@@ -91,7 +95,7 @@ function CorneKeycapImpl({
       className="osk-key"
       data-caps={caps || undefined}
       data-down={down || undefined}
-      data-ext={corneKey.kind === "ext" || undefined}
+      data-ext={boardKey.ext || undefined}
       data-key={id}
       data-kind={kind}
       data-lit={lit || undefined}
@@ -133,4 +137,4 @@ function CorneKeycapImpl({
   )
 }
 
-export const CorneKeycap = memo(CorneKeycapImpl)
+export const Keycap = memo(KeycapImpl)

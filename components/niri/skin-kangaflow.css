@@ -678,7 +678,7 @@
     transform: skewX(var(--kf-skew));
   }
 
-  /* ── Corne keyboard · A Keycap slab (its own stable .osk-* hooks) ── */
+  /* ── On-screen keyboard · A Keycap slab (its own stable .osk-* hooks) ── */
   & .osk-capsule {
     border: 2px solid var(--qa-hi);
     border-radius: 0;
@@ -695,10 +695,10 @@
     background: transparent;
   }
   & .osk-tab {
-    border: 2px solid color-mix(in oklch, var(--qa-hi) 45%, transparent);
+    border: 2px solid color-mix(in oklab, var(--qa-hi) 45%, transparent);
     border-radius: 0;
     font-weight: 800;
-    color: color-mix(in oklch, var(--foreground) 80%, transparent);
+    color: color-mix(in oklab, var(--foreground) 80%, transparent);
     transform: skewX(var(--kf-skew));
     &[aria-pressed="true"] {
       color: var(--qa-slab);
@@ -714,14 +714,18 @@
     transform: skewX(var(--kf-skew));
   }
   & .osk-icon-btn {
-    border: 2px solid color-mix(in oklch, var(--qa-hi) 45%, transparent);
+    border: 2px solid color-mix(in oklab, var(--qa-hi) 45%, transparent);
     border-radius: 0;
     transform: skewX(var(--kf-skew));
   }
+  & .osk-root {
+    --slab-border: 2px;
+  }
   & .osk-slab {
-    border: 2px solid color-mix(in oklch, var(--qa-hi) 45%, transparent);
+    border: var(--slab-border) solid
+      color-mix(in oklab, var(--qa-hi) 45%, transparent);
     border-radius: 0;
-    background: color-mix(in oklch, var(--qa-slab) 88%, transparent);
+    background: color-mix(in oklab, var(--qa-slab) 88%, transparent);
     box-shadow: 5px 5px 0 var(--qa-gold);
   }
   & .osk-half-grip {
@@ -733,10 +737,10 @@
   }
   /* Keys: a thick bottom edge; pressed now = the lit key, held = gold. */
   & .osk-key {
-    border: 2px solid color-mix(in oklch, var(--qa-hi) 28%, transparent);
+    border: 2px solid color-mix(in oklab, var(--qa-hi) 28%, transparent);
     border-block-end-width: 5px;
     border-radius: 2px;
-    background: color-mix(in oklch, var(--qa-slab) 75%, var(--card));
+    background: color-mix(in oklab, var(--qa-slab) 75%, var(--card));
     box-shadow: none;
     font-weight: 800;
     &[data-kind="mod"] {
@@ -770,7 +774,7 @@
     }
   }
   & .osk-foot {
-    border: 2px solid color-mix(in oklch, var(--qa-hi) 45%, transparent);
+    border: 2px solid color-mix(in oklab, var(--qa-hi) 45%, transparent);
     border-radius: 0;
     background: var(--qa-slab);
     font-style: italic;

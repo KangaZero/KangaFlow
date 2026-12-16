@@ -1,26 +1,25 @@
 // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
-// The on-screen Corne keyboard's behaviour as a pure state machine: layer
-// resolution (Vial tri-layer: Lower + Raise = Adjust, MO(3) = Adjust directly;
-// held = momentary, tapped = lock), hold-tap keys (the keymap's tap dances),
-// the one-shot Shift (double-tap = caps) and one-shot Ctrl, chord detection,
-// and token → edit action. `step` takes the current state plus one event and
+// The on-screen keyboard's behaviour as a pure state machine, for any Board:
+// layer resolution (the board decides: Corne's tri-layer, Torabo's highest-
+// layer-wins; held = momentary, tapped = lock), hold-tap keys, tap dances
+// (a second quick tap fires the double-tap action), the one-shot Shift
+// (double-tap = caps) and one-shot Ctrl, chord detection, and token → edit
+// action. `step` takes the board, the current state and one event, and
 // returns the next state and the edit actions to perform; the widget applies
 // those to the text target. No React, no DOM, no clock: time arrives on the
 // event.
 
+import type { Board, KeyId } from "@/lib/keyboards"
 import {
   actionOf,
   type Binding,
-  bindingAt,
-  CORNE_KEYS,
-  type CorneKey,
+  type BoardKey,
   capsOf,
+  doubleTapOf,
   holdOf,
   isInertBinding,
   type KeyAction,
-  type KeyId,
   type KeyToken,
-  keyById,
   type LayerId,
   type LayerKey,
   type NamedKey,
@@ -28,10 +27,10 @@ import {
   shiftOf,
   TAPPING_TERM_MS,
   tapOf,
-} from "@/lib/corne-layout"
+} from "@/lib/keyboards/shared"
 
-// Timing (ms). Two Shift taps within DOUBLE_TAP_MS engage caps. Tap vs hold
-// uses the keymap's TAPPING_TERM_MS.
+// Timing (ms). Two Shift taps (or two taps of a tap-dance key) within
+// DOUBLE_TAP_MS count as a double tap. Tap vs hold uses TAPPING_TERM_MS.
 export const DOUBLE_TAP_MS = 380
 export const REPEAT_DELAY_MS = 420
 export const REPEAT_RATE_MS = 55
@@ -59,6 +58,8 @@ export type EngineState = {
   ctrlHeld: number
   physicalShift: boolean
   down: ReadonlyMap<KeyId, DownKey>
+  // The last quick tap of a tap-dance key, waiting for a possible second tap.
+  lastTap: { key: KeyId; at: number } | null
 }
 
 export const INITIAL_ENGINE_STATE: EngineState = {
@@ -67,6 +68,7 @@ export const INITIAL_ENGINE_STATE: EngineState = {
   down: new Map(),
   held: [],
   lastShiftTapAt: null,
+  lastTap: null,
   locked: null,
   physicalShift: false,
   shiftHeld: 0,
@@ -140,25 +142,9 @@ const MOVE_FOR: Partial<Record<NamedKey, CaretMove>> = {
 
 // ── Derived state ───────────────────────────────────────────────────────────
 
-/**
- * The layer the keys currently show. Adjust wins when its own key is held or
- * locked, or when Lower and Raise are both on (held or locked, in any mix).
- */
-export function resolveLayer(
-  held: readonly LayerKey[],
-  locked: LayerId | null
-): LayerId {
-  if (held.includes("adjust") || locked === "adjust") return "adjust"
-  const lower = held.includes("lower") || locked === "lower"
-  const raise = held.includes("raise") || locked === "raise"
-  if (lower && raise) return "adjust"
-  if (lower) return "lower"
-  if (raise) return "raise"
-  return "base"
-}
-
-export function activeLayer(state: EngineState): LayerId {
-  return resolveLayer(state.held, state.locked)
+/** The layer the keys currently show (the board resolves held + locked). */
+export function activeLayer(board: Board, state: EngineState): LayerId {
+  return board.resolveLayer(state.held, state.locked)
 }
 
 /** Shift is in effect for the NEXT character (held, physical, one-shot). */
@@ -172,10 +158,17 @@ export function isCtrlActive(state: EngineState): boolean {
   return state.ctrlHeld > 0 || state.ctrlOneShot
 }
 
-/** Whether a layer key reads as engaged (held, locked, or Adjust is showing). */
-export function isLayerKeyEngaged(state: EngineState, key: LayerKey): boolean {
+/**
+ * Whether a layer key reads as engaged: held, locked, or its layer is the one
+ * showing (Corne's Adjust key lights for Lower + Raise too).
+ */
+export function isLayerKeyEngaged(
+  board: Board,
+  state: EngineState,
+  key: LayerKey
+): boolean {
   if (state.held.includes(key) || state.locked === key) return true
-  return key === "adjust" && activeLayer(state) === "adjust"
+  return activeLayer(board, state) === key
 }
 
 /** The face a character key shows / types under the current modifiers. */
@@ -330,6 +323,24 @@ function disengage(
   }
 }
 
+/**
+ * After a quick tap of a tap-dance key: the second tap within DOUBLE_TAP_MS
+ * fires the double-tap action (its first-tap effect, e.g. a layer lock, has
+ * already been undone by this second tap); otherwise remember this tap.
+ */
+function afterTapDance(
+  state: EngineState,
+  key: KeyId,
+  doubleTap: KeyToken,
+  at: number
+): StepResult {
+  const last = state.lastTap
+  if (last?.key === key && at - last.at < DOUBLE_TAP_MS) {
+    return engage({ ...state, lastTap: null }, doubleTap)
+  }
+  return result({ ...state, lastTap: { at, key } })
+}
+
 function withDown(
   down: ReadonlyMap<KeyId, DownKey>,
   key: KeyId,
@@ -374,14 +385,23 @@ function settlePending(state: EngineState): StepResult {
   return result(next, actions)
 }
 
-function press(state: EngineState, key: KeyId, at: number): StepResult {
-  const corneKey = keyById(key)
-  if (corneKey === undefined || state.down.has(key)) return result(state)
-  if (isInertBinding(bindingAt(activeLayer(state), corneKey))) {
+function press(
+  board: Board,
+  state: EngineState,
+  key: KeyId,
+  at: number
+): StepResult {
+  if (board.keyById(key) === undefined || state.down.has(key)) {
     return result(state)
   }
-  const settled = settlePending(state)
-  const binding = bindingAt(activeLayer(settled.state), corneKey)
+  if (isInertBinding(board.bindingAt(activeLayer(board, state), key))) {
+    return result(state)
+  }
+  // A double tap needs two taps of the SAME key in a row.
+  const fresh: EngineState =
+    state.lastTap?.key === key ? state : { ...state, lastTap: null }
+  const settled = settlePending(fresh)
+  const binding = board.bindingAt(activeLayer(board, settled.state), key)
   if (holdOf(binding) !== null) {
     // Undecided until release, the tapping term, or another key press.
     const down = withDown(settled.state.down, key, {
@@ -412,9 +432,12 @@ function release(state: EngineState, key: KeyId, at: number): StepResult {
   if (entry === undefined) return result(state)
   const down = withDown(state.down, key, null)
   if (entry.active !== null) {
-    return result(
-      disengage({ ...state, down }, entry.active, isTap(entry, at), at)
-    )
+    const tap = isTap(entry, at)
+    const released = disengage({ ...state, down }, entry.active, tap, at)
+    const doubleTap = doubleTapOf(entry.binding)
+    return tap && doubleTap !== null
+      ? afterTapDance(released, key, doubleTap, at)
+      : result(released)
   }
   // A hold-tap decided by its own release: quick = tap, past the term = hold.
   const tap = tapOf(entry.binding)
@@ -453,10 +476,14 @@ function repeat(state: EngineState, key: KeyId): StepResult {
 }
 
 /** Advance the keyboard by one event. */
-export function step(state: EngineState, event: EngineEvent): StepResult {
+export function step(
+  board: Board,
+  state: EngineState,
+  event: EngineEvent
+): StepResult {
   switch (event.type) {
     case "press":
-      return press(state, event.key, event.at)
+      return press(board, state, event.key, event.at)
     case "release":
       return release(state, event.key, event.at)
     case "holdTimeout":
@@ -491,14 +518,12 @@ const NAV_VECTOR: Record<NavDirection, readonly [number, number]> = {
   up: [0, -1],
 }
 
-// The right half sits this far (in u) from the left half's origin when laying
-// both halves on one plane for navigation.
-const RIGHT_HALF_OFFSET_U = 7.5
-
-function centreOf(id: KeyId): readonly [number, number] | null {
-  const key = keyById(id)
-  if (key === undefined) return null
-  const originX = key.half === "R" ? RIGHT_HALF_OFFSET_U : 0
+// Both halves laid on one plane: the right half sits rightHalfOffsetU away.
+function centreOf(
+  board: Board,
+  key: BoardKey<KeyId>
+): readonly [number, number] {
+  const originX = key.half === "R" ? board.rightHalfOffsetU : 0
   return [originX + key.x + 0.5, key.y + key.h / 2]
 }
 
@@ -509,19 +534,20 @@ function centreOf(id: KeyId): readonly [number, number] | null {
  * Returns null at the edge of the board.
  */
 export function nearestKey(
+  board: Board,
   from: KeyId,
   direction: NavDirection,
-  canFocus: (key: CorneKey) => boolean
+  canFocus: (key: BoardKey<KeyId>) => boolean
 ): KeyId | null {
-  const origin = centreOf(from)
-  if (origin === null) return null
+  const start = board.keyById(from)
+  if (start === undefined) return null
+  const origin = centreOf(board, start)
   const [vx, vy] = NAV_VECTOR[direction]
   let best: KeyId | null = null
   let bestScore = Number.POSITIVE_INFINITY
-  for (const key of CORNE_KEYS) {
+  for (const key of board.keys) {
     if (key.id === from || !canFocus(key)) continue
-    const centre = centreOf(key.id)
-    if (centre === null) continue
+    const centre = centreOf(board, key)
     const dx = centre[0] - origin[0]
     const dy = centre[1] - origin[1]
     const along = dx * vx + dy * vy

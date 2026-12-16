@@ -44,10 +44,25 @@ describe("parseKeyboardOptions", () => {
 
   it("keeps a stored boolean", () => {
     expect(parseKeyboardOptions({ qwertyMapping: false })).toEqual({
+      board: "torabo-tsuki",
       qwertyMapping: false,
     })
     expect(parseKeyboardOptions({ extra: 1, qwertyMapping: true })).toEqual({
+      board: "torabo-tsuki",
       qwertyMapping: true,
     })
+  })
+
+  it("defaults to the Torabo Tsuki and keeps a known board", () => {
+    expect(DEFAULT_KEYBOARD_OPTIONS.board).toBe("torabo-tsuki")
+    expect(parseKeyboardOptions({ board: "corne" }).board).toBe("corne")
+    // Unknown ids and prototype names fall back instead of breaking the widget.
+    expect(parseKeyboardOptions({ board: "planck" }).board).toBe("torabo-tsuki")
+    expect(parseKeyboardOptions({ board: "toString" }).board).toBe(
+      "torabo-tsuki"
+    )
+    expect(
+      parseKeyboardOptions({ board: "corne", qwertyMapping: "yes" })
+    ).toEqual({ board: "corne", qwertyMapping: true })
   })
 })
