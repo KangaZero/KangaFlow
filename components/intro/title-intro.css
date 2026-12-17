@@ -280,13 +280,20 @@
     font-family: var(--font-music), serif;
   }
 
-  /* Expression and tempo words: the serif italic of the page subtitles. */
-  & .e-chunk .wd {
-    font: italic 500 1.5px var(--font-serif);
-  }
-
-  & .e-chunk .oc {
-    font: italic 800 1.3px var(--font-heading);
+  /* [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+     The score's words (the tempo mark, expression and tempo words, 8va) in
+     the dynamics' italic: Noto Music's p and f are a bold engraving italic,
+     and Fraunces italic 700 matches their weight. The size is each text's
+     own attribute (lib/intro/score.ts), so opsz follows it to the smallest
+     optical size. Fraunces first, Noto Music second: next/font declares Noto
+     Music's Latin faces as well, so music-first set the words in its sans;
+     now only the tempo mark's note (U+1D15F, not in Fraunces) reaches it, and
+     no generic family sits before it to steal the note. score.ts measures
+     the words in this face (WORD_WIDTH, the 8va dash offset). */
+  & :is(.e-chunk :is(.wd, .oc), .e-sig .tm) {
+    font-family: var(--font-serif-latin), var(--font-music), serif;
+    font-style: italic;
+    font-weight: 700;
   }
 
   & .e-chunk .ov {
@@ -342,15 +349,6 @@
 
   & .e-sig .ts {
     font: 800 2.6px var(--font-heading);
-  }
-
-  /* "Animato 𝅘𝅥 = 172": the music font first, so the note comes from it (its
-     unicode-range holds only music symbols) and the words from the heading
-     face. It overhangs the system start to the right. */
-  & .e-sig .tm {
-    font:
-      800 1.7px var(--font-music),
-      var(--font-heading);
   }
 
   /* The playhead shows only while the music plays. */

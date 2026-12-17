@@ -62,19 +62,20 @@ export type TempoHeading = (typeof TEMPO_HEADINGS)[number]
 
 /**
  * Words under the staff, with their advance width (em) as the score draws
- * them: Fraunces italic 500 at its smallest optical size, measured in place
- * (getComputedTextLength). The layout flows them after a dynamic
- * ("p dolce") without a DOM to measure in.
+ * them: Fraunces italic 700 (the dynamics' weight, title-intro.css) at its
+ * smallest optical size, measured with getComputedTextLength at 100px with
+ * opsz pinned to 9 (at the score's own 1.5px the advances round). The layout
+ * flows them after a dynamic ("p dolce") without a DOM to measure in.
  */
 const WORD_WIDTH = {
-  "a tempo": 3.55,
-  "accel.": 2.57,
-  cantabile: 4.23,
-  dolce: 2.39,
-  leggierissimo: 6.07,
-  leggiero: 3.74,
-  morendo: 4.11,
-  "rit.": 1.41,
+  "a tempo": 3.85,
+  "accel.": 2.77,
+  cantabile: 4.58,
+  dolce: 2.56,
+  leggierissimo: 6.64,
+  leggiero: 4.01,
+  morendo: 4.39,
+  "rit.": 1.61,
 } as const satisfies Record<string, number>
 export type ScoreWord = keyof typeof WORD_WIDTH
 /** The words the written tempo produces (tempoWords); the plan never names them. */
@@ -871,12 +872,20 @@ function octaveSpan(run: OctaveRun, under: readonly Ink[]): OctaveSpan | null {
   }
 }
 
+// The dashes start a small gap past the label: "8va" / "8vb" advance 2.3 in
+// Fraunces italic 700 at 1.3 (measured), and they sit at its x-height, so
+// starting inside the advance struck through the "a".
+const OCTAVE_DASH_X = 2.3 + 0.3
+
 function octaveShapes({ kind, x0, x1, y }: OctaveSpan): Shape[] {
   const up = kind === "8va"
   const shapes = [text("oc", x0, y, 1.3, kind)]
   if (x1 - x0 > 3)
     shapes.push(
-      path("ov", `M${r2(x0 + 2.1)} ${r2(y - 0.4)}H${r2(x1)}v${up ? 0.7 : -0.7}`)
+      path(
+        "ov",
+        `M${r2(x0 + OCTAVE_DASH_X)} ${r2(y - 0.4)}H${r2(x1)}v${up ? 0.7 : -0.7}`
+      )
     )
   return shapes
 }
