@@ -77,6 +77,22 @@
   }
 }
 
+/* Forced colours drop backgrounds and shadows, so a browser tab marked only
+   by its fill would vanish. The selected one keeps an underline instead: a
+   pseudo-element, so selecting a tab never changes its size. Both skins. */
+@media (forced-colors: active) {
+  .env-app [data-env-part="tab"][data-active="true"] {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 3px;
+      inset-block-end: 2px;
+      border-block-end: 3px solid CanvasText;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .window-attention,
   .alarm-halo {

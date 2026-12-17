@@ -102,8 +102,9 @@
     transform: skewX(var(--kf-skew)) rotate(-2deg);
   }
 
-  /* Window title bars: the title becomes a slanted tab, lit when focused. */
-  & [data-env-part="titlebar"] {
+  /* Window title bars: the title becomes a slanted tab, lit when focused.
+     The browser's tab strip shares the slab so it reads as part of the bar. */
+  & :is([data-env-part="titlebar"], [data-env-part="strip"]) {
     border-block-end-color: color-mix(in oklab, var(--qa-hi) 35%, transparent);
     background: color-mix(in oklab, var(--qa-slab) 80%, transparent);
   }
@@ -340,13 +341,31 @@
   & [data-env-part="tab-label"] {
     transform: skewX(calc(var(--kf-skew) * -1));
   }
-  & [data-env-part="tab"][aria-pressed="true"] [data-env-part="tab-label"] {
+  /* Clock tabs mark the selection with aria-pressed + a moving tab-fill; the
+     browser's tabs carry data-active and light the tab itself. */
+  &
+    [data-env-part="tab"]:is([aria-pressed="true"], [data-active="true"])
+    [data-env-part="tab-label"] {
     color: var(--qa-slab);
   }
-  & [data-env-part="tab-fill"] {
+  & :is([data-env-part="tab-fill"], [data-env-part="tab"][data-active="true"]) {
     border-radius: 0;
     background: var(--qa-hi);
     box-shadow: 3px 3px 0 var(--qa-gold);
+  }
+  /* Idle browser tabs: plain muted text is 4.4:1 on the strip's slab in the
+     light theme; the glass ink clears AA in every theme. */
+  & [data-env-part="strip"] [data-env-part="tab"] {
+    color: var(--glass-muted-foreground);
+  }
+  /* A browser tab holds two buttons (open, close); the ring goes around the
+     whole slanted tab instead of an upright box inside it. */
+  & [data-env-part="tab"]:has(> :focus-visible) {
+    outline: 3px solid var(--qa-hi);
+    outline-offset: 2px;
+    & > :focus-visible {
+      outline: none;
+    }
   }
   /* The big digits: the lock clock's leaning poster type. */
   & [data-env-part="big-clock"] {
@@ -666,11 +685,13 @@
     &:hover {
       border-color: color-mix(in oklab, var(--qa-hi) 45%, transparent);
     }
-    &[aria-pressed="true"] {
-      color: var(--qa-slab);
-      background: var(--qa-hi);
-      box-shadow: 2px 2px 0 var(--qa-gold);
-    }
+  }
+  /* Pressed toggles: the notes tools and any key with aria-pressed (the
+     browser's bookmark star, the login screen's show-password key). */
+  & :is([data-env-part="tool"], [data-env-part~="key"])[aria-pressed="true"] {
+    color: var(--qa-slab);
+    background: var(--qa-hi);
+    box-shadow: 2px 2px 0 var(--qa-gold);
   }
   & [data-env-part="tool-sep"] {
     inline-size: 2px;

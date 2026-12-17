@@ -76,6 +76,15 @@ function makeTab(url: string): Tab {
   return { history: [url], id: crypto.randomUUID(), index: 0, nonce: 0 }
 }
 
+// One address-combobox row. `kind` picks the icon: only bookmarks get the star.
+type AddressOption = {
+  key: string
+  kind: "go" | "suggestion" | "bookmark"
+  label: string
+  sublabel: string
+  url: string
+}
+
 const TOOLBAR_BUTTON =
   "rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-40"
 
@@ -128,7 +137,7 @@ export function BrowserWindow({
       { label: "Wikipedia", url: "https://en.wikipedia.org" },
       { label: "example.com", url: "https://example.com" },
       {
-        label: "First website (CERN)",
+        label: translate("environment.browser.firstWebsite"),
         url: "https://info.cern.ch/hypertext/WWW/TheProject.html",
       },
     ],
@@ -218,34 +227,42 @@ export function BrowserWindow({
     label.toLowerCase().includes(needle) ||
     target.toLowerCase().includes(needle)
 
-  type Option = { key: string; label: string; sublabel: string; url: string }
-  const options: Option[] = [
+  const options: AddressOption[] = [
     ...(typing && address.trim() !== ""
       ? [
           {
             key: "go",
+            kind: "go",
             label: address.trim(),
             sublabel: translate("environment.browser.address"),
             url: address,
-          },
+          } satisfies AddressOption,
         ]
       : []),
     ...suggestions
       .filter((s) => match(s.label, s.url))
-      .map((s) => ({
-        key: `s:${s.url}`,
-        label: s.label,
-        sublabel: translate("environment.browser.suggestions"),
-        url: s.url,
-      })),
+      .map(
+        (s) =>
+          ({
+            key: `s:${s.url}`,
+            kind: "suggestion",
+            label: s.label,
+            sublabel: translate("environment.browser.suggestions"),
+            url: s.url,
+          }) satisfies AddressOption
+      ),
     ...bookmarks
       .filter((b) => match(hostOf(b), b))
-      .map((b) => ({
-        key: `b:${b}`,
-        label: hostOf(b),
-        sublabel: translate("environment.browser.bookmarks"),
-        url: b,
-      })),
+      .map(
+        (b) =>
+          ({
+            key: `b:${b}`,
+            kind: "bookmark",
+            label: hostOf(b),
+            sublabel: translate("environment.browser.bookmarks"),
+            url: b,
+          }) satisfies AddressOption
+      ),
   ]
   const boundedHighlight = Math.min(highlight, Math.max(0, options.length - 1))
 
@@ -255,9 +272,12 @@ export function BrowserWindow({
   }
 
   return (
-    <div className="env-app bg-background text-foreground flex h-full w-full flex-col">
+    <div className="env-app bg-background text-foreground @container flex h-full w-full flex-col">
       {/* Tab strip */}
-      <div className="border-border bg-card flex items-center gap-1 overflow-x-auto border-b px-2 py-1">
+      <div
+        className="border-border bg-card flex items-center gap-1 overflow-x-auto border-b px-2 py-1"
+        data-env-part="strip"
+      >
         {tabs.map((t) => {
           const tabUrl = t.history[t.index] ?? FALLBACK_URL
           const active = t.id === activeId
@@ -269,10 +289,14 @@ export function BrowserWindow({
                   ? "bg-accent text-accent-foreground"
                   : "text-muted-foreground hover:bg-accent/50"
               )}
+              data-active={active}
+              data-env-part="tab"
               key={t.id}
             >
               <button
+                aria-current={active}
                 className="flex items-center gap-1.5"
+                data-env-part="tab-label"
                 onClick={() => switchTab(t.id)}
                 type="button"
               >
@@ -282,7 +306,13 @@ export function BrowserWindow({
               {tabs.length > 1 ? (
                 <button
                   aria-label={translate("environment.browser.closeTab")}
-                  className="hover:bg-background/60 rounded p-0.5 opacity-0 transition-opacity group-hover:opacity-100"
+                  className={cn(
+                    "hover:bg-background/60 rounded p-0.5 transition-opacity",
+                    active
+                      ? "opacity-100"
+                      : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                  )}
+                  data-env-part="tab-label"
                   onClick={() => closeTab(t.id)}
                   type="button"
                 >
@@ -295,6 +325,7 @@ export function BrowserWindow({
         <button
           aria-label={translate("environment.browser.newTab")}
           className={cn(TOOLBAR_BUTTON, "shrink-0")}
+          data-env-part="key"
           onClick={newTab}
           type="button"
         >
@@ -308,6 +339,7 @@ export function BrowserWindow({
           <button
             aria-label={translate("environment.browser.back")}
             className={TOOLBAR_BUTTON}
+            data-env-part="key"
             disabled={!canBack}
             onClick={() => step(-1)}
             type="button"
@@ -317,6 +349,7 @@ export function BrowserWindow({
           <button
             aria-label={translate("environment.browser.forward")}
             className={TOOLBAR_BUTTON}
+            data-env-part="key"
             disabled={!canForward}
             onClick={() => step(1)}
             type="button"
@@ -326,6 +359,7 @@ export function BrowserWindow({
           <button
             aria-label={translate("environment.browser.reload")}
             className={TOOLBAR_BUTTON}
+            data-env-part="key"
             onClick={reload}
             type="button"
           >
@@ -353,6 +387,7 @@ export function BrowserWindow({
               aria-expanded={comboOpen}
               aria-label={translate("environment.browser.address")}
               className="border-border bg-muted text-foreground focus-visible:ring-ring w-full truncate rounded-full border px-3 py-1.5 text-sm outline-none focus-visible:ring-2"
+              data-env-part="field"
               onBlur={() => setComboOpen(false)}
               onChange={(event) => {
                 setAddress(event.target.value)
@@ -384,6 +419,7 @@ export function BrowserWindow({
           {comboOpen && options.length > 0 ? (
             <div
               className="border-border bg-popover text-popover-foreground absolute top-full right-0 left-0 z-10 mt-1 max-h-72 overflow-y-auto rounded-xl border p-1 shadow-lg"
+              data-env-surface="popover"
               id={listboxId}
               role="listbox"
             >
@@ -394,6 +430,8 @@ export function BrowserWindow({
                     "flex cursor-(--cursor-pointer) items-center gap-2 rounded-lg px-2 py-1.5 text-sm",
                     i === boundedHighlight && "bg-accent text-accent-foreground"
                   )}
+                  data-env-part="result"
+                  data-selected={i === boundedHighlight}
                   id={`${listboxId}-${i}`}
                   key={option.key}
                   onMouseDown={(event) => {
@@ -405,13 +443,21 @@ export function BrowserWindow({
                   role="option"
                   tabIndex={-1}
                 >
-                  {option.key === "go" ? (
-                    <Globe aria-hidden className="size-3.5 shrink-0" />
+                  {option.kind === "bookmark" ? (
+                    <Star
+                      aria-hidden
+                      className="size-3.5 shrink-0 text-(--qa-gold-ink)"
+                    />
                   ) : (
-                    <Star aria-hidden className="size-3.5 shrink-0" />
+                    <Globe aria-hidden className="size-3.5 shrink-0" />
                   )}
                   <span className="truncate">{option.label}</span>
-                  <span className="text-muted-foreground ml-auto shrink-0 text-xs">
+                  {/* Visually hidden in narrow windows (the icon tells the
+                      rows apart), still part of the option's accessible name. */}
+                  <span
+                    className="text-muted-foreground ml-auto shrink-0 text-xs @max-[600px]:sr-only"
+                    data-env-part="group"
+                  >
                     {option.sublabel}
                   </span>
                 </div>
@@ -425,8 +471,9 @@ export function BrowserWindow({
           aria-pressed={isBookmarked}
           className={cn(
             TOOLBAR_BUTTON,
-            isBookmarked ? "text-yellow-500" : "hover:text-yellow-500"
+            isBookmarked ? "text-(--qa-gold-ink)" : "hover:text-(--qa-gold-ink)"
           )}
+          data-env-part="key"
           onClick={toggleBookmark}
           type="button"
         >
@@ -442,6 +489,7 @@ export function BrowserWindow({
           {bookmarks.map((bm) => (
             <button
               className="text-muted-foreground hover:bg-accent hover:text-accent-foreground flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs transition-colors"
+              data-env-part="chip"
               key={bm}
               onClick={() => navigate(bm)}
               title={bm}
@@ -449,7 +497,7 @@ export function BrowserWindow({
             >
               <Star
                 aria-hidden
-                className="size-3 fill-current text-yellow-500"
+                className="size-3 fill-current text-(--qa-gold-ink)"
               />
               <span className="max-w-32 truncate">{hostOf(bm)}</span>
             </button>

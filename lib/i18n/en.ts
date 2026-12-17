@@ -426,6 +426,7 @@ const en = {
       bookmark: "Bookmark",
       bookmarks: "Bookmarks",
       closeTab: "Close tab",
+      firstWebsite: "First website (CERN)",
       forward: "Forward",
       newTab: "New tab",
       reload: "Reload",

@@ -424,6 +424,7 @@ const ja = {
       bookmark: "ブックマーク",
       bookmarks: "ブックマーク一覧",
       closeTab: "タブを閉じる",
+      firstWebsite: "世界初のウェブサイト（CERN）",
       forward: "進む",
       newTab: "新しいタブ",
       reload: "再読み込み",
