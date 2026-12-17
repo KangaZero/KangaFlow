@@ -14,6 +14,24 @@
    viewport. Motion is opt-in at the end of the file, gated on the site's
    RESOLVED preference (no global override). */
 
+/* No page scrollbar beside the title screen: the site behind it is hidden, so
+   the root bar only showed as a stray strip. Keyed on [open], not :modal, so
+   it holds for the server-rendered paint too and lifts when the dialog
+   closes. Only the bar: scroll containment is the dialog's own
+   overscroll-behavior (modern-web-guidance:
+   prevent-page-scroll-under-modal-dialog), never overflow on the root. */
+:root:has(.title-intro[open]) {
+  scrollbar-width: none;
+
+  /* Safari < 18.2 has no scrollbar-width (same fallback as the scrollbar-none
+     utility in app/globals.css). */
+  @supports not (scrollbar-width: none) {
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+}
+
 .title-intro {
   /* The title cascade counts in bars of the waltz (3 beats); on the menu
      screen a bar is compressed to 0.14 s, so the whole cascade takes ~1 s. */
