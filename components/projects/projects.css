@@ -142,7 +142,7 @@
   color: white;
   background: oklch(0.16 0.02 260);
   box-shadow: 5px 5px 0 var(--tc-gold);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transform: skewX(-12deg);
   transition:
     translate 0.2s cubic-bezier(0.3, 1.6, 0.5, 1),
@@ -511,10 +511,10 @@
   user-select: none;
 }
 .tc-zone[data-phase="done"] .tc-face {
-  cursor: grab;
+  cursor: var(--cursor-grab);
 }
 .tc-zone[data-phase="done"] .tc-inner {
-  cursor: auto;
+  cursor: var(--cursor-auto);
 }
 
 /* An <article> keeps a real 3D context (a <button>'s anonymous box would
@@ -607,7 +607,7 @@
   outline: none;
 }
 .tc-zone[data-phase="done"] .tc-hit {
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 /* ── Front ─────────────────────────────────────────────────────────────── */
@@ -1104,7 +1104,7 @@
   color: white;
   font: italic 800 4cqi / 1 var(--font-mono);
   background: var(--tc2);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transform: skewX(-12deg);
   transition: translate 0.2s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
@@ -1187,7 +1187,7 @@
   text-align: start;
   background: oklch(0.16 0.02 260);
   box-shadow: 1.4cqi 1.4cqi 0 var(--tc2);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transform: skewX(-10deg);
   transition:
     transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1),
@@ -1479,7 +1479,7 @@
   margin: 10px auto 2px;
   border-radius: 99px;
   background: rgb(255 255 255 / 0.25);
-  cursor: grab;
+  cursor: var(--cursor-grab);
   touch-action: none;
 }
 .md-close {
@@ -1492,7 +1492,7 @@
   color: white;
   font: italic 800 12px var(--font-mono);
   background: var(--tc2);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transform: skewX(-12deg);
 }
 .md-body {
@@ -1504,7 +1504,7 @@
   padding: 6px 22px 22px;
 }
 .md-grab {
-  cursor: grab;
+  cursor: var(--cursor-grab);
   touch-action: none;
 }
 .md-kicker {
@@ -1566,7 +1566,7 @@
   color: white;
   font: italic 800 13px var(--font-mono);
   background: rgb(255 255 255 / 0.08);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transform: skewX(-10deg);
   transition:
     background 0.15s,
@@ -1596,7 +1596,7 @@
   text-align: start;
   background: oklch(0.24 0.008 250);
   box-shadow: 4px 4px 0 var(--tc2);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transform: skewX(-10deg);
   transition:
     translate 0.2s cubic-bezier(0.3, 1.6, 0.5, 1),

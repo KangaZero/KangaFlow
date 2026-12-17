@@ -100,7 +100,7 @@ export function AchievementSlab({
           ? translate("achievements.locked")
           : translate("achievements.unlocked")
       }`}
-      className={cn(shared.className, "cursor-pointer")}
+      className={cn(shared.className, "cursor-(--cursor-pointer)")}
       onClick={onInspect}
       type="button"
     >

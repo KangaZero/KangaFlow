@@ -21,7 +21,7 @@ import { GlitchError } from "@/components/settings/glitch-error"
 import { SettingsTitle } from "@/components/settings/settings-title"
 import { StorageWarning } from "@/components/storage-warning"
 import { EscCloseLabel } from "@/components/ui/esc-close-label"
-import { ANIMATION_PREFS } from "@/lib/globalStates"
+import { ANIMATION_PREFS, CURSOR_PREFS } from "@/lib/globalStates"
 import { LOCALES } from "@/lib/i18n"
 import { isReducedMotion } from "@/lib/isReducedMotion"
 import {
@@ -113,6 +113,8 @@ export function SettingsDialog() {
     setShowChromeInEnvironment,
     animationPref,
     setAnimationPref,
+    cursorPref,
+    setCursorPref,
     vimMode,
     setVimMode,
     soundEffects,
@@ -236,6 +238,20 @@ export function SettingsDialog() {
                   ? translate("settings.animationSystem")
                   : onOff(pref === "on"),
               selected: animationPref === pref,
+            })),
+          },
+          {
+            id: "cursor",
+            kind: "choice",
+            label: translate("settings.cursor"),
+            options: CURSOR_PREFS.map((pref) => ({
+              choose: () => setCursorPref(pref),
+              key: pref,
+              label:
+                pref === "system"
+                  ? translate("settings.animationSystem")
+                  : translate("settings.cursorCustom"),
+              selected: cursorPref === pref,
             })),
           },
           {

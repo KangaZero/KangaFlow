@@ -636,7 +636,7 @@ export function NoctaliaSettings(props: {
           {/* Overlay — click anywhere outside the panel to dismiss. */}
           <button
             aria-label={translate("environment.settings.close")}
-            className="bg-background/40 fixed inset-0 cursor-default"
+            className="bg-background/40 fixed inset-0 cursor-(--cursor-default)"
             onClick={onClose}
             type="button"
           />
@@ -1222,7 +1222,7 @@ export function NoctaliaSettings(props: {
                                 "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-[background-color,transform]",
                                 isOpen
                                   ? "bg-foreground/[0.08] hover:bg-foreground/[0.12] active:scale-[0.97]"
-                                  : "bg-foreground/[0.05] cursor-not-allowed opacity-50"
+                                  : "bg-foreground/[0.05] cursor-(--cursor-not-allowed) opacity-50"
                               )}
                               disabled={!isOpen}
                               onClick={() => {

@@ -1,0 +1,84 @@
+/* [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+   The orb cursor's trail (components/orb-cursor.tsx): a click-through,
+   full-viewport top-layer box. JS moves each part with `translate` only (the
+   compositor-friendly property); colours come from --orb-accent so the trail
+   matches the cursor images, desktop accent included. */
+
+.orb-trail {
+  /* Undo the UA popover box: no border, padding, background or centring. */
+  position: fixed;
+  inset: 0;
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+  contain: strict;
+
+  /* No custom cursor in forced colours (lib/cursor), so no decoration either. */
+  @media (forced-colors: active) {
+    display: none;
+  }
+}
+
+.orb-trail-halo,
+.orb-trail-dot,
+.orb-trail-ripple {
+  --orb-size: 0px;
+  position: absolute;
+  /* Centre the part on its translate point (the pointer is a point, so these
+     are physical offsets, not logical ones). */
+  top: calc(var(--orb-size) / -2);
+  left: calc(var(--orb-size) / -2);
+  width: var(--orb-size);
+  height: var(--orb-size);
+  border-radius: 50%;
+  translate: -200px -200px;
+  will-change: translate;
+}
+
+.orb-trail-halo,
+.orb-trail-dot {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.orb-trail-halo {
+  --orb-size: var(--orb-halo);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--orb-accent) var(--orb-glow), transparent),
+    transparent
+  );
+}
+
+.orb-trail-dot {
+  --orb-size: var(--orb-dot);
+  background: radial-gradient(
+    closest-side,
+    var(--orb-accent),
+    color-mix(in oklab, var(--orb-accent) 30%, transparent) 70%,
+    transparent
+  );
+}
+
+.orb-trail[data-visible="true"] {
+  & .orb-trail-halo {
+    opacity: 1;
+  }
+
+  & .orb-trail-dot {
+    opacity: var(--orb-dot-opacity);
+  }
+}
+
+.orb-trail-ripple {
+  --orb-size: var(--orb-ripple);
+  border: 2px solid var(--orb-accent);
+  opacity: 0;
+}

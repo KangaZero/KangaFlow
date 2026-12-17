@@ -501,7 +501,7 @@ export function NoctaliaLauncher(props: {
         >
           <button
             aria-label={translate("environment.launcher.close")}
-            className="bg-background/40 fixed inset-0 cursor-default"
+            className="bg-background/40 fixed inset-0 cursor-(--cursor-default)"
             onClick={onClose}
             type="button"
           />

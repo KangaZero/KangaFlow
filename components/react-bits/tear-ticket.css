@@ -86,16 +86,16 @@
 
 .tear-ticket__paper--stub {
   background: var(--tt-stub-bg);
-  cursor: grab;
+  cursor: var(--cursor-grab);
   touch-action: none;
 }
 
 .tear-ticket[data-grabbing] .tear-ticket__paper--stub {
-  cursor: grabbing;
+  cursor: var(--cursor-grabbing);
 }
 
 .tear-ticket[data-disabled] .tear-ticket__paper--stub {
-  cursor: default;
+  cursor: var(--cursor-default);
 }
 
 .tear-ticket__art {

@@ -776,6 +776,8 @@ const en = {
     animationSystem: "System",
     capturePrompt: "Press a key combo…  Esc to cancel",
     currentLabel: "Current",
+    cursor: "Cursor",
+    cursorCustom: "Custom",
     description: "Rebind keyboard shortcuts. Changes save automatically.",
     enableVim: "Enable vim keybindings in text inputs",
     errors: {

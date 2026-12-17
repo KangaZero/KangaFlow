@@ -431,7 +431,7 @@ export function DraggableWindow({
             {/* Title bar — drag handle. Quiet tile chrome: icon, left-aligned
                 small title, close; the title brightens when the window is active. */}
             <div
-              className="flex h-8 shrink-0 cursor-grab items-center gap-2 pr-1.5 pl-3 select-none active:cursor-grabbing"
+              className="flex h-8 shrink-0 cursor-(--cursor-grab) items-center gap-2 pr-1.5 pl-3 select-none active:cursor-(--cursor-grabbing)"
               data-env-part="titlebar"
               onPointerDown={(e) => {
                 const el = windowRef.current
@@ -482,7 +482,7 @@ export function DraggableWindow({
             {/* Resize handle — bottom-right corner, uses pointer capture */}
             <div
               aria-hidden
-              className="absolute right-0 bottom-0 size-5 cursor-se-resize touch-none"
+              className="absolute right-0 bottom-0 size-5 cursor-(--cursor-se-resize) touch-none"
               onPointerDown={(e) => {
                 e.stopPropagation()
                 e.currentTarget.setPointerCapture(e.pointerId)

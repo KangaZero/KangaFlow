@@ -19,7 +19,7 @@ import { Z_LAYERS } from "@/lib/z-order"
 import { useLocale } from "@/providers/locale-provider"
 
 const CONTROL =
-  "border-border bg-card/85 text-foreground hover:border-tooltip-shadow focus-visible:border-tooltip-shadow absolute z-10 grid size-10 cursor-pointer place-items-center rounded-full border outline-none transition-[border-color,scale] hover:scale-105 disabled:invisible"
+  "border-border bg-card/85 text-foreground hover:border-tooltip-shadow focus-visible:border-tooltip-shadow absolute z-10 grid size-10 cursor-(--cursor-pointer) place-items-center rounded-full border outline-none transition-[border-color,scale] hover:scale-105 disabled:invisible"
 
 /**
  * Fullscreen screenshot viewer. The image shares a Motion `layoutId` with the

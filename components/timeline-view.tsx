@@ -261,7 +261,7 @@ function TimelineEntry({
         <button
           aria-haspopup="dialog"
           aria-label={`${translate("timeline.viewer.expand")}: ${portfolio.name}`}
-          className="group focus-visible:outline-tooltip-shadow relative block w-full cursor-zoom-in rounded-[4px] focus-visible:outline-3 focus-visible:outline-offset-4"
+          className="group focus-visible:outline-tooltip-shadow relative block w-full cursor-(--cursor-zoom-in) rounded-[4px] focus-visible:outline-3 focus-visible:outline-offset-4"
           onClick={() => onOpen(index)}
           ref={thumbnailRef}
           type="button"

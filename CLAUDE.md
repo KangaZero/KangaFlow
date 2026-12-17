@@ -126,6 +126,11 @@ run the `modern-web-guidance` skill (search → retrieve) and follow it.
   **Motion** (not GSAP) for bespoke animation. shadcn primitives otherwise.
 - Loading: shadcn `Skeleton` for content-shaped placeholders (weather box);
   animate-ui spinner only for generic Suspense fallbacks.
+- **Cursor:** never a bare keyword. Write `cursor: var(--cursor-<kw>)` /
+  `cursor-(--cursor-<kw>)`; `globals.css` defines each token as its keyword
+  (the System setting) and the orb cursor (`components/orb-cursor.tsx`,
+  images from `lib/cursor.ts`) redefines them. `lib/cursor-usage.test.ts`
+  fails on a bare keyword, an unknown token or a missing definition.
 - Rarity/theme/status colours → CSS custom-property tokens in `globals.css`,
   never inline hex (and no inline `style` colour when a `data-*` attribute +
   CSS can carry the state).

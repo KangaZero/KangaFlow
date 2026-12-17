@@ -25,11 +25,11 @@
   border-radius: 0.75rem;
   background: none;
   color: inherit;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   text-align: start;
 }
 .acc[data-locked] {
-  cursor: default;
+  cursor: var(--cursor-default);
 }
 .acc:focus-visible {
   outline: 2px solid var(--qa-hi);
@@ -522,7 +522,7 @@
   box-shadow: inset 0 0 0 1px
     color-mix(in oklab, var(--qa-ink) 14%, transparent);
   color: color-mix(in oklab, var(--qa-ink) 45%, transparent);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 .acl-tile[data-state="owned"] {
   background: linear-gradient(
@@ -553,7 +553,7 @@
   box-shadow:
     0 0 0 2px var(--rc),
     0 0 18px 0 var(--rc);
-  cursor: progress;
+  cursor: var(--cursor-progress);
 }
 .acl-tile-rays {
   position: absolute;

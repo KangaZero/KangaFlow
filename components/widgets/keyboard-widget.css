@@ -74,16 +74,16 @@
   height: 26px;
   border-radius: 8px;
   color: var(--muted-foreground);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transition:
     background-color 0.15s,
     color 0.15s;
 }
 .osk-grip {
-  cursor: grab;
+  cursor: var(--cursor-grab);
 }
 .osk-grip:active {
-  cursor: grabbing;
+  cursor: var(--cursor-grabbing);
 }
 .osk-icon-btn:hover,
 .osk-grip:hover {
@@ -124,7 +124,7 @@
   font-size: 10.5px;
   white-space: nowrap;
   color: var(--muted-foreground);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 .osk-tab[aria-pressed="true"] {
   background: var(--primary);
@@ -137,7 +137,7 @@
   font-size: 10.5px;
   white-space: nowrap;
   color: var(--muted-foreground);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 .osk-toggle[aria-pressed="true"] {
   border-color: var(--primary);
@@ -154,7 +154,7 @@
   border: 1px solid color-mix(in oklab, var(--foreground) 14%, transparent);
   border-radius: 999px;
   padding: 2px 8px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 .osk-board-select:hover {
   background: color-mix(in oklab, var(--foreground) 10%, transparent);
@@ -278,7 +278,7 @@
   width: 64px;
   height: 14px;
   border-radius: 99px;
-  cursor: grab;
+  cursor: var(--cursor-grab);
 }
 .osk-half-grip::before {
   content: "";
@@ -314,7 +314,7 @@
     color-mix(in oklab, var(--foreground) 16%, transparent);
   font: 500 calc(var(--u) * 0.32) / 1 var(--font-mono);
   color: var(--foreground);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
   transition:
@@ -340,13 +340,13 @@
   color: var(--muted-foreground);
   background: color-mix(in oklab, var(--card) 55%, transparent);
   box-shadow: none;
-  cursor: not-allowed;
+  cursor: var(--cursor-not-allowed);
 }
 /* Unbound (KC_NO): a blank cap. */
 .osk-key[data-kind="none"] {
   background: color-mix(in oklab, var(--card) 40%, transparent);
   box-shadow: none;
-  cursor: default;
+  cursor: var(--cursor-default);
 }
 .osk-key:is([data-kind="inert"], [data-kind="none"]):hover {
   background: color-mix(in oklab, var(--card) 55%, transparent);

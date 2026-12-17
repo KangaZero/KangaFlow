@@ -194,7 +194,7 @@ export function NotificationCenter({
                         <div
                           className={cn(
                             "flex flex-1 items-start gap-2.5 text-left",
-                            clickable && "cursor-pointer"
+                            clickable && "cursor-(--cursor-pointer)"
                           )}
                           onClick={
                             clickable

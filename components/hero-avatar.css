@@ -12,7 +12,7 @@
   display: block;
   width: 180px;
   height: 220px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   border-radius: 12px;
   outline: none;
 }

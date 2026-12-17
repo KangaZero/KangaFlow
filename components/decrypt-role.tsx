@@ -69,7 +69,7 @@ export function DecryptRole() {
     <>
       <button
         aria-pressed={pinned}
-        className="focus-visible:ring-ring cursor-pointer rounded-sm focus-visible:ring-2 focus-visible:outline-none"
+        className="focus-visible:ring-ring cursor-(--cursor-pointer) rounded-sm focus-visible:ring-2 focus-visible:outline-none"
         onClick={togglePinned}
         onPointerEnter={handlePointerEnter}
         onPointerLeave={handlePointerLeave}

@@ -34,7 +34,7 @@
   color-scheme: light;
   color: var(--intro-ink);
   background: var(--intro-slab);
-  cursor: default;
+  cursor: var(--cursor-default);
 
   &:modal {
     overscroll-behavior: contain;
@@ -536,7 +536,7 @@
     text-transform: uppercase;
     color: color-mix(in oklab, var(--intro-ink) 70%, transparent);
     background: none;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     transform: skewX(-12deg) translateX(calc(var(--n) * 10px));
   }
 
@@ -617,7 +617,7 @@
     color: var(--intro-ink);
     /* Near-opaque, like the deck: the keycaps sit over the figure's glow. */
     background: color-mix(in oklab, var(--intro-slab) 90%, transparent);
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
     transform: skewX(var(--kf-skew));
   }
 
@@ -784,7 +784,7 @@
   border-radius: 0;
   color: var(--intro-ink);
   background: transparent;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transform: skewX(var(--kf-skew));
 
   & > svg {
@@ -860,7 +860,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 
   &::-webkit-slider-runnable-track {
     block-size: var(--track);
@@ -994,7 +994,7 @@
     text-align: start;
     color: inherit;
     background: none;
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
   }
 
   @media (hover: hover) {

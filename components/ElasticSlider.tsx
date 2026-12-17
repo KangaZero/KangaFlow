@@ -149,7 +149,7 @@ const Slider: React.FC<SliderProps> = ({
          </motion.div>
         */}
         <div
-          className="relative flex w-full max-w-xs grow cursor-grab touch-none items-center py-4 select-none"
+          className="relative flex w-full max-w-xs grow cursor-(--cursor-grab) touch-none items-center py-4 select-none"
           onLostPointerCapture={handlePointerUp}
           onPointerCancel={handlePointerUp}
           onPointerDown={handlePointerDown}

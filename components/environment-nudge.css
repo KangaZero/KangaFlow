@@ -147,7 +147,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .env-nudge-actions {
@@ -193,7 +193,7 @@
   font: 600 0.6875rem / 1.2 var(--font-mono);
   text-decoration: underline dotted;
   text-underline-offset: 3px;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 /* ── The cat: a 2× oneko sprite drawn as a shadow (filter: brightness(0)).
@@ -217,7 +217,7 @@
   filter: brightness(0);
   translate: var(--drag-x, 0px) var(--drag-y, 0px);
   scale: var(--cat-scale, 1);
-  cursor: grab;
+  cursor: var(--cursor-grab);
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
@@ -237,7 +237,7 @@
 }
 
 .env-nudge[data-phase="drag"] .env-nudge-cat {
-  cursor: grabbing;
+  cursor: var(--cursor-grabbing);
 }
 
 /* Tap-to-place: the cat is held; the next tap anywhere puts it there. The
@@ -250,7 +250,7 @@
 .env-nudge-place {
   position: fixed;
   inset: 0;
-  cursor: crosshair;
+  cursor: var(--cursor-crosshair);
 }
 
 /* ── Bubble side (bubbleSide in lib/environment-nudge): it opens toward the

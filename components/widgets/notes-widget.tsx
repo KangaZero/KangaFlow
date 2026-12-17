@@ -102,7 +102,7 @@ export function NotesWidget(): React.JSX.Element {
       <motion.div
         animate={{ opacity: 1, scale: 1 }}
         className={cn(
-          "group border-border/60 mb-2 cursor-pointer rounded-xl border p-3 text-sm transition-shadow hover:shadow-[0_8px_18px_-10px_rgba(0,0,0,0.45)]",
+          "group border-border/60 mb-2 cursor-(--cursor-pointer) rounded-xl border p-3 text-sm transition-shadow hover:shadow-[0_8px_18px_-10px_rgba(0,0,0,0.45)]",
           colors.bg,
           openIds.includes(note.id) && "ring-ring ring-1"
         )}

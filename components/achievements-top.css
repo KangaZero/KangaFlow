@@ -192,7 +192,7 @@
   box-shadow:
     3px 3px 0 var(--r),
     var(--qa-edge);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transform: skewX(-12deg);
 }
 .at-chip > * {
@@ -312,7 +312,7 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   background: none;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transition: color 0.2s;
 }
 .at-sort-option:hover {
@@ -352,7 +352,7 @@
   font: italic 800 12px var(--font-mono);
   text-transform: uppercase;
   background: var(--primary);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transform: skewX(-12deg);
 }
 .at-layout > * {

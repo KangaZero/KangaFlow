@@ -307,7 +307,7 @@ const MacOSDock: React.FC<MacOSDockProps> = ({
 
           return (
             <div
-              className="absolute flex cursor-pointer flex-col items-center justify-end"
+              className="absolute flex cursor-(--cursor-pointer) flex-col items-center justify-end"
               key={app.id}
               onClick={() => handleAppClick(app.id, index)}
               onKeyDown={(e) => {

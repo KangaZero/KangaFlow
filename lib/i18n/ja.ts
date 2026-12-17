@@ -779,6 +779,8 @@ const ja = {
     animationSystem: "システム",
     capturePrompt: "新しいキーを押してください…　Esc で取消",
     currentLabel: "現在",
+    cursor: "カーソル",
+    cursorCustom: "カスタム",
     description: "ショートカットを再設定できます。変更は自動保存されます。",
     enableVim: "テキスト入力で vim キーバインドを有効化",
     errors: {

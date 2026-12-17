@@ -38,8 +38,11 @@ import {
   ANIMATION_PREFS,
   type AnimationPref,
   type AppPath,
+  type CursorPref,
+  DEFAULT_CURSOR_PREF,
   type GlobalStatesContextValue,
   isAchievementLayout,
+  isCursorPref,
   NOTE_LINE_NUMBER_MODES,
   type NoteLineNumbers,
 } from "@/lib/globalStates"
@@ -82,6 +85,12 @@ function loadSoundEffects(): boolean {
 }
 
 const AMBIENCE_STORAGE_KEY = "kangaflow:ambience"
+const CURSOR_STORAGE_KEY = "kangaflow:cursor"
+
+function loadCursorPref(): CursorPref {
+  const raw = safeLocalStorage.getItem(CURSOR_STORAGE_KEY)
+  return isCursorPref(raw) ? raw : DEFAULT_CURSOR_PREF
+}
 
 function loadAmbience(): boolean {
   return safeLocalStorage.getItem(AMBIENCE_STORAGE_KEY) === "true"
@@ -297,6 +306,7 @@ const DEFAULT_GLOBAL_STATES: GlobalStatesContextValue = {
   achievementLayout: DEFAULT_ACHIEVEMENT_LAYOUT,
   ambience: false,
   animationPref: "system",
+  cursorPref: DEFAULT_CURSOR_PREF,
   envSettings: DEFAULT_ENV_SETTINGS,
   globalMatrixOptions: null,
   globalMatrixRunning: false,
@@ -321,6 +331,7 @@ const DEFAULT_GLOBAL_STATES: GlobalStatesContextValue = {
   setAchievementLayout: () => {},
   setAmbience: () => {},
   setAnimationPref: () => {},
+  setCursorPref: () => {},
   setEnvSettings: () => {},
   setGlobalMatrixOptions: () => {},
   setIsAlarmOpen: () => {},
@@ -419,6 +430,7 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
   )
   const [showChromeInEnvironment, setShowChromeInEnvironment] = useState(false)
   const [animationPref, setAnimationPref] = useState<AnimationPref>("system")
+  const [cursorPref, setCursorPref] = useState<CursorPref>(DEFAULT_CURSOR_PREF)
   const [vimMode, setVimMode] = useState(false)
   const [soundEffects, setSoundEffects] = useState(DEFAULT_SOUND_EFFECTS)
   const [ambience, setAmbience] = useState(false)
@@ -437,6 +449,7 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
     setAchievementLayout(loadAchievementLayout())
     setShowChromeInEnvironment(loadEnvChrome())
     setAnimationPref(loadAnimationPref())
+    setCursorPref(loadCursorPref())
     setVimMode(loadVimMode())
     setSoundEffects(loadSoundEffects())
     setAmbience(loadAmbience())
@@ -515,6 +528,10 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
   }, [hydrated, ambience])
 
   useEffect(() => {
+    if (hydrated) safeLocalStorage.setItem(CURSOR_STORAGE_KEY, cursorPref)
+  }, [hydrated, cursorPref])
+
+  useEffect(() => {
     if (hydrated) {
       safeLocalStorage.setItem(ONEKO_ENABLED_STORAGE_KEY, String(onekoEnabled))
     }
@@ -568,6 +585,7 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
       achievementLayout,
       ambience,
       animationPref,
+      cursorPref,
       envSettings,
       globalMatrixOptions,
       globalMatrixRunning: globalMatrixOptions !== null,
@@ -592,6 +610,7 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
       setAchievementLayout,
       setAmbience,
       setAnimationPref,
+      setCursorPref,
       setEnvSettings,
       setGlobalMatrixOptions,
       setIsAlarmOpen,
@@ -628,6 +647,7 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
     [
       animationPref,
       achievementLayout,
+      cursorPref,
       envSettings,
       noteLineNumbers,
       onekoEnabled,

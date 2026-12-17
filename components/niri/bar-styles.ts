@@ -5,4 +5,4 @@
 
 // Every 28px bar icon button: quiet hover, pressed scale, visible focus ring.
 export const BAR_ICON_BUTTON =
-  "text-foreground/80 hover:bg-foreground/8 hover:text-foreground active:bg-foreground/12 focus-visible:ring-primary focus-visible:ring-offset-card relative inline-grid size-7 shrink-0 cursor-pointer place-items-center rounded-lg transition-[background-color,color,transform] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.94] [&_svg]:size-3.5"
+  "text-foreground/80 hover:bg-foreground/8 hover:text-foreground active:bg-foreground/12 focus-visible:ring-primary focus-visible:ring-offset-card relative inline-grid size-7 shrink-0 cursor-(--cursor-pointer) place-items-center rounded-lg transition-[background-color,color,transform] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:scale-[0.94] [&_svg]:size-3.5"

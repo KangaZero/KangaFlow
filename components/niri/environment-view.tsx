@@ -294,7 +294,7 @@ function OverviewTile({
       <button
         aria-current={selected ? "true" : undefined}
         aria-label={label}
-        className="absolute inset-0 z-0 cursor-pointer"
+        className="absolute inset-0 z-0 cursor-(--cursor-pointer)"
         onClick={onEnter}
         tabIndex={selected ? 0 : -1}
         type="button"

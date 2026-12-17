@@ -94,6 +94,11 @@ export type GlobalStatesContextValue = {
   // (the default), "on" forces animations, "off" disables them.
   animationPref: AnimationPref
   setAnimationPref: (pref: AnimationPref) => void
+  // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+  // Cursor (persisted): "custom" draws the theme-coloured orb (lib/cursor),
+  // "system" keeps the OS cursors. Defaults to custom.
+  cursorPref: CursorPref
+  setCursorPref: (pref: CursorPref) => void
   // Whether native inputs get modal vim keybindings (persisted; default off).
   // Read by <VimInput>/useVimInput to arm modal editing on text fields.
   vimMode: boolean
@@ -135,6 +140,14 @@ export type GlobalStatesContextValue = {
 
 export const ANIMATION_PREFS = ["system", "on", "off"] as const
 export type AnimationPref = (typeof ANIMATION_PREFS)[number]
+
+export const CURSOR_PREFS = ["custom", "system"] as const
+export type CursorPref = (typeof CURSOR_PREFS)[number]
+export const DEFAULT_CURSOR_PREF: CursorPref = "custom"
+
+export function isCursorPref(value: unknown): value is CursorPref {
+  return CURSOR_PREFS.some((pref) => pref === value)
+}
 
 // Vim-style line-number gutter modes for the note editor. "absolute" = 1..N,
 // "relative" = distance from the caret line (like :set relativenumber).

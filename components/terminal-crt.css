@@ -47,3 +47,30 @@
     animation: none;
   }
 }
+
+/* [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+   xterm's own stylesheet (injected by react-xtermjs at runtime, after ours)
+   sets bare cursor keywords; route them through the --cursor-* tokens so the
+   terminal follows the orb cursor setting. `.terminal-screen` outranks the
+   injected rules, which would otherwise win on source order. */
+.terminal-screen {
+  & .xterm {
+    cursor: var(--cursor-text);
+  }
+
+  & .xterm .xterm-viewport,
+  & .xterm.enable-mouse-events,
+  & .xterm .xterm-scrollable-element > .scrollbar {
+    cursor: var(--cursor-default);
+  }
+
+  & .xterm.xterm-cursor-pointer,
+  & .xterm .xterm-cursor-pointer,
+  & .xterm .xterm-scrollable-element > .scrollbar > .scra {
+    cursor: var(--cursor-pointer);
+  }
+
+  & .xterm.column-select.focus {
+    cursor: var(--cursor-crosshair);
+  }
+}

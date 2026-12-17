@@ -8,6 +8,7 @@ import { HintOverlay } from "@/components/hint-overlay"
 import { IntroCurtain } from "@/components/intro/intro-curtain"
 import { TitleIntro } from "@/components/intro/title-intro"
 import { Neko } from "@/components/neko"
+import { OrbCursor } from "@/components/orb-cursor"
 import { SettingsDialog } from "@/components/settings-dialog"
 import { SfxSync } from "@/components/sfx-sync"
 import { ShortcutDispatcher } from "@/components/shortcut-dispatcher"
@@ -72,6 +73,7 @@ export default async function LangLayout({
                   <EnvironmentNudge />
                 </IntroCurtain>
                 <TitleIntro />
+                <OrbCursor />
               </AchievementsProvider>
             </NotificationsProvider>
           </ZOrderProvider>

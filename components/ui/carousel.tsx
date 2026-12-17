@@ -69,7 +69,7 @@ function CarouselCard({
 
   return (
     <motion.div
-      className="border-border bg-card text-card-foreground relative flex shrink-0 cursor-grab flex-col items-start justify-between overflow-hidden rounded-xl border active:cursor-grabbing"
+      className="border-border bg-card text-card-foreground relative flex shrink-0 cursor-(--cursor-grab) flex-col items-start justify-between overflow-hidden rounded-xl border active:cursor-(--cursor-grabbing)"
       style={{ rotateY, width: itemWidth }}
       transition={transition}
     >

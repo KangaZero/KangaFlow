@@ -15,7 +15,7 @@
   font-style: italic;
   padding: 6px 14px;
   border: 0;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   color: var(--primary-foreground);
   background: var(--primary);
   transform: skewX(-12deg);

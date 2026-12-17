@@ -446,6 +446,50 @@
 }
 
 /* [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+   Cursor tokens, one per CSS cursor keyword (lib/cursor CURSOR_KEYWORDS; a
+   Vitest guard keeps this list and every `cursor` in the repo in step). Write
+   `cursor: var(--cursor-pointer)` / `cursor-(--cursor-pointer)`, never the bare
+   keyword. These defaults ARE the System setting; Custom (components/orb-cursor)
+   adopts a stylesheet that redefines them as theme-coloured orb images. */
+:root {
+  --cursor-auto: auto;
+  --cursor-default: default;
+  --cursor-context-menu: context-menu;
+  --cursor-help: help;
+  --cursor-pointer: pointer;
+  --cursor-progress: progress;
+  --cursor-wait: wait;
+  --cursor-cell: cell;
+  --cursor-crosshair: crosshair;
+  --cursor-text: text;
+  --cursor-vertical-text: vertical-text;
+  --cursor-alias: alias;
+  --cursor-copy: copy;
+  --cursor-move: move;
+  --cursor-no-drop: no-drop;
+  --cursor-not-allowed: not-allowed;
+  --cursor-grab: grab;
+  --cursor-grabbing: grabbing;
+  --cursor-all-scroll: all-scroll;
+  --cursor-col-resize: col-resize;
+  --cursor-row-resize: row-resize;
+  --cursor-n-resize: n-resize;
+  --cursor-e-resize: e-resize;
+  --cursor-s-resize: s-resize;
+  --cursor-w-resize: w-resize;
+  --cursor-ne-resize: ne-resize;
+  --cursor-nw-resize: nw-resize;
+  --cursor-se-resize: se-resize;
+  --cursor-sw-resize: sw-resize;
+  --cursor-ew-resize: ew-resize;
+  --cursor-ns-resize: ns-resize;
+  --cursor-nesw-resize: nesw-resize;
+  --cursor-nwse-resize: nwse-resize;
+  --cursor-zoom-in: zoom-in;
+  --cursor-zoom-out: zoom-out;
+}
+
+/* [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
    Quest-log slab tokens (--qa-*), shared by About → Work/Education
    (components/about/about-sections.css) and the achievements top section
    (components/achievements-top.css). Light: a pale mint slab with dark ink and
@@ -543,13 +587,35 @@
     @apply bg-background text-foreground;
   }
 
+  /* The page default plus the elements whose cursor the UA picks itself
+     (links, editable text): with a custom image on <html> they would
+     otherwise inherit the arrow orb. */
+  a:any-link,
   button:not(:disabled),
   [role="button"]:not(:disabled) {
-    cursor: pointer;
+    cursor: var(--cursor-pointer);
+  }
+
+  input:not(
+    [type="button" i],
+    [type="checkbox" i],
+    [type="color" i],
+    [type="file" i],
+    [type="hidden" i],
+    [type="image" i],
+    [type="radio" i],
+    [type="range" i],
+    [type="reset" i],
+    [type="submit" i]
+  ),
+  textarea,
+  [contenteditable]:not([contenteditable="false" i]) {
+    cursor: var(--cursor-text);
   }
 
   html {
     @apply font-mono;
+    cursor: var(--cursor-auto);
   }
 }
 

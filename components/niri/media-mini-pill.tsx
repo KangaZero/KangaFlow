@@ -47,7 +47,7 @@ const RING_LENGTH = 2 * Math.PI * RING_RADIUS
 
 // Transport button: 24px hit target, quiet hover, pressed scale, focus ring.
 const TRANSPORT =
-  "text-foreground/85 hover:bg-foreground/9 hover:text-foreground focus-visible:ring-primary inline-grid size-6 shrink-0 cursor-pointer place-items-center rounded-[7px] transition-[background-color,color,transform] duration-150 outline-none focus-visible:ring-2 active:scale-90 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-3"
+  "text-foreground/85 hover:bg-foreground/9 hover:text-foreground focus-visible:ring-primary inline-grid size-6 shrink-0 cursor-(--cursor-pointer) place-items-center rounded-[7px] transition-[background-color,color,transform] duration-150 outline-none focus-visible:ring-2 active:scale-90 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-3"
 
 export function MediaMiniPill({
   barPosition,
