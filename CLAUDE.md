@@ -40,6 +40,9 @@ run the `modern-web-guidance` skill (search → retrieve) and follow it.
   site's `animationPref` + OS setting), never a global 0.01ms override.
 - `color-mix()` with a neutral (white/black/transparent/greys) uses
   `in oklab`, never `in oklch` (Chromium powerless-hue bug tints it red).
+  It bites even with `oklch()` tokens: the build rewrites them as `lab()`,
+  and Chromium gives any converted colour with chroma < 0.02 hue `none`,
+  painted as 0° (crbug 565837690). The slabs went pink/red this way.
 - Modern React 19 / TS too: `useEffectEvent` for effect callbacks that must
   read fresh props without re-running the effect, `use()` for context,
   `<ViewTransition>`, `as const satisfies`.

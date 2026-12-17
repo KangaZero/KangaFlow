@@ -52,7 +52,7 @@
   margin-left: 2px;
   border-radius: 50%;
   background: var(--tooltip-shadow);
-  box-shadow: 2px 2px 0 color-mix(in oklch, var(--tooltip) 45%, black);
+  box-shadow: 2px 2px 0 color-mix(in oklab, var(--tooltip) 45%, black);
   color: var(--tooltip);
   font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
   font-size: 0.7rem;
@@ -70,7 +70,7 @@
   background: linear-gradient(
     135deg,
     transparent 50%,
-    color-mix(in oklch, var(--tooltip-foreground) 70%, transparent) 50%
+    color-mix(in oklab, var(--tooltip-foreground) 70%, transparent) 50%
   );
   content: "";
 }
@@ -96,7 +96,7 @@
   margin: 0;
   padding: 6px 6px 20px;
   background: var(--background);
-  box-shadow: 4px 4px 0 color-mix(in oklch, black 50%, transparent);
+  box-shadow: 4px 4px 0 color-mix(in oklab, black 50%, transparent);
   rotate: 1.6deg;
 }
 
@@ -106,7 +106,7 @@
   top: -7px;
   width: 52px;
   height: 16px;
-  background: color-mix(in oklch, var(--tooltip-shadow) 55%, transparent);
+  background: color-mix(in oklab, var(--tooltip-shadow) 55%, transparent);
   content: "";
 }
 
@@ -136,7 +136,7 @@
   margin: 12px 0 0;
   padding: 3px 7px;
   border-left: 4px solid var(--tooltip-shadow);
-  background: color-mix(in oklch, var(--tooltip) 45%, black);
+  background: color-mix(in oklab, var(--tooltip) 45%, black);
   font-size: 0.7rem;
   font-variant-numeric: tabular-nums;
   font-weight: 700;

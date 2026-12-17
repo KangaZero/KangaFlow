@@ -105,7 +105,7 @@
   cursor: pointer;
 }
 .qa-trigger:hover {
-  background: color-mix(in oklch, var(--qc) 16%, transparent);
+  background: color-mix(in oklab, var(--qc) 16%, transparent);
   transform: skewX(-6deg);
 }
 .qa-trigger:focus-visible {
@@ -125,7 +125,7 @@
   color: var(--qa-on-bright);
   font: 900 15px var(--font-mono);
   background: white;
-  box-shadow: 0 0 0 1px color-mix(in oklch, var(--qa-ink) 14%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--qa-ink) 14%, transparent);
 }
 .qa-mark img {
   object-fit: contain;
@@ -149,7 +149,7 @@
 }
 .qa-role {
   margin: 4px 0 0;
-  color: color-mix(in oklch, var(--qa-ink) 72%, transparent);
+  color: color-mix(in oklab, var(--qa-ink) 72%, transparent);
   font: 12px var(--font-mono);
 }
 .qa-pitch {
@@ -182,7 +182,7 @@
   animation: qa-stamp 0.45s 0.9s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
 }
 .qa-count {
-  color: color-mix(in oklch, var(--qa-ink) 60%, transparent);
+  color: color-mix(in oklab, var(--qa-ink) 60%, transparent);
   font: 900 10px var(--font-mono);
   letter-spacing: 0.18em;
   white-space: nowrap;
@@ -201,7 +201,7 @@
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 10px;
-  color: color-mix(in oklch, var(--qa-ink) 90%, transparent);
+  color: color-mix(in oklab, var(--qa-ink) 90%, transparent);
   font-size: 13px;
   line-height: 1.45;
 }
@@ -248,7 +248,7 @@
   width: 56px;
   height: 56px;
   background: white;
-  box-shadow: 0 0 0 1px color-mix(in oklch, var(--qa-ink) 14%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--qa-ink) 14%, transparent);
 }
 .qa-crest img {
   object-fit: contain;
@@ -367,7 +367,7 @@
   background:
     radial-gradient(
       circle at 1px 1px,
-      color-mix(in oklch, var(--primary) 30%, transparent) 1px,
+      color-mix(in oklab, var(--primary) 30%, transparent) 1px,
       transparent 1.5px
     )
     0 0 / 7px 7px,
@@ -453,7 +453,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  background: color-mix(in oklch, var(--card) 92%, transparent);
+  background: color-mix(in oklab, var(--card) 92%, transparent);
   box-shadow: 0 0 0 1px var(--border);
   transform: skewX(-10deg);
   transition:
@@ -505,7 +505,7 @@
 }
 .pz-row[data-current="true"] :is(.pz-options, .pz-stepper) button {
   color: var(--background);
-  background: color-mix(in oklch, var(--background) 25%, transparent);
+  background: color-mix(in oklab, var(--background) 25%, transparent);
 }
 .pz-row[data-current="true"] .pz-options button[aria-pressed="true"] {
   color: var(--foreground);
@@ -614,7 +614,7 @@
 .pz-board button[data-bound="true"]:not([data-black="true"]) {
   background: linear-gradient(
     to top,
-    color-mix(in oklch, var(--qa-hi) 22%, white),
+    color-mix(in oklab, var(--qa-hi) 22%, white),
     white 45%
   );
 }
@@ -692,7 +692,7 @@
     width: min(340px, 88cqi);
     padding: 14px;
     overflow-y: auto;
-    background: color-mix(in oklch, var(--background) 96%, transparent);
+    background: color-mix(in oklab, var(--background) 96%, transparent);
     box-shadow: 8px 0 0 var(--qa-gold);
     transition:
       translate 0.3s cubic-bezier(0.25, 1, 0.5, 1),

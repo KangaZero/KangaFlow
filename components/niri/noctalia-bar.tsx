@@ -163,7 +163,7 @@ export function NoctaliaBar(props: {
   return (
     <header
       className={cn(
-        "noctalia-bar glass-ink text-foreground rounded-(--env-radius) bg-[color-mix(in_oklch,var(--card)_var(--env-bar-alpha),transparent)] text-xs backdrop-blur-md backdrop-saturate-150",
+        "noctalia-bar glass-ink text-foreground rounded-(--env-radius) bg-[color-mix(in_oklab,var(--card)_var(--env-bar-alpha),transparent)] text-xs backdrop-blur-md backdrop-saturate-150",
         isV
           ? "flex h-full w-11 flex-col items-center justify-between gap-3 py-2"
           : // 1fr · auto · 1fr keeps the workspace cluster centred whatever the
@@ -235,7 +235,7 @@ export function NoctaliaBar(props: {
                       ? "text-primary-foreground"
                       : ws.occupied
                         ? "bg-foreground/10 text-foreground"
-                        : "text-muted-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--foreground)_16%,transparent)]"
+                        : "text-muted-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_16%,transparent)]"
                   )}
                   data-env-part="pill"
                   onClick={() => onWorkspace(ws.id)}
@@ -281,7 +281,7 @@ export function NoctaliaBar(props: {
         <button
           aria-label={`${translate("nav.language")} → ${otherLayout.toUpperCase()}`}
           className={cn(
-            "group text-muted-foreground focus-visible:ring-primary focus-visible:ring-offset-card relative grid place-items-center overflow-hidden rounded-[5px] font-mono text-[0.625rem] leading-none font-semibold uppercase shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--foreground)_14%,transparent)] transition-shadow outline-none hover:shadow-[inset_0_0_0_1px_var(--primary)] focus-visible:ring-2 focus-visible:ring-offset-2",
+            "group text-muted-foreground focus-visible:ring-primary focus-visible:ring-offset-card relative grid place-items-center overflow-hidden rounded-[5px] font-mono text-[0.625rem] leading-none font-semibold uppercase shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_14%,transparent)] transition-shadow outline-none hover:shadow-[inset_0_0_0_1px_var(--primary)] focus-visible:ring-2 focus-visible:ring-offset-2",
             isV
               ? "min-h-5.5 w-5 py-1.25 [writing-mode:vertical-rl]"
               : "h-5 min-w-5.5 px-1.25"

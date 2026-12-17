@@ -110,7 +110,7 @@
 .acb-label {
   inset-inline: 0;
   padding-inline-start: 0.32em;
-  color: color-mix(in oklch, var(--tc-ink) 65%, transparent);
+  color: color-mix(in oklab, var(--tc-ink) 65%, transparent);
   font: 800 3.7cqi / 1 var(--font-mono);
   letter-spacing: 0.32em;
   text-align: center;
@@ -185,19 +185,19 @@
 }
 /* A fresh unlock still face down: its rarity leaks out. */
 .acb[data-new] .acb-rays {
-  --ray: color-mix(in oklch, var(--c) 75%, white);
+  --ray: color-mix(in oklab, var(--c) 75%, white);
   opacity: 0.9;
 }
 .acb[data-new] .acb-emblem {
   box-shadow:
     inset 0 2px 3px white,
     inset 0 -4px 8px oklch(0 0 0 / 0.35),
-    0 0 0 1.4cqi color-mix(in oklch, var(--c) 70%, white),
+    0 0 0 1.4cqi color-mix(in oklab, var(--c) 70%, white),
     0 0 7cqi 1cqi var(--c);
 }
 .acb[data-new] {
   box-shadow:
-    inset 0 0 0 3.5cqi color-mix(in oklch, var(--c) 45%, white),
+    inset 0 0 0 3.5cqi color-mix(in oklab, var(--c) 45%, white),
     0 0 0 2px var(--c),
     0 0 22px 0 var(--c);
 }
@@ -234,7 +234,7 @@
   background:
     linear-gradient(
       90deg,
-      color-mix(in oklch, var(--qa-ink) 8%, transparent) 0 1px,
+      color-mix(in oklab, var(--qa-ink) 8%, transparent) 0 1px,
       transparent 1px
     )
     40px 0 / 100% 100% no-repeat,
@@ -252,7 +252,7 @@
   background:
     radial-gradient(
       circle,
-      color-mix(in oklch, var(--qa-ink) 35%, transparent) 0 5px,
+      color-mix(in oklab, var(--qa-ink) 35%, transparent) 0 5px,
       transparent 6px
     )
     0 0 / 16px 25%;
@@ -275,7 +275,7 @@
   text-transform: uppercase;
 }
 .acl-binder-head span {
-  color: color-mix(in oklch, var(--qa-ink) 70%, transparent);
+  color: color-mix(in oklab, var(--qa-ink) 70%, transparent);
   font-size: 11px;
 }
 .acl-pockets {
@@ -310,10 +310,10 @@
   position: relative;
   padding: 6px;
   border-radius: 10px;
-  background: color-mix(in oklch, var(--qa-ink) 5%, transparent);
+  background: color-mix(in oklab, var(--qa-ink) 5%, transparent);
   box-shadow:
-    inset 0 0 0 1px color-mix(in oklch, var(--qa-ink) 12%, transparent),
-    inset 0 10px 0 -8px color-mix(in oklch, var(--qa-ink) 18%, transparent);
+    inset 0 0 0 1px color-mix(in oklab, var(--qa-ink) 12%, transparent),
+    inset 0 10px 0 -8px color-mix(in oklab, var(--qa-ink) 18%, transparent);
 }
 .acl-pocket[data-dimmed] {
   opacity: 0.35;
@@ -331,8 +331,8 @@
   position: relative;
   gap: 6px;
   padding: 10px;
-  border: 1.5px dashed color-mix(in oklch, var(--qa-ink) 22%, transparent);
-  color: color-mix(in oklch, var(--qa-ink) 62%, transparent);
+  border: 1.5px dashed color-mix(in oklab, var(--qa-ink) 22%, transparent);
+  color: color-mix(in oklab, var(--qa-ink) 62%, transparent);
 }
 .acl-slot .ach-art {
   inline-size: 34%;
@@ -366,7 +366,7 @@
   gap: 8px;
   background: repeating-linear-gradient(
     -45deg,
-    color-mix(in oklch, var(--qa-ink) 5%, transparent) 0 6px,
+    color-mix(in oklab, var(--qa-ink) 5%, transparent) 0 6px,
     transparent 6px 12px
   );
   color: var(--qa-ink);
@@ -376,7 +376,7 @@
   font: 800 italic 22px / 1 var(--font-mono);
 }
 .acl-plaque small {
-  color: color-mix(in oklch, var(--qa-ink) 70%, transparent);
+  color: color-mix(in oklab, var(--qa-ink) 70%, transparent);
   font-size: 10px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -437,7 +437,7 @@
   rotate: 45deg;
 }
 .acl-row-tag span {
-  color: color-mix(in oklch, var(--qa-ink) 70%, transparent);
+  color: color-mix(in oklab, var(--qa-ink) 70%, transparent);
   font-size: 11px;
 }
 .acl-row-tag[data-complete] span {
@@ -518,10 +518,10 @@
   padding: 0 0 14px;
   border: 0;
   border-radius: 8px;
-  background: color-mix(in oklch, var(--qa-ink) 6%, transparent);
+  background: color-mix(in oklab, var(--qa-ink) 6%, transparent);
   box-shadow: inset 0 0 0 1px
-    color-mix(in oklch, var(--qa-ink) 14%, transparent);
-  color: color-mix(in oklch, var(--qa-ink) 45%, transparent);
+    color-mix(in oklab, var(--qa-ink) 14%, transparent);
+  color: color-mix(in oklab, var(--qa-ink) 45%, transparent);
   cursor: pointer;
 }
 .acl-tile[data-state="owned"] {
@@ -578,7 +578,7 @@
   position: absolute;
   inset-block-end: 4px;
   inset-inline: 0;
-  color: color-mix(in oklch, var(--qa-ink) 60%, transparent);
+  color: color-mix(in oklab, var(--qa-ink) 60%, transparent);
   font: 700 9px var(--font-mono);
   text-align: center;
 }
@@ -719,7 +719,7 @@
   }
   to {
     box-shadow:
-      inset 0 0 0 3.5cqi color-mix(in oklch, var(--c) 45%, white),
+      inset 0 0 0 3.5cqi color-mix(in oklab, var(--c) 45%, white),
       0 0 0 2px var(--c),
       0 0 26px 2px var(--c);
   }

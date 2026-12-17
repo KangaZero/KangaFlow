@@ -26,7 +26,7 @@
   /* ── Bar: a skewed slab; the gold shadow points into the desktop ── */
   & [data-env-surface="bar"] {
     background-color: color-mix(
-      in oklch,
+      in oklab,
       var(--qa-slab) var(--env-bar-alpha, 70%),
       transparent
     );
@@ -61,8 +61,8 @@
   /* ── Windows: frame + shadow; the focused one is fully lit ── */
   & [data-env-surface="window"] {
     border-radius: calc(var(--env-window-radius, 0px) / 2);
-    border-color: color-mix(in oklch, var(--qa-hi) 35%, transparent);
-    box-shadow: 3px 3px 0 color-mix(in oklch, var(--qa-gold) 45%, transparent);
+    border-color: color-mix(in oklab, var(--qa-hi) 35%, transparent);
+    box-shadow: 3px 3px 0 color-mix(in oklab, var(--qa-gold) 45%, transparent);
   }
   & [data-env-surface="window"][data-focused="true"] {
     border-color: var(--qa-hi);
@@ -104,8 +104,8 @@
 
   /* Window title bars: the title becomes a slanted tab, lit when focused. */
   & [data-env-part="titlebar"] {
-    border-block-end-color: color-mix(in oklch, var(--qa-hi) 35%, transparent);
-    background: color-mix(in oklch, var(--qa-slab) 80%, transparent);
+    border-block-end-color: color-mix(in oklab, var(--qa-hi) 35%, transparent);
+    background: color-mix(in oklab, var(--qa-slab) 80%, transparent);
   }
   & [data-env-part="title"] {
     flex: 0 1 auto;
@@ -114,7 +114,7 @@
     font-style: italic;
     font-weight: 800;
     color: var(--foreground);
-    background: color-mix(in oklch, var(--qa-hi) 22%, transparent);
+    background: color-mix(in oklab, var(--qa-hi) 22%, transparent);
     clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
   }
   & [data-env-surface="window"][data-focused="true"] [data-env-part="title"] {
@@ -131,7 +131,7 @@
     letter-spacing: -0.05em;
     text-shadow:
       0.055em 0.055em 0 var(--primary),
-      0.11em 0.11em 0 color-mix(in oklch, var(--foreground) 22%, transparent);
+      0.11em 0.11em 0 color-mix(in oklab, var(--foreground) 22%, transparent);
     transform: skewX(var(--kf-skew)) rotate(-2deg);
   }
   & :is([data-env-part="lock-date"], [data-env-part="greet-date"]) {
@@ -180,7 +180,7 @@
     border-radius: 0;
     background: transparent;
     & > button {
-      border: 2px solid color-mix(in oklch, var(--qa-hi) 55%, transparent);
+      border: 2px solid color-mix(in oklab, var(--qa-hi) 55%, transparent);
       border-radius: 0;
       font-weight: 800;
       transform: skewX(var(--kf-skew));
@@ -200,7 +200,7 @@
     border: 1px solid var(--qa-gold);
     border-radius: 0;
     color: var(--qa-hi);
-    background: color-mix(in oklch, var(--qa-hi) 14%, transparent);
+    background: color-mix(in oklab, var(--qa-hi) 14%, transparent);
     transform: skewX(var(--kf-skew));
   }
 
@@ -248,7 +248,7 @@
       [data-env-part="win-ctrl"],
       [data-env-part="win-close"]
     ) {
-    border: 2px solid color-mix(in oklch, var(--qa-hi) 55%, transparent);
+    border: 2px solid color-mix(in oklab, var(--qa-hi) 55%, transparent);
     border-radius: 0;
     font-weight: 800;
     &:hover {
@@ -289,9 +289,9 @@
 
   /* Fields: slab inputs; focus lights the frame, invalid turns it red. */
   & [data-env-part="field"] {
-    border: 2px solid color-mix(in oklch, var(--qa-hi) 45%, transparent);
+    border: 2px solid color-mix(in oklab, var(--qa-hi) 45%, transparent);
     border-radius: 0;
-    background: color-mix(in oklch, var(--qa-slab) 70%, transparent);
+    background: color-mix(in oklab, var(--qa-slab) 70%, transparent);
     box-shadow: none;
     &:is(:focus-visible, :focus-within) {
       border-color: var(--qa-hi);
@@ -312,7 +312,7 @@
   & [data-env-part="track-active"] {
     border: 2px solid var(--qa-hi);
     border-radius: 0;
-    background: color-mix(in oklch, var(--qa-hi) 14%, transparent);
+    background: color-mix(in oklab, var(--qa-hi) 14%, transparent);
     box-shadow: 3px 3px 0 var(--qa-gold);
   }
   & [data-env-part="track-row"][data-active="true"] {
@@ -331,7 +331,7 @@
     background: transparent;
   }
   & [data-env-part="tab"] {
-    border: 2px solid color-mix(in oklch, var(--qa-hi) 55%, transparent);
+    border: 2px solid color-mix(in oklab, var(--qa-hi) 55%, transparent);
     border-radius: 0;
     font-weight: 800;
     transform: skewX(var(--kf-skew));
@@ -357,7 +357,7 @@
   }
   /* Alarm and lap rows (Motion-animated: no transform). */
   & [data-env-part="list-row"] {
-    border: 2px solid color-mix(in oklch, var(--qa-hi) 35%, transparent);
+    border: 2px solid color-mix(in oklab, var(--qa-hi) 35%, transparent);
     border-radius: 0;
   }
   & [data-env-part="list-row"][data-active="true"] {
@@ -367,7 +367,7 @@
   /* Chips are Motion buttons (tap scale owns transform), so they read as
      keycaps through the frame and a thick bottom edge instead of a skew. */
   & :is([data-env-part="chip"], [data-env-part="chip-primary"]) {
-    border: 2px solid color-mix(in oklch, var(--qa-hi) 55%, transparent);
+    border: 2px solid color-mix(in oklab, var(--qa-hi) 55%, transparent);
     border-block-end-width: 4px;
     border-radius: 0;
     font-weight: 800;
@@ -390,7 +390,7 @@
   & [data-slot="slider-track"] {
     block-size: 6px;
     border-radius: 0;
-    background: color-mix(in oklch, var(--qa-hi) 18%, transparent);
+    background: color-mix(in oklab, var(--qa-hi) 18%, transparent);
   }
   & [data-slot="slider-range"] {
     border-radius: 0;
@@ -409,7 +409,7 @@
   & [data-env-part="switch"] {
     border-radius: 0;
     box-shadow: inset 0 0 0 2px
-      color-mix(in oklch, var(--qa-hi) 55%, transparent);
+      color-mix(in oklab, var(--qa-hi) 55%, transparent);
     transform: skewX(var(--kf-skew));
     & > span {
       border-radius: 0;
@@ -443,7 +443,7 @@
     color: var(--qa-gold-ink);
   }
   & :is(.rdp-button_previous, .rdp-button_next) {
-    border: 2px solid color-mix(in oklch, var(--qa-hi) 55%, transparent);
+    border: 2px solid color-mix(in oklab, var(--qa-hi) 55%, transparent);
     border-radius: 0;
     transform: skewX(var(--kf-skew));
   }
@@ -529,7 +529,7 @@
     border-radius: 0;
     font-style: italic;
     font-weight: 800;
-    background: color-mix(in oklch, var(--qa-hi) 22%, transparent);
+    background: color-mix(in oklab, var(--qa-hi) 22%, transparent);
     padding-inline: 10px 18px;
     clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
   }
@@ -550,7 +550,7 @@
     font-weight: 700;
     &:hover {
       background: transparent;
-      border-color: color-mix(in oklch, var(--qa-hi) 55%, transparent);
+      border-color: color-mix(in oklab, var(--qa-hi) 55%, transparent);
     }
   }
   & .rdp-outside button {
@@ -598,7 +598,7 @@
   /* Event rows slide in with Motion (x): frame only, no transform. */
   & [data-env-part="cal-event"] {
     padding: 3px 6px;
-    border: 2px solid color-mix(in oklch, var(--qa-hi) 35%, transparent);
+    border: 2px solid color-mix(in oklab, var(--qa-hi) 35%, transparent);
   }
   & :is([data-env-part="cal-event-dot"], [data-env-part="cal-swatch"]) {
     border-radius: 0;
@@ -613,7 +613,7 @@
   /* ── Notes ── Cards are Motion layout elements (reorder + whileHover):
      the colour band and the pinned shadow are box-shadows, no transform. */
   & [data-env-part="note-card"] {
-    border: 2px solid color-mix(in oklch, var(--qa-hi) 30%, transparent);
+    border: 2px solid color-mix(in oklab, var(--qa-hi) 30%, transparent);
     border-radius: 0;
     box-shadow: inset 5px 0 0 var(--note-c, var(--qa-hi));
     &[data-pinned="true"] {
@@ -664,7 +664,7 @@
       transform: skewX(calc(var(--kf-skew) * -1));
     }
     &:hover {
-      border-color: color-mix(in oklch, var(--qa-hi) 45%, transparent);
+      border-color: color-mix(in oklab, var(--qa-hi) 45%, transparent);
     }
     &[aria-pressed="true"] {
       color: var(--qa-slab);
@@ -877,9 +877,9 @@
   &
     [data-env-surface="bar"]
     :is([data-env-part="bar-btn"], [data-env-part="bar-launcher"]) {
-    border: 2px solid color-mix(in oklch, var(--qa-hi) 45%, transparent);
+    border: 2px solid color-mix(in oklab, var(--qa-hi) 45%, transparent);
     border-radius: 0;
-    background: color-mix(in oklch, var(--qa-slab) 60%, transparent);
+    background: color-mix(in oklab, var(--qa-slab) 60%, transparent);
     transform: skewX(var(--kf-skew));
     & > svg {
       transform: skewX(calc(var(--kf-skew) * -1));
@@ -928,7 +928,7 @@
 
   /* Keyboard-layout badge: a keycap with a thick bottom edge. */
   & [data-env-part="bar-kbl"] {
-    border: 2px solid color-mix(in oklch, var(--qa-hi) 55%, transparent);
+    border: 2px solid color-mix(in oklab, var(--qa-hi) 55%, transparent);
     border-block-end-width: 3px;
     border-radius: 0;
     box-shadow: none;
@@ -963,10 +963,10 @@
   /* Media pill: a framed slab; the disc is a lit key and the progress ring
      turns gold. */
   & [data-env-part="bar-media"] {
-    border: 2px solid color-mix(in oklch, var(--qa-hi) 45%, transparent);
+    border: 2px solid color-mix(in oklab, var(--qa-hi) 45%, transparent);
     border-radius: calc(var(--env-radius, 0px) / 2);
     color: var(--foreground);
-    background: color-mix(in oklch, var(--qa-slab) 70%, transparent);
+    background: color-mix(in oklab, var(--qa-slab) 70%, transparent);
   }
   & [data-env-part="bar-media-disc"] {
     border-radius: 0;
@@ -984,7 +984,7 @@
     padding-inline: 8px;
     border: 1px solid var(--qa-gold);
     border-radius: 0;
-    background: color-mix(in oklch, var(--qa-hi) 10%, transparent);
+    background: color-mix(in oklab, var(--qa-hi) 10%, transparent);
     transform: skewX(var(--kf-skew));
     & > :is(svg, span) {
       transform: skewX(calc(var(--kf-skew) * -1));
@@ -1028,7 +1028,7 @@
   /* Notification rows (Motion layout: no transform): framed; unread rows
      are lit with the gold shadow. */
   & [data-env-part="notif-row"] {
-    border: 2px solid color-mix(in oklch, var(--qa-hi) 30%, transparent);
+    border: 2px solid color-mix(in oklab, var(--qa-hi) 30%, transparent);
     border-radius: 0;
   }
   & [data-env-part="notif-row"][data-read="false"] {
@@ -1062,12 +1062,12 @@
       linear-gradient(
         115deg,
         transparent 0 38%,
-        color-mix(in oklch, var(--lg-dp) 55%, transparent) 38% 46%,
+        color-mix(in oklab, var(--lg-dp) 55%, transparent) 38% 46%,
         transparent 46%
       ),
       linear-gradient(
         180deg,
-        color-mix(in oklch, var(--lg-dp-deep) 85%, transparent),
+        color-mix(in oklab, var(--lg-dp-deep) 85%, transparent),
         transparent 80%
       );
   }
@@ -1079,7 +1079,7 @@
     stroke-width: 3;
   }
   & [data-env-part="greet-arc-track"] {
-    stroke: color-mix(in oklch, var(--qa-hi) 30%, transparent);
+    stroke: color-mix(in oklab, var(--qa-hi) 30%, transparent);
     stroke-width: 3;
   }
   & [data-env-part="greet-orb"] circle {
@@ -1117,12 +1117,12 @@
     padding: 0.5em 0.9em;
     color: white;
     letter-spacing: 0.12em;
-    background: color-mix(in oklch, var(--qa-slab) 70%, transparent);
+    background: color-mix(in oklab, var(--qa-slab) 70%, transparent);
   }
   /* Blueprint: qa-hi ink, gold highlights and glow, the slab label face. */
   & [data-env-greeting] {
     --lg-math-ink: var(--qa-hi);
-    --lg-math-dim: color-mix(in oklch, var(--qa-hi) 40%, transparent);
+    --lg-math-dim: color-mix(in oklab, var(--qa-hi) 40%, transparent);
     --lg-math-glow: var(--qa-gold);
     --lg-math-glow-shadow: none;
   }

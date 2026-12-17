@@ -123,7 +123,7 @@ export function NotificationCenter({
             <Bell />
             {unreadCount > 0 ? (
               <span
-                className="bg-primary text-primary-foreground absolute top-px right-0 flex h-3.75 min-w-3.75 items-center justify-center rounded-full px-1 text-[0.5625rem] leading-none font-semibold tabular-nums shadow-[0_0_0_2px_color-mix(in_oklch,var(--card)_92%,transparent)]"
+                className="bg-primary text-primary-foreground absolute top-px right-0 flex h-3.75 min-w-3.75 items-center justify-center rounded-full px-1 text-[0.5625rem] leading-none font-semibold tabular-nums shadow-[0_0_0_2px_color-mix(in_oklab,var(--card)_92%,transparent)]"
                 data-env-part="bar-badge"
               >
                 {unreadCount > 9 ? "9+" : unreadCount}

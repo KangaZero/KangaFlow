@@ -12,7 +12,7 @@
   line-height: 1;
 }
 .ransom-glyph[data-kind="ink"] {
-  background: color-mix(in oklch, var(--tooltip) 45%, black);
+  background: color-mix(in oklab, var(--tooltip) 45%, black);
   color: var(--tooltip-foreground);
   font-family: Impact, "Haettenschweiler", "Arial Black", sans-serif;
   font-weight: 900;

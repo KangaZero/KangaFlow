@@ -68,12 +68,12 @@
   background:
     radial-gradient(
       90% 70% at var(--lg-wash-x) 30%,
-      color-mix(in oklch, var(--lg-dp) 70%, transparent),
+      color-mix(in oklab, var(--lg-dp) 70%, transparent),
       transparent 60%
     ),
     linear-gradient(
       180deg,
-      color-mix(in oklch, var(--lg-dp-deep) 80%, transparent),
+      color-mix(in oklab, var(--lg-dp-deep) 80%, transparent),
       transparent 75%
     );
 }
@@ -189,7 +189,7 @@
   font: 200 clamp(28px, 6.5cqi, 88px) / 1 var(--font-sans);
   letter-spacing: -0.03em;
   text-shadow: 0 0 var(--lg-glow)
-    color-mix(in oklch, var(--lg-dp) 60%, transparent);
+    color-mix(in oklab, var(--lg-dp) 60%, transparent);
   & > span {
     display: inline-block;
     white-space: pre;

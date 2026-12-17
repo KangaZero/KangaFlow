@@ -72,7 +72,7 @@
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    color-mix(in oklch, var(--rc) 65%, transparent),
+    color-mix(in oklab, var(--rc) 65%, transparent),
     transparent
   );
 }
@@ -88,7 +88,7 @@
 }
 .unlock-capsule__top {
   top: 0;
-  border: 0.14em solid color-mix(in oklch, var(--rc) 55%, black);
+  border: 0.14em solid color-mix(in oklab, var(--rc) 55%, black);
   border-bottom: 0;
   border-radius: 4em 4em 0 0;
   background:
@@ -104,9 +104,9 @@
     ),
     linear-gradient(
       180deg,
-      color-mix(in oklch, var(--rc) 75%, white),
+      color-mix(in oklab, var(--rc) 75%, white),
       var(--rc) 55%,
-      color-mix(in oklch, var(--rc) 70%, black)
+      color-mix(in oklab, var(--rc) 70%, black)
     );
 }
 @property --unlock-angle {
@@ -168,7 +168,7 @@
   background: oklch(1 0 0);
   box-shadow:
     0 0 0.8em 0.3em var(--rc),
-    0 0 2.4em 0.6em color-mix(in oklch, var(--rc) 60%, transparent);
+    0 0 2.4em 0.6em color-mix(in oklab, var(--rc) 60%, transparent);
 }
 
 /* ---------- rebel plate on stacked rarity shards ---------- */
@@ -192,7 +192,7 @@
   background: var(--foreground);
 }
 .unlock-shard[data-index="3"] {
-  background: color-mix(in oklch, var(--rc) 60%, white);
+  background: color-mix(in oklab, var(--rc) 60%, white);
 }
 .unlock-plate {
   position: relative;
@@ -219,7 +219,7 @@
 }
 .unlock-plate__desc {
   margin-top: 2px;
-  color: color-mix(in oklch, var(--tooltip-foreground) 70%, transparent);
+  color: color-mix(in oklab, var(--tooltip-foreground) 70%, transparent);
   font-size: 12px;
 }
 .unlock-plate__meta {
@@ -230,9 +230,9 @@
 }
 .unlock-chip {
   padding: 2px 7px;
-  border: 1px solid color-mix(in oklch, var(--rc) 60%, transparent);
+  border: 1px solid color-mix(in oklab, var(--rc) 60%, transparent);
   border-radius: 999px;
-  background: color-mix(in oklch, var(--rc) 14%, transparent);
+  background: color-mix(in oklab, var(--rc) 14%, transparent);
   color: var(--rc);
   font-size: 9.5px;
   font-weight: 800;
@@ -259,7 +259,7 @@
   display: flex;
   justify-content: space-between;
   margin-top: 8px;
-  color: color-mix(in oklch, var(--tooltip-foreground) 70%, transparent);
+  color: color-mix(in oklab, var(--tooltip-foreground) 70%, transparent);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
@@ -283,7 +283,7 @@
   height: 7px;
   margin-top: 4px;
   overflow: hidden;
-  background: color-mix(in oklch, var(--tooltip-foreground) 18%, transparent);
+  background: color-mix(in oklab, var(--tooltip-foreground) 18%, transparent);
   transform: skewX(-20deg);
 }
 .unlock-bar__fill {
@@ -309,7 +309,7 @@
   bottom: 3px;
   height: 2px;
   overflow: hidden;
-  background: color-mix(in oklch, var(--rc) 25%, transparent);
+  background: color-mix(in oklab, var(--rc) 25%, transparent);
 }
 .unlock-timer > span {
   display: block;

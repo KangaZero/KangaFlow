@@ -49,7 +49,7 @@
   pointer-events: none;
   background: repeating-conic-gradient(
     from 0deg,
-    color-mix(in oklch, var(--tc-gold) 22%, transparent) 0 5deg,
+    color-mix(in oklab, var(--tc-gold) 22%, transparent) 0 5deg,
     transparent 5deg 15deg
   );
   mask-image: radial-gradient(circle, black 15%, transparent 55%);
@@ -71,7 +71,7 @@
   background: radial-gradient(
     circle,
     white,
-    color-mix(in oklch, var(--tc-gold) 60%, transparent) 30%,
+    color-mix(in oklab, var(--tc-gold) 60%, transparent) 30%,
     transparent 65%
   );
   opacity: 0;
@@ -549,13 +549,13 @@
     from 210deg,
     var(--tc),
     var(--tc2),
-    color-mix(in oklch, var(--tc) 50%, white),
+    color-mix(in oklab, var(--tc) 50%, white),
     var(--tc2),
     var(--tc)
   );
   box-shadow:
     0 24px 40px -22px black,
-    inset 0 0 0 1px color-mix(in oklch, white 40%, transparent);
+    inset 0 0 0 1px color-mix(in oklab, white 40%, transparent);
   backface-visibility: hidden;
 }
 /* Foil sheen on the frame stock. */
@@ -626,7 +626,7 @@
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  background: color-mix(in oklch, var(--tc2) 25%, white);
+  background: color-mix(in oklab, var(--tc2) 25%, white);
 }
 .tc-name {
   flex: 1;
@@ -653,7 +653,7 @@
   font-weight: 800;
   background: radial-gradient(
     circle at 35% 30%,
-    color-mix(in oklch, var(--tc) 60%, white),
+    color-mix(in oklab, var(--tc) 60%, white),
     var(--tc2)
   );
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
@@ -663,8 +663,8 @@
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border: 3px solid;
-  border-color: color-mix(in oklch, var(--tc) 70%, white) var(--tc2) var(--tc2)
-    color-mix(in oklch, var(--tc) 70%, white);
+  border-color: color-mix(in oklab, var(--tc) 70%, white) var(--tc2) var(--tc2)
+    color-mix(in oklab, var(--tc) 70%, white);
   border-radius: 4px;
   background: oklch(0.15 0 0);
 }
@@ -761,7 +761,7 @@
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background: color-mix(in oklch, var(--tc) 18%, white);
+  background: color-mix(in oklab, var(--tc) 18%, white);
 }
 .tc-blurb {
   align-self: start;
@@ -795,7 +795,7 @@
   pointer-events: none;
   background: radial-gradient(
     closest-side,
-    color-mix(in oklch, var(--tc-gold) 65%, transparent),
+    color-mix(in oklab, var(--tc-gold) 65%, transparent),
     transparent
   );
   filter: blur(10px);
@@ -820,7 +820,7 @@
   box-shadow:
     0 0 0 2px var(--tc-gold),
     0 28px 50px -20px black,
-    0 0 30px -4px color-mix(in oklch, var(--tc-gold) 70%, transparent);
+    0 0 30px -4px color-mix(in oklab, var(--tc-gold) 70%, transparent);
   animation: tc-rim 4s linear infinite;
 }
 .tc-card[data-ssr="true"] .tc-front .tc-inner {
@@ -900,7 +900,7 @@
       oklch(0.7 0.14 65)
     )
     0 0 / 250% 100%;
-  box-shadow: 0 0 18px color-mix(in oklch, var(--tc-gold) 80%, transparent);
+  box-shadow: 0 0 18px color-mix(in oklab, var(--tc-gold) 80%, transparent);
   clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
   transform: translateZ(40px);
   animation: tc-ribbon 2.2s linear infinite;
@@ -974,7 +974,7 @@
   position: absolute;
   inset-inline: 0;
   padding-inline-start: 0.32em;
-  color: color-mix(in oklch, var(--tc-ink) 65%, transparent);
+  color: color-mix(in oklab, var(--tc-ink) 65%, transparent);
   font-size: 8px;
   font-weight: 800;
   letter-spacing: 0.32em;
@@ -1056,14 +1056,14 @@
   background:
     radial-gradient(
       circle at 1px 1px,
-      color-mix(in oklch, var(--tc2) 40%, transparent) 1px,
+      color-mix(in oklab, var(--tc2) 40%, transparent) 1px,
       transparent 1.5px
     )
     0 0 / 7px 7px,
     linear-gradient(
       115deg,
       transparent 52%,
-      color-mix(in oklch, var(--tc) 30%, transparent) 52% 100%
+      color-mix(in oklab, var(--tc) 30%, transparent) 52% 100%
     );
   opacity: 0.7;
 }
@@ -1224,7 +1224,7 @@
   border-radius: 50%;
   background: radial-gradient(
     circle at 35% 30%,
-    color-mix(in oklch, var(--tc) 60%, white),
+    color-mix(in oklab, var(--tc) 60%, white),
     var(--tc2)
   );
 }
@@ -1251,7 +1251,7 @@
   font-size: 4.6cqi;
   font-weight: 700;
   text-decoration: none;
-  background: color-mix(in oklch, var(--tc) 22%, white);
+  background: color-mix(in oklab, var(--tc) 22%, white);
   transition:
     background 0.15s,
     color 0.15s;
@@ -1461,14 +1461,14 @@
   background:
     radial-gradient(
       circle at 1px 1px,
-      color-mix(in oklch, var(--tc) 35%, transparent) 1px,
+      color-mix(in oklab, var(--tc) 35%, transparent) 1px,
       transparent 1.5px
     )
     0 0 / 8px 8px,
     linear-gradient(
       115deg,
       transparent 58%,
-      color-mix(in oklch, var(--tc) 22%, transparent) 58% 100%
+      color-mix(in oklab, var(--tc) 22%, transparent) 58% 100%
     );
   opacity: 0.6;
 }

@@ -18,7 +18,7 @@
 }
 .hero-avatar:focus-visible {
   box-shadow: 0 0 0 3px
-    color-mix(in oklch, var(--tooltip-shadow) 70%, transparent);
+    color-mix(in oklab, var(--tooltip-shadow) 70%, transparent);
 }
 
 /* today's polygon frame */
@@ -191,7 +191,7 @@
   height: 28%;
   background: linear-gradient(
     135deg,
-    color-mix(in oklch, var(--tooltip) 30%, transparent),
+    color-mix(in oklab, var(--tooltip) 30%, transparent),
     var(--tooltip-shadow)
   );
   content: "";

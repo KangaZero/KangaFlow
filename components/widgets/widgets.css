@@ -19,8 +19,8 @@
   --radius-4xl: 10px;
 }
 .env-tile {
-  border: 1px solid color-mix(in oklch, var(--foreground) 9%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in oklch, white 5%, transparent);
+  border: 1px solid color-mix(in oklab, var(--foreground) 9%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, white 5%, transparent);
   transition:
     border-color 0.3s,
     box-shadow 0.3s;
@@ -28,14 +28,14 @@
 .env-tile[data-focused="true"] {
   border-color: var(--primary);
   box-shadow:
-    0 0 0 3px color-mix(in oklch, var(--primary) 16%, transparent),
+    0 0 0 3px color-mix(in oklab, var(--primary) 16%, transparent),
     0 14px 36px -18px rgb(0 0 0 / 0.55);
 }
 
 /* Flat surfaces inside tiles: inner drop shadows become hairlines. */
 .env-tile :is(.shadow-sm, .shadow),
 .env-app :is(.shadow-sm, .shadow) {
-  box-shadow: 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
 }
 
 /* Attention state (e.g. a ringing alarm): the frame breathes a soft accent
@@ -47,8 +47,8 @@
 @keyframes window-breathe {
   50% {
     box-shadow:
-      0 0 0 1px color-mix(in oklch, var(--primary) 55%, transparent),
-      0 0 32px 4px color-mix(in oklch, var(--primary) 28%, transparent),
+      0 0 0 1px color-mix(in oklab, var(--primary) 55%, transparent),
+      0 0 32px 4px color-mix(in oklab, var(--primary) 28%, transparent),
       0 24px 60px -24px rgb(0 0 0 / 0.6);
   }
 }

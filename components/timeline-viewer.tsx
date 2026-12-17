@@ -230,7 +230,7 @@ function ViewerBody({
                     </span>
                   ) : null}
                 </DialogPrimitive.Title>
-                <DialogPrimitive.Description className="mb-4 text-sm leading-relaxed [color:color-mix(in_oklch,var(--tooltip-foreground)_80%,transparent)]">
+                <DialogPrimitive.Description className="mb-4 text-sm leading-relaxed [color:color-mix(in_oklab,var(--tooltip-foreground)_80%,transparent)]">
                   {translate(`timeline.entries.${portfolio.slug}`)}
                 </DialogPrimitive.Description>
                 <TimelineLinks portfolio={portfolio} />

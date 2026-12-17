@@ -287,8 +287,8 @@
      `glass-ink` utility. --primary-ink-shift pulls the accent toward the
      foreground when the accent is used as text/icon colour (text-primary-ink):
      enough to clear AA on glass, still reading as the accent. */
-  --glass-fill: color-mix(in oklch, var(--card) 80%, transparent);
-  --glass-fill-soft: color-mix(in oklch, var(--card) 88%, transparent);
+  --glass-fill: color-mix(in oklab, var(--card) 80%, transparent);
+  --glass-fill-soft: color-mix(in oklab, var(--card) 88%, transparent);
   --glass-muted-foreground: oklch(0.4 0.013 58);
   /* Muted ink for text drawn straight on the theme scene with no surface
      under it (the header status line). The page's muted grey is 2.2:1 on the
@@ -352,8 +352,8 @@
      together they clear 4.5:1 over the brightest blurred wallpaper areas. The
      deep accent (L=0.43, a button fill) is pulled halfway to the foreground
      when used as ink. */
-  --glass-fill: color-mix(in oklch, var(--card) 55%, transparent);
-  --glass-fill-soft: color-mix(in oklch, var(--card) 70%, transparent);
+  --glass-fill: color-mix(in oklab, var(--card) 55%, transparent);
+  --glass-fill-soft: color-mix(in oklab, var(--card) 70%, transparent);
   --glass-muted-foreground: oklch(0.87 0.01 56.259);
   --scene-muted-foreground: var(--muted-foreground);
   /* The bright fills already clear AA on the dark scene; a dark edge there
@@ -434,8 +434,8 @@
   /* Terminal: the Mocha palette's own surface line. */
   --line-marker: var(--border);
   /* Surface1 #45475a */
-  --glass-fill: color-mix(in oklch, var(--card) 25%, transparent);
-  --glass-fill-soft: color-mix(in oklch, var(--card) 60%, transparent);
+  --glass-fill: color-mix(in oklab, var(--card) 25%, transparent);
+  --glass-fill-soft: color-mix(in oklab, var(--card) 60%, transparent);
   /* Subtext1 — one Mocha step brighter than --muted-foreground (Subtext0), so
      muted text on glass clears AA over the bright parts of the photo. */
   --glass-muted-foreground: #bac2de;
@@ -454,7 +454,7 @@
   --qa-hi: var(--primary);
   --qa-slab: oklch(0.97 0.012 166);
   --qa-ink: oklch(0.2 0.02 260);
-  --qa-edge: 0 0 0 1px color-mix(in oklch, var(--qa-ink) 14%, transparent);
+  --qa-edge: 0 0 0 1px color-mix(in oklab, var(--qa-ink) 14%, transparent);
   --qa-gold: var(--rarity-legendary);
   /* Gold as TEXT: the shadow gold is ~2:1 on the light slab, so light mode
      inks gold labels darker (dark / terminal reuse the bright gold). */
@@ -780,5 +780,5 @@
    filter on the element lib/oneko appends to <body>. */
 :root[data-oneko-inverted] .oneko {
   filter: invert(1)
-    drop-shadow(0 0 4px color-mix(in oklch, var(--primary) 70%, transparent));
+    drop-shadow(0 0 4px color-mix(in oklab, var(--primary) 70%, transparent));
 }
