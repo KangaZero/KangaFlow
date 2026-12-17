@@ -46,6 +46,7 @@ import { Keycap, type KeycapKind } from "@/components/widgets/keycap"
 import { Trackball } from "@/components/widgets/trackball"
 import { WidgetTooltip } from "@/components/widgets/widget-tooltip"
 import { useBoardKeyboard } from "@/lib/hooks/use-board-keyboard"
+import { useBoardSwitch } from "@/lib/hooks/use-board-switch"
 import { useIsClient } from "@/lib/hooks/use-is-client"
 import { isReducedMotion } from "@/lib/isReducedMotion"
 import {
@@ -174,7 +175,16 @@ export function KeyboardWidget(): React.JSX.Element | null {
   // Shared with the settings panel (EnvSettings is the one source of truth).
   const { board: boardId, qwertyMapping } =
     envSettings.widgetDefaults.keyboard.options
-  const board = BOARDS[boardId]
+  const rootRef = useRef<HTMLDivElement>(null)
+  // The rendered board trails the setting by its exit animation; the select
+  // shows the setting at once.
+  const shownBoardId = useBoardSwitch({
+    boardId,
+    isOpen: isKeyboardOpen,
+    reduce,
+    rootRef,
+  })
+  const board = BOARDS[shownBoardId]
 
   // False for the prerender + hydration pass, true after (no extra effect).
   const mounted = useIsClient()
@@ -198,7 +208,6 @@ export function KeyboardWidget(): React.JSX.Element | null {
     board.keyById(focusKey) === undefined ? board.firstKey : focusKey
   const [announcement, setAnnouncement] = useState("")
 
-  const rootRef = useRef<HTMLDivElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const restoreRef = useRef<HTMLButtonElement>(null)
   const keyRefs = useRef(new Map<KeyId, HTMLButtonElement>())
@@ -753,7 +762,7 @@ export function KeyboardWidget(): React.JSX.Element | null {
                     // The capsule keeps the caret on pointerdown; a select must
                     // still open, so it opts out.
                     onPointerDown={(event) => event.stopPropagation()}
-                    value={board.id}
+                    value={boardId}
                   >
                     {BOARD_IDS.map((id) => (
                       <option key={id} value={id}>
@@ -872,6 +881,7 @@ export function KeyboardWidget(): React.JSX.Element | null {
                     <motion.div
                       className={cn("osk-slab", glass)}
                       data-dragging={draggingHalf === half ? "" : undefined}
+                      data-half={half}
                       drag
                       dragConstraints={halfBounds.current}
                       dragControls={controls}

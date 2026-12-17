@@ -739,6 +739,70 @@
     border-radius: 0;
     transform: skewX(var(--kf-skew));
   }
+  /* Board picker (the capsule title, a native <select>): one more keycap in
+     the tab row. Open = lit like the pressed tab; the picker is a slab with
+     the gold shadow and keycap rows, the chosen one lit with a checkmark. */
+  & .osk-board-select {
+    border: 2px solid color-mix(in oklab, var(--qa-hi) 45%, transparent);
+    border-radius: 0;
+    background: transparent;
+    font-weight: 800;
+    font-style: italic;
+    transform: skewX(var(--kf-skew));
+    &:hover {
+      border-color: var(--qa-hi);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--qa-hi);
+      outline-offset: 2px;
+    }
+  }
+  @supports (appearance: base-select) {
+    & .osk-board-select::picker-icon {
+      color: var(--qa-gold-ink);
+      transition: rotate 0.2s;
+    }
+    & .osk-board-select:open {
+      color: var(--qa-slab);
+      background: var(--qa-hi);
+      border-color: var(--qa-hi);
+      box-shadow: 2px 2px 0 var(--qa-gold);
+      &::picker-icon {
+        color: inherit;
+        rotate: 180deg;
+      }
+    }
+    & .osk-board-select::picker(select) {
+      border: 2px solid var(--qa-hi);
+      border-radius: 0;
+      background: var(--qa-slab);
+      color: var(--foreground);
+      box-shadow: 4px 4px 0 var(--qa-gold);
+      padding: 5px;
+      font: italic 800 12px var(--font-mono);
+    }
+    & .osk-board-select option {
+      margin-block: 3px;
+      border: 2px solid transparent;
+      border-radius: 0;
+      transform: skewX(var(--kf-skew));
+      &:is(:hover, :focus-visible) {
+        background: transparent;
+        color: var(--foreground);
+        border-color: color-mix(in oklab, var(--qa-hi) 45%, transparent);
+      }
+      /* Checked: fill + gold shadow + checkmark (not colour alone). */
+      &:checked {
+        color: var(--qa-slab);
+        background: var(--qa-hi);
+        border-color: var(--qa-hi);
+        box-shadow: 2px 2px 0 var(--qa-gold);
+      }
+      &::checkmark {
+        color: inherit;
+      }
+    }
+  }
   & .osk-root {
     --slab-border: 2px;
     /* The frameless restore button, in the slab language. */
@@ -829,6 +893,15 @@
        second, pushing the card out of its panel. */
     & .osk-slab {
       animation: pm-wipe 0.45s var(--ease-wipe) backwards;
+    }
+    /* The board picker wipes open like the pause menu (beside the base
+       sheet's fade; that sheet's own reduced flag still opts out). */
+    @supports (appearance: base-select) {
+      &
+        .osk-root:not([data-reduced-motion])
+        .osk-board-select:open::picker(select) {
+        animation: pm-wipe 0.3s var(--ease-wipe) backwards;
+      }
     }
     & .rdp-day {
       animation: pm-drop 0.4s var(--ease-slam) backwards;
