@@ -42,9 +42,9 @@ import {
   WIDGET_STATE_STORAGE_PREFIX,
   WIDGET_STORAGE_KEYS,
 } from "@/components/niri/settings"
-import { AnimatedTooltip } from "@/components/ui/animated-tooltip"
 import { Keycap, type KeycapKind } from "@/components/widgets/keycap"
 import { Trackball } from "@/components/widgets/trackball"
+import { WidgetTooltip } from "@/components/widgets/widget-tooltip"
 import { useBoardKeyboard } from "@/lib/hooks/use-board-keyboard"
 import { useIsClient } from "@/lib/hooks/use-is-client"
 import { isReducedMotion } from "@/lib/isReducedMotion"
@@ -54,6 +54,7 @@ import {
   type KeyboardPrefs,
   type Offset,
   parseKeyboardPrefs,
+  qwertyHintKey,
 } from "@/lib/keyboard-prefs"
 import { BOARDS, type KeyId } from "@/lib/keyboards"
 import {
@@ -87,6 +88,7 @@ import {
 } from "@/lib/keyboards/shared"
 import { SPRING_CONTENT } from "@/lib/motion"
 import { safeLocalStorage } from "@/lib/safe-storage"
+import { playSfx } from "@/lib/sfx/play"
 import { cn } from "@/lib/utils"
 import { Z_LAYERS } from "@/lib/z-order"
 import { useGlobalStates } from "@/providers/global-state-provider"
@@ -181,7 +183,8 @@ export function KeyboardWidget(): React.JSX.Element | null {
   const dockLabel = translate(
     dock === "bottom" ? "widgets.keyboard.undock" : "widgets.keyboard.dock"
   )
-  // Ids for hints that add to a control's name (EXT, QWERTY mapping): our
+  const qwertyHint = translate(qwertyHintKey(qwertyMapping))
+  // Ids for hints that add to a control's name (EXT, QWERTY mapping): the
   // tooltip only renders while open, so the hint text is also kept in the DOM.
   const extHintId = useId()
   const qwertyHintId = useId()
@@ -280,6 +283,7 @@ export function KeyboardWidget(): React.JSX.Element | null {
   // ── frame toggle ──
   const showFrame = useCallback((): void => {
     focusRequest.current = "toggle"
+    playSfx("toggle-on")
     setFrameless(false)
     announce(translate("widgets.keyboard.announce.frameRestored"))
   }, [announce, translate])
@@ -288,6 +292,7 @@ export function KeyboardWidget(): React.JSX.Element | null {
     // The toggle is about to vanish: keyboard users land on the restore button;
     // pointer users keep focus in their text field.
     focusRequest.current = viaKeyboard ? "restore" : null
+    playSfx("toggle-off")
     setFrameless(true)
     announce(translate("widgets.keyboard.announce.frameHidden"))
   }
@@ -327,6 +332,7 @@ export function KeyboardWidget(): React.JSX.Element | null {
   }
 
   const changeDock = (next: DockMode): void => {
+    if (next === "bottom") playSfx("dock-snap")
     setDock(next)
     savePrefs({ dock: next })
     announce(
@@ -498,9 +504,13 @@ export function KeyboardWidget(): React.JSX.Element | null {
       event.preventDefault()
       event.currentTarget.setPointerCapture(event.pointerId)
       pointers.current.set(event.pointerId, id)
+      // Pointer taps only: typing on a physical keyboard never sounds. The
+      // key's row picks the pitch, so a run of taps is not one repeated tick.
+      const row = board.keys.find((key) => key.id === id)?.y ?? 0
+      playSfx("key-tap", { step: Math.floor(row) })
       press(id, "pointer", event.timeStamp)
     },
-    [press]
+    [press, board]
   )
 
   const onKeyPointerEnd = useCallback(
@@ -721,11 +731,7 @@ export function KeyboardWidget(): React.JSX.Element | null {
                 className={cn("osk-capsule", glass)}
                 onPointerDown={keepCaret}
               >
-                <AnimatedTooltip
-                  className="osk-slot"
-                  label={translate("widgets.keyboard.move")}
-                  side="top"
-                >
+                <WidgetTooltip label={translate("widgets.keyboard.move")}>
                   <button
                     aria-label={translate("widgets.keyboard.move")}
                     className="osk-grip"
@@ -735,7 +741,7 @@ export function KeyboardWidget(): React.JSX.Element | null {
                   >
                     <GripVertical aria-hidden className="size-3.5" />
                   </button>
-                </AnimatedTooltip>
+                </WidgetTooltip>
                 <span className="osk-title">
                   {/* The title is the board picker (native <select>,
                       customizable where `appearance: base-select` exists). */}
@@ -766,9 +772,13 @@ export function KeyboardWidget(): React.JSX.Element | null {
                       aria-pressed={layer === id}
                       className="osk-tab"
                       key={id}
-                      onClick={() =>
+                      onClick={() => {
+                        if (id !== layer)
+                          playSfx("key-layer", {
+                            step: board.layers.indexOf(id),
+                          })
                         dispatch({ layer: id, type: "selectLayer" })
-                      }
+                      }}
                       type="button"
                     >
                       {layerLabel(id)}{" "}
@@ -780,10 +790,8 @@ export function KeyboardWidget(): React.JSX.Element | null {
                 </fieldset>
                 {board.hasExt ? (
                   <>
-                    <AnimatedTooltip
-                      className="osk-ext-slot"
+                    <WidgetTooltip
                       label={translate("widgets.keyboard.extTitle")}
-                      side="top"
                     >
                       <button
                         aria-describedby={extHintId}
@@ -794,18 +802,14 @@ export function KeyboardWidget(): React.JSX.Element | null {
                       >
                         {translate("widgets.keyboard.extToggle")}
                       </button>
-                    </AnimatedTooltip>
+                    </WidgetTooltip>
                     {/* The tooltip only exists while open; keep the hint readable. */}
                     <span className="sr-only" id={extHintId}>
                       {translate("widgets.keyboard.extTitle")}
                     </span>
                   </>
                 ) : null}
-                <AnimatedTooltip
-                  className="osk-slot"
-                  label={translate("widgets.keyboard.qwertyMappingHint")}
-                  side="top"
-                >
+                <WidgetTooltip label={qwertyHint}>
                   <button
                     aria-describedby={qwertyHintId}
                     aria-label={translate("widgets.keyboard.qwertyMapping")}
@@ -816,15 +820,11 @@ export function KeyboardWidget(): React.JSX.Element | null {
                   >
                     <Keyboard aria-hidden className="size-3.5" />
                   </button>
-                </AnimatedTooltip>
+                </WidgetTooltip>
                 <span className="sr-only" id={qwertyHintId}>
-                  {translate("widgets.keyboard.qwertyMappingHint")}
+                  {qwertyHint}
                 </span>
-                <AnimatedTooltip
-                  className="osk-slot"
-                  label={translate("widgets.keyboard.hideFrame")}
-                  side="top"
-                >
+                <WidgetTooltip label={translate("widgets.keyboard.hideFrame")}>
                   <button
                     aria-label={translate("widgets.keyboard.hideFrame")}
                     aria-pressed={frameless}
@@ -837,12 +837,8 @@ export function KeyboardWidget(): React.JSX.Element | null {
                   >
                     <EyeOff aria-hidden className="size-3.5" />
                   </button>
-                </AnimatedTooltip>
-                <AnimatedTooltip
-                  className="osk-slot"
-                  label={dockLabel}
-                  side="top"
-                >
+                </WidgetTooltip>
+                <WidgetTooltip label={dockLabel}>
                   <button
                     aria-label={dockLabel}
                     className="osk-icon-btn"
@@ -855,12 +851,8 @@ export function KeyboardWidget(): React.JSX.Element | null {
                       <PanelBottom aria-hidden className="size-3.5" />
                     )}
                   </button>
-                </AnimatedTooltip>
-                <AnimatedTooltip
-                  className="osk-slot"
-                  label={translate("widgets.keyboard.close")}
-                  side="top"
-                >
+                </WidgetTooltip>
+                <WidgetTooltip label={translate("widgets.keyboard.close")}>
                   <button
                     aria-label={translate("widgets.keyboard.close")}
                     className="osk-icon-btn"
@@ -870,7 +862,7 @@ export function KeyboardWidget(): React.JSX.Element | null {
                   >
                     <X aria-hidden className="size-3.5" />
                   </button>
-                </AnimatedTooltip>
+                </WidgetTooltip>
               </div>
 
               <div className="osk-halves">
@@ -893,10 +885,8 @@ export function KeyboardWidget(): React.JSX.Element | null {
                       }}
                       style={{ x, y }}
                     >
-                      <AnimatedTooltip
-                        className="osk-grip-anchor"
+                      <WidgetTooltip
                         label={translate(`widgets.keyboard.dragHalf.${half}`)}
-                        side="top"
                       >
                         <button
                           aria-label={translate(
@@ -908,12 +898,10 @@ export function KeyboardWidget(): React.JSX.Element | null {
                           onPointerDown={(event) => startHalfDrag(half, event)}
                           type="button"
                         />
-                      </AnimatedTooltip>
+                      </WidgetTooltip>
                       {half === "L" ? (
-                        <AnimatedTooltip
-                          className="osk-restore-anchor"
+                        <WidgetTooltip
                           label={translate("widgets.keyboard.showFrame")}
-                          side="top"
                         >
                           <button
                             aria-label={translate("widgets.keyboard.showFrame")}
@@ -925,7 +913,7 @@ export function KeyboardWidget(): React.JSX.Element | null {
                           >
                             <Eye aria-hidden className="size-3.5" />
                           </button>
-                        </AnimatedTooltip>
+                        </WidgetTooltip>
                       ) : null}
                       <fieldset className="osk-half">
                         <legend className="sr-only">

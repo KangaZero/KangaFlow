@@ -477,6 +477,7 @@ export function AlarmWidget(): React.JSX.Element {
         )
       )
     } else {
+      playSfx("item-add")
       updateAlarms([
         ...alarms,
         { enabled: true, id: crypto.randomUUID(), label, time: newTime },
@@ -497,6 +498,7 @@ export function AlarmWidget(): React.JSX.Element {
     )
 
   const deleteAlarm = (id: string): void => {
+    playSfx("item-remove")
     updateAlarms(alarms.filter((a) => a.id !== id))
     if (id === editingId) resetForm()
   }
@@ -504,6 +506,7 @@ export function AlarmWidget(): React.JSX.Element {
   // Pause the stopwatch and announce the split; starting has no notification.
   const toggleStopwatch = (): void => {
     if (stopwatch.running) {
+      playSfx("toggle-off")
       stopwatch.pause()
       if (stopwatch.elapsed > 0) {
         notify(
@@ -516,6 +519,7 @@ export function AlarmWidget(): React.JSX.Element {
         )
       }
     } else {
+      playSfx("toggle-on")
       stopwatch.start()
     }
   }
@@ -821,7 +825,11 @@ export function AlarmWidget(): React.JSX.Element {
                   className="gap-1.5"
                   data-env-part="key"
                   disabled={stopwatch.elapsed === 0}
-                  onClick={stopwatch.running ? stopwatch.lap : stopwatch.reset}
+                  onClick={() => {
+                    playSfx("menu-move")
+                    if (stopwatch.running) stopwatch.lap()
+                    else stopwatch.reset()
+                  }}
                   size="sm"
                   variant="outline"
                 >

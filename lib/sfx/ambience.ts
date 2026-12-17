@@ -7,7 +7,8 @@
 // motion); paused while the tab is hidden; crossfades on theme change.
 
 import { appMaster, getSharedAudio, SFX_MASTER_GAIN } from "@/lib/sfx/context"
-import { makeImpulse, noiseBuffer } from "@/lib/sfx/synth"
+import { noiseBuffer } from "@/lib/sfx/instruments"
+import { makeImpulse } from "@/lib/sfx/synth"
 
 export const AMBIENCE_KINDS = ["deepSea"] as const
 export type AmbienceKind = (typeof AMBIENCE_KINDS)[number]

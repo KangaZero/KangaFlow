@@ -1154,7 +1154,11 @@ const en = {
       layoutName: "Colemak-DH",
       move: "Move keyboard (drag; drop on the bottom edge to dock)",
       qwertyMapping: "QWERTY mapping",
-      qwertyMappingHint: "I don't use QWERTY!",
+      // What pressing the QWERTY toggle declares, by its current state.
+      qwertyMappingHint: {
+        off: "I use QWERTY",
+        on: "I don't use QWERTY!",
+      },
       showFrame: "Show keyboard frame (Esc)",
       sublabel: "On-screen split keyboard: Torabo Tsuki or Corne v4",
       title: "Keyboard",

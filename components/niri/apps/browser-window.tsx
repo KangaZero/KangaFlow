@@ -12,9 +12,11 @@ import {
   X,
 } from "lucide-react"
 import { useEffect, useId, useMemo, useRef, useState } from "react"
+import { WidgetTooltip } from "@/components/widgets/widget-tooltip"
 import { useVimInput } from "@/lib/hooks/use-vim-input"
 import { getWindowContent, setWindowContent } from "@/lib/niri-window-cache"
 import { isString, safeLocalStorage } from "@/lib/safe-storage"
+import { playSfx } from "@/lib/sfx/play"
 import { cn } from "@/lib/utils"
 import { useGlobalStates } from "@/providers/global-state-provider"
 import { useLocale } from "@/providers/locale-provider"
@@ -164,6 +166,7 @@ export function BrowserWindow({
 
   const navigate = (to: string): void => {
     const next = normalizeUrl(to)
+    playSfx("page-turn", { step: 1 })
     updateActive((t) => ({
       ...t,
       history: [...t.history.slice(0, t.index + 1), next],
@@ -178,14 +181,19 @@ export function BrowserWindow({
     const target = activeTab.index + delta
     const entry = activeTab.history[target]
     if (entry === undefined) return
+    playSfx("page-turn", { step: delta })
     updateActive((t) => ({ ...t, index: target }))
     setAddress(entry)
   }
 
-  const reload = (): void => updateActive((t) => ({ ...t, nonce: t.nonce + 1 }))
+  const reload = (): void => {
+    playSfx("page-turn", { step: 1 })
+    updateActive((t) => ({ ...t, nonce: t.nonce + 1 }))
+  }
 
   const newTab = (): void => {
     const tab = makeTab(currentHome())
+    playSfx("tab-open")
     setTabs((ts) => [...ts, tab])
     setActiveId(tab.id)
     setAddress(currentHome())
@@ -200,6 +208,7 @@ export function BrowserWindow({
 
   const closeTab = (id: string): void => {
     if (tabs.length <= 1) return
+    playSfx("tab-close")
     const idx = tabs.findIndex((t) => t.id === id)
     const next = tabs.filter((t) => t.id !== id)
     setTabs(next)
@@ -212,10 +221,12 @@ export function BrowserWindow({
     }
   }
 
-  const toggleBookmark = (): void =>
+  const toggleBookmark = (): void => {
+    playSfx(bookmarks.includes(url) ? "toggle-off" : "bookmark")
     setBookmarks((bm) =>
       bm.includes(url) ? bm.filter((u) => u !== url) : [...bm, url]
     )
+  }
 
   // Combobox options: a "go to typed" row (when the address was edited), then
   // suggestions + bookmarks, filtered by the typed text.
@@ -487,20 +498,21 @@ export function BrowserWindow({
       {bookmarks.length > 0 ? (
         <div className="border-border bg-card flex items-center gap-1 overflow-x-auto border-b px-3 py-1.5">
           {bookmarks.map((bm) => (
-            <button
-              className="text-muted-foreground hover:bg-accent hover:text-accent-foreground flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs transition-colors"
-              data-env-part="chip"
-              key={bm}
-              onClick={() => navigate(bm)}
-              title={bm}
-              type="button"
-            >
-              <Star
-                aria-hidden
-                className="size-3 fill-current text-(--qa-gold-ink)"
-              />
-              <span className="max-w-32 truncate">{hostOf(bm)}</span>
-            </button>
+            // The chip shows only the host; the tooltip carries the full URL.
+            <WidgetTooltip key={bm} label={bm} side="bottom">
+              <button
+                className="text-muted-foreground hover:bg-accent hover:text-accent-foreground flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs transition-colors"
+                data-env-part="chip"
+                onClick={() => navigate(bm)}
+                type="button"
+              >
+                <Star
+                  aria-hidden
+                  className="size-3 fill-current text-(--qa-gold-ink)"
+                />
+                <span className="max-w-32 truncate">{hostOf(bm)}</span>
+              </button>
+            </WidgetTooltip>
           ))}
         </div>
       ) : null}

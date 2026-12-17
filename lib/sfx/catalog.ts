@@ -1,9 +1,11 @@
 // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
 // Single source of truth for app sounds: the names, per-sound metadata
 // (category, motion policy, rate limit) and each sound's RECIPE as a pure,
-// testable plan of timed events. The "Magic menu" family: a timbre per role
-// (music-box celesta, crystal chime, harp, choir pad, ✨ sparkle, hollow thud)
-// in C lydian, rendered by lib/sfx/synth.ts.
+// testable plan of timed events. Each event kind is a role that
+// lib/sfx/synth.ts plays on a Baroque instrument (lib/sfx/instruments.ts):
+// celesta → coupled harpsichord, crystal → 4′ harpsichord, pluck → lute,
+// plink → buff stop, choir → chamber organ, thud → timpani, and so on,
+// all in E♭ major.
 
 export const SFX_NAMES = [
   "toggle-on",
@@ -47,6 +49,40 @@ export const SFX_NAMES = [
   "lock-wake",
   "denied",
   "unlock-burn",
+  // /environment desktop. Tiling: the pitch carries the direction (right/down
+  // a step up, left/up a step down) and tile-send lands on ws-switch's note.
+  "tile-focus",
+  "tile-bump",
+  "tile-move",
+  "tile-send",
+  "tile-fullscreen",
+  "tile-restore",
+  "tile-float",
+  "tile-tile",
+  "tile-resize",
+  "tile-center",
+  // Panels and system.
+  "launcher-open",
+  "launcher-close",
+  "lock",
+  "lang-switch",
+  "wallpaper-set",
+  // Notification centre.
+  "notify-dismiss",
+  "notify-clear",
+  // Widgets: on-screen key taps (pointer only), keyboard layers, docking, and
+  // one pair for adding / removing a note, event or alarm.
+  "key-tap",
+  "key-layer",
+  "dock-snap",
+  "item-add",
+  "item-remove",
+  // Calendar year and browser history share one page turn.
+  "page-turn",
+  // Browser.
+  "bookmark",
+  "tab-open",
+  "tab-close",
 ] as const
 export type SfxName = (typeof SFX_NAMES)[number]
 
@@ -86,6 +122,7 @@ export const SFX_META = {
     minIntervalMs: 300,
     motion: false,
   },
+  bookmark: { category: "environment", minIntervalMs: 200, motion: false },
   boop: { category: "start", minIntervalMs: 60, motion: false },
   "bubble-cover": { category: "navigation", minIntervalMs: 400, motion: true },
   "bubble-pop": { category: "navigation", minIntervalMs: 400, motion: true },
@@ -93,7 +130,24 @@ export const SFX_META = {
   "card-reveal": { category: "ui", minIntervalMs: 120, motion: true },
   copy: { category: "ui", minIntervalMs: 300, motion: false },
   denied: { category: "login", minIntervalMs: 300, motion: false },
+  "dock-snap": { category: "environment", minIntervalMs: 200, motion: false },
   "error-soft": { category: "ui", minIntervalMs: 250, motion: false },
+  "item-add": { category: "environment", minIntervalMs: 200, motion: false },
+  "item-remove": { category: "environment", minIntervalMs: 200, motion: false },
+  "key-layer": { category: "environment", minIntervalMs: 60, motion: false },
+  "key-tap": { category: "environment", minIntervalMs: 25, motion: false },
+  "lang-switch": { category: "environment", minIntervalMs: 200, motion: false },
+  "launcher-close": {
+    category: "environment",
+    minIntervalMs: 150,
+    motion: false,
+  },
+  "launcher-open": {
+    category: "environment",
+    minIntervalMs: 150,
+    motion: false,
+  },
+  lock: { category: "environment", minIntervalMs: 800, motion: false },
   "lock-wake": { category: "login", minIntervalMs: 800, motion: false },
   "menu-close": { category: "ui", minIntervalMs: 150, motion: false },
   "menu-move": { category: "ui", minIntervalMs: 30, motion: false },
@@ -105,14 +159,45 @@ export const SFX_META = {
     minIntervalMs: 450,
     motion: false,
   },
+  "notify-clear": {
+    category: "environment",
+    minIntervalMs: 400,
+    motion: false,
+  },
+  "notify-dismiss": {
+    category: "environment",
+    minIntervalMs: 120,
+    motion: false,
+  },
   "oneko-dismiss": { category: "terminal", minIntervalMs: 300, motion: false },
   "oneko-summon": { category: "terminal", minIntervalMs: 300, motion: false },
   "overview-in": { category: "environment", minIntervalMs: 200, motion: true },
   "overview-out": { category: "environment", minIntervalMs: 200, motion: true },
   "pack-tear": { category: "ui", minIntervalMs: 600, motion: false },
+  "page-turn": { category: "environment", minIntervalMs: 120, motion: false },
+  "tab-close": { category: "environment", minIntervalMs: 100, motion: false },
+  "tab-open": { category: "environment", minIntervalMs: 100, motion: false },
   "term-boot": { category: "terminal", minIntervalMs: 800, motion: false },
   "term-error": { category: "terminal", minIntervalMs: 150, motion: false },
   "theme-switch": { category: "ui", minIntervalMs: 400, motion: false },
+  "tile-bump": { category: "environment", minIntervalMs: 120, motion: false },
+  "tile-center": { category: "environment", minIntervalMs: 150, motion: false },
+  "tile-float": { category: "environment", minIntervalMs: 150, motion: false },
+  "tile-focus": { category: "environment", minIntervalMs: 40, motion: false },
+  "tile-fullscreen": {
+    category: "environment",
+    minIntervalMs: 150,
+    motion: false,
+  },
+  "tile-move": { category: "environment", minIntervalMs: 80, motion: false },
+  "tile-resize": { category: "environment", minIntervalMs: 60, motion: false },
+  "tile-restore": {
+    category: "environment",
+    minIntervalMs: 150,
+    motion: false,
+  },
+  "tile-send": { category: "environment", minIntervalMs: 200, motion: false },
+  "tile-tile": { category: "environment", minIntervalMs: 150, motion: false },
   "toast-in": {
     category: "ui",
     group: "arrival",
@@ -148,6 +233,11 @@ export const SFX_META = {
     motion: false,
   },
   "viewer-open": { category: "navigation", minIntervalMs: 250, motion: true },
+  "wallpaper-set": {
+    category: "environment",
+    minIntervalMs: 400,
+    motion: false,
+  },
   "win-close": { category: "environment", minIntervalMs: 100, motion: false },
   "win-open": { category: "environment", minIntervalMs: 100, motion: false },
   "ws-switch": { category: "environment", minIntervalMs: 120, motion: false },
@@ -157,13 +247,15 @@ export const SFX_META = {
 /* Recipes                                                                */
 /* ---------------------------------------------------------------------- */
 
-const C5 = 523.25
-const LYDIAN = [0, 2, 4, 6, 7, 9, 11] as const
-/** i-th note of C lydian from C5 (negative = lower). */
-export function lydian(i: number): number {
+/** E♭5, the tonic every sound is pitched from. */
+export const TONIC = 622.25
+/** Semitones above the tonic of each degree of the major scale. */
+export const SCALE_STEPS = [0, 2, 4, 5, 7, 9, 11] as const
+/** i-th note of E♭ major from E♭5 (negative = lower). */
+export function scale(i: number): number {
   const octave = Math.floor(i / 7)
-  const degree = LYDIAN[((i % 7) + 7) % 7] ?? 0
-  return C5 * 2 ** (octave + degree / 12)
+  const degree = SCALE_STEPS[((i % 7) + 7) % 7] ?? 0
+  return TONIC * 2 ** (octave + degree / 12)
 }
 
 export type SfxEvent =
@@ -213,7 +305,11 @@ export type SfxPlan = {
 }
 
 export type SfxOptions = {
-  /** Pitch step: workspace number for ws-switch, boop count for boop. */
+  /**
+   * Pitch step. Workspace number (ws-switch, tile-send), boop count (boop),
+   * direction ±1 (tile-focus, tile-move, lang-switch, page-turn), width step
+   * 0–6 (tile-resize), key row 0–3 (key-tap), layer 0–4 (key-layer).
+   */
   step?: number
 }
 
@@ -223,7 +319,7 @@ const note = (
   i: number,
   dur: number,
   gain: number
-): SfxEvent => ({ at, dur, f: lydian(i), gain, kind })
+): SfxEvent => ({ at, dur, f: scale(i), gain, kind })
 const run = (
   kind: "celesta" | "crystal" | "pluck",
   start: number,
@@ -235,6 +331,17 @@ const run = (
   degrees.map((i, k) => note(kind, start + k * step, i, dur, gain))
 const range = (from: number, count: number): number[] =>
   Array.from({ length: count }, (_, k) => from + k)
+const swoosh = (
+  at: number,
+  dur: number,
+  from: number,
+  to: number,
+  gain: number
+): SfxEvent => ({ at, dur, from, gain, kind: "swoosh", to })
+const clampStep = (step: number, lo: number, hi: number): number =>
+  Math.min(Math.max(step, lo), hi)
+/** +1 for right / down / forward, −1 for left / up / back. */
+const direction = (step: number): 1 | -1 => (step < 0 ? -1 : 1)
 
 export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
   alarm: () => ({
@@ -249,11 +356,18 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
         at: 0,
         attack: 0.05,
         dur: 0.25,
-        freqs: [lydian(4), lydian(0)],
+        freqs: [scale(4), scale(0)],
         gain: 0.01,
         kind: "choir",
       },
       note("celesta", 0.12, 7, 0.6, 0.08),
+    ],
+    wet: 0.35,
+  }),
+  bookmark: () => ({
+    events: [
+      note("crystal", 0, 14, 0.6, 0.045),
+      { at: 0.03, count: 3, gain: 0.025, kind: "sparkle", spread: 0.2 },
     ],
     wet: 0.35,
   }),
@@ -271,7 +385,7 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
     events: range(0, 9).map((i) => ({
       at: i * 0.045,
       dur: 0.09,
-      f: lydian(i) * 0.55,
+      f: scale(i) * 0.55,
       gain: 0.06,
       kind: "bloop" as const,
     })),
@@ -321,6 +435,14 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
     ],
     wet: 0.15,
   }),
+  "dock-snap": () => ({
+    events: [
+      { at: 0, f: 200, gain: 0.06, kind: "thud" },
+      note("pluck", 0.02, 0, 0.4, 0.04),
+      note("pluck", 0.02, 4, 0.4, 0.035),
+    ],
+    wet: 0.15,
+  }),
   "error-soft": () => ({
     dark: true,
     events: [
@@ -328,7 +450,7 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
       {
         at: 0.02,
         dur: 0.25,
-        f: lydian(-1),
+        f: scale(-1),
         gain: 0.03,
         kind: "tone",
         wave: "triangle",
@@ -336,7 +458,7 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
       {
         at: 0.02,
         dur: 0.25,
-        f: lydian(0),
+        f: scale(0),
         gain: 0.03,
         kind: "tone",
         wave: "triangle",
@@ -344,13 +466,79 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
     ],
     wet: 0.1,
   }),
+  "item-add": () => ({
+    events: [
+      ...run("pluck", 0, [7, 11], 0.05, 0.4, 0.045),
+      { at: 0.08, count: 1, gain: 0.02, kind: "sparkle", spread: 0.05 },
+    ],
+    wet: 0.25,
+  }),
+  "item-remove": () => ({
+    dark: true,
+    events: [
+      { at: 0, count: 4, gain: 0.045, kind: "clicks", spacing: 0.03 },
+      swoosh(0.02, 0.14, 2200, 700, 0.055),
+    ],
+    wet: 0.1,
+  }),
+  "key-layer": ({ step = 0 }) => ({
+    events: [note("crystal", 0, 7 + 2 * clampStep(step, 0, 4), 0.3, 0.027)],
+    wet: 0.15,
+  }),
+  // Pitched by key row so a burst of taps is not a machine gun.
+  "key-tap": ({ step = 0 }) => ({
+    events: [note("plink", 0, 2 + 2 * clampStep(step, 0, 3), 0.03, 0.018)],
+    wet: 0.03,
+  }),
+  // Up to JA (step +1), down to EN (step −1).
+  "lang-switch": ({ step = 1 }) => ({
+    events: run(
+      "celesta",
+      0,
+      direction(step) > 0 ? [4, 8] : [8, 4],
+      0.08,
+      0.4,
+      0.07
+    ),
+    wet: 0.25,
+  }),
+  "launcher-close": () => ({
+    events: [
+      swoosh(0, 0.09, 2600, 700, 0.02),
+      ...run("crystal", 0.02, [14, 11], 0.035, 0.25, 0.03),
+    ],
+    wet: 0.25,
+  }),
+  // Lighter than menu-open: the launcher opens all the time.
+  "launcher-open": () => ({
+    events: [
+      swoosh(0, 0.1, 700, 2600, 0.022),
+      ...run("crystal", 0.03, [11, 14], 0.04, 0.35, 0.035),
+    ],
+    wet: 0.3,
+  }),
+  // lock-wake in reverse: the chord falls, then a soft latch.
+  lock: () => ({
+    events: [
+      {
+        at: 0,
+        attack: 0.06,
+        dur: 0.6,
+        freqs: [scale(4) / 2, scale(0) / 2, scale(-3) / 2],
+        gain: 0.012,
+        kind: "choir",
+      },
+      { at: 0.35, f: 120, gain: 0.08, kind: "thud" },
+    ],
+    wet: 0.45,
+  }),
   "lock-wake": () => ({
     events: [
       {
         at: 0,
         attack: 0.35,
         dur: 0.5,
-        freqs: [lydian(0) / 2, lydian(4) / 2, lydian(9) / 2],
+        freqs: [scale(0) / 2, scale(4) / 2, scale(9) / 2],
         gain: 0.012,
         kind: "choir",
       },
@@ -394,6 +582,20 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
     ],
     wet: 0.4,
   }),
+  "notify-clear": () => ({
+    events: [
+      swoosh(0, 0.18, 2400, 600, 0.025),
+      ...run("pluck", 0.02, [11, 9, 7, 4], 0.04, 0.3, 0.04),
+    ],
+    wet: 0.2,
+  }),
+  "notify-dismiss": () => ({
+    events: [
+      swoosh(0, 0.08, 2000, 900, 0.03),
+      note("plink", 0.02, 9, 0.06, 0.07),
+    ],
+    wet: 0.12,
+  }),
   "oneko-dismiss": () => ({
     dark: true,
     events: [
@@ -401,7 +603,7 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
         at: 0,
         attack: 0.05,
         dur: 0.35,
-        freqs: [lydian(4), lydian(2) * 0.944],
+        freqs: [scale(4), scale(2) * 0.944],
         gain: 0.013,
         kind: "choir",
       },
@@ -422,7 +624,7 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
         at: 0,
         attack: 0.3,
         dur: 0.25,
-        freqs: [lydian(0) / 2, lydian(4) / 2, lydian(6) / 2],
+        freqs: [scale(0) / 2, scale(4) / 2, scale(6) / 2],
         gain: 0.012,
         kind: "choir",
       },
@@ -448,6 +650,23 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
     ],
     wet: 0.15,
   }),
+  "page-turn": ({ step = 1 }) => ({
+    events: [
+      direction(step) > 0
+        ? swoosh(0, 0.1, 1400, 3000, 0.025)
+        : swoosh(0, 0.1, 3000, 1400, 0.025),
+      note("pluck", 0.05, direction(step) > 0 ? 9 : 7, 0.2, 0.045),
+    ],
+    wet: 0.15,
+  }),
+  "tab-close": () => ({
+    events: run("pluck", 0, [9, 7], 0.04, 0.2, 0.035),
+    wet: 0.1,
+  }),
+  "tab-open": () => ({
+    events: run("pluck", 0, [7, 9], 0.04, 0.22, 0.04),
+    wet: 0.12,
+  }),
   "term-boot": () => ({
     events: [
       ...run("crystal", 0, [7, 9, 11, 14], 0.09, 0.6, 0.04),
@@ -455,7 +674,7 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
         at: 0.1,
         attack: 0.25,
         dur: 0.5,
-        freqs: [lydian(0) / 2, lydian(4) / 2],
+        freqs: [scale(0) / 2, scale(4) / 2],
         gain: 0.012,
         kind: "choir",
       },
@@ -469,7 +688,7 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
       {
         at: 0.05,
         dur: 0.2,
-        f: lydian(-3),
+        f: scale(-3),
         gain: 0.04,
         kind: "tone",
         wave: "triangle",
@@ -483,6 +702,68 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
       { at: 0.32, count: 5, gain: 0.025, kind: "sparkle", spread: 0.3 },
     ],
     wet: 0.45,
+  }),
+  // Focus or move into the edge: a muffled timpani "no".
+  "tile-bump": () => ({
+    dark: true,
+    events: [{ at: 0, f: 240, gain: 0.065, kind: "thud" }],
+    wet: 0.05,
+  }),
+  "tile-center": () => ({
+    events: [
+      note("celesta", 0, 7, 0.35, 0.06),
+      note("celesta", 0, 11, 0.35, 0.05),
+    ],
+    wet: 0.2,
+  }),
+  "tile-float": () => ({
+    events: [
+      note("bloop", 0, 4, 0.1, 0.06),
+      note("crystal", 0.05, 11, 0.4, 0.035),
+    ],
+    wet: 0.25,
+  }),
+  // ── /environment ──────────────────────────────────────────────────────
+  "tile-focus": ({ step = 1 }) => ({
+    events: [note("plink", 0, 7 + direction(step), 0.04, 0.03)],
+    wet: 0.06,
+  }),
+  "tile-fullscreen": () => ({
+    events: run("crystal", 0, [7, 11, 14], 0.035, 0.35, 0.035),
+    wet: 0.25,
+  }),
+  "tile-move": ({ step = 1 }) => ({
+    events: [
+      direction(step) > 0
+        ? swoosh(0, 0.09, 900, 1800, 0.02)
+        : swoosh(0, 0.09, 1800, 900, 0.02),
+      note("pluck", 0.04, 9 + direction(step), 0.22, 0.045),
+    ],
+    wet: 0.15,
+  }),
+  // The wider the column, the higher the note.
+  "tile-resize": ({ step = 1 }) => ({
+    events: [note("pluck", 0, 4 + clampStep(step, 0, 6), 0.2, 0.045)],
+    wet: 0.1,
+  }),
+  "tile-restore": () => ({
+    events: run("crystal", 0, [14, 11, 7], 0.035, 0.3, 0.03),
+    wet: 0.2,
+  }),
+  // Lands on the same note ws-switch plays for that workspace.
+  "tile-send": ({ step = 1 }) => ({
+    events: [
+      swoosh(0, 0.16, 600, 3000, 0.025),
+      note("celesta", 0.12, 2 + clampStep(step, 1, 9) * 2, 0.45, 0.07),
+    ],
+    wet: 0.3,
+  }),
+  "tile-tile": () => ({
+    events: [
+      note("pluck", 0, 4, 0.2, 0.05),
+      { at: 0.03, f: 220, gain: 0.04, kind: "thud" },
+    ],
+    wet: 0.1,
   }),
   "toast-in": () => ({
     events: [
@@ -512,7 +793,7 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
         at: 0.1,
         attack: 0.35,
         dur: 0.7,
-        freqs: [lydian(0) / 2, lydian(4) / 2, lydian(7) / 2],
+        freqs: [scale(0) / 2, scale(4) / 2, scale(7) / 2],
         gain: 0.012,
         kind: "choir",
       },
@@ -535,11 +816,11 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
         at: 0.25,
         attack: 0.35,
         dur: 0.8,
-        freqs: [lydian(0), lydian(2), lydian(4)],
+        freqs: [scale(0), scale(2), scale(4)],
         gain: 0.012,
         kind: "choir",
       },
-      { at: 0.42, dur: 1.2, f: lydian(0) / 2, gain: 0.08, kind: "celesta" },
+      { at: 0.42, dur: 1.2, f: scale(0) / 2, gain: 0.08, kind: "celesta" },
       { at: 0.4, count: 9, gain: 0.03, kind: "sparkle", spread: 0.6 },
     ],
     wet: 0.5,
@@ -551,7 +832,7 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
         at: 0.3,
         attack: 0.45,
         dur: 1.4,
-        freqs: [lydian(0) / 2, lydian(0), lydian(4), lydian(6)],
+        freqs: [scale(0) / 2, scale(0), scale(4), scale(6)],
         gain: 0.011,
         kind: "choir",
       },
@@ -564,7 +845,7 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
         to: 49,
         wave: "sine",
       },
-      { at: 0.52, dur: 1.5, f: lydian(0) / 2, gain: 0.08, kind: "celesta" },
+      { at: 0.52, dur: 1.5, f: scale(0) / 2, gain: 0.08, kind: "celesta" },
       { at: 0.5, count: 14, gain: 0.03, kind: "sparkle", spread: 1.0 },
     ],
     wet: 0.55,
@@ -572,7 +853,7 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
   "unlock-rare": () => ({
     events: [
       ...run("pluck", 0, range(4, 8), 0.04, 0.9, 0.07),
-      { at: 0.3, dur: 1.0, f: lydian(0) / 2, gain: 0.08, kind: "celesta" },
+      { at: 0.3, dur: 1.0, f: scale(0) / 2, gain: 0.08, kind: "celesta" },
       { at: 0.3, count: 6, gain: 0.03, kind: "sparkle", spread: 0.4 },
     ],
     wet: 0.45,
@@ -592,6 +873,13 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
     ],
     wet: 0.4,
   }),
+  "wallpaper-set": () => ({
+    events: [
+      ...run("pluck", 0, range(0, 5), 0.045, 0.8, 0.042),
+      { at: 0.22, count: 3, gain: 0.018, kind: "sparkle", spread: 0.25 },
+    ],
+    wet: 0.4,
+  }),
   "win-close": () => ({
     events: [
       { at: 0, dur: 0.13, from: 3000, gain: 0.025, kind: "swoosh", to: 700 },
@@ -607,9 +895,7 @@ export const SFX_RECIPES: Record<SfxName, (options: SfxOptions) => SfxPlan> = {
     wet: 0.35,
   }),
   "ws-switch": ({ step = 1 }) => ({
-    events: [
-      note("celesta", 0, 2 + Math.min(Math.max(step, 1), 9) * 2, 0.6, 0.09),
-    ],
+    events: [note("celesta", 0, 2 + clampStep(step, 1, 9) * 2, 0.6, 0.09)],
     wet: 0.35,
   }),
 }

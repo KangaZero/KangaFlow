@@ -1151,7 +1151,10 @@ const ja = {
       layoutName: "Colemak-DH",
       move: "キーボードを移動（ドラッグ。画面下端に落とすとドッキング）",
       qwertyMapping: "QWERTY 配置で対応",
-      qwertyMappingHint: "QWERTY配列なんて使わへん",
+      qwertyMappingHint: {
+        off: "QWERTY配列使うねん",
+        on: "QWERTY配列なんて使わへん",
+      },
       showFrame: "キーボードの枠を表示（Esc）",
       sublabel: "分割型オンスクリーンキーボード（Torabo Tsuki／Corne v4）",
       title: "キーボード",

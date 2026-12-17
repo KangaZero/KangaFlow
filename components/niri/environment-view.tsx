@@ -21,6 +21,11 @@ import {
 import { AboutWindow } from "@/components/niri/apps/about-window"
 import { BrowserWindow } from "@/components/niri/apps/browser-window"
 import {
+  type EnvPanel,
+  panelSound,
+  tilingSound,
+} from "@/components/niri/desktop-sound"
+import {
   getFocusedWindow,
   initialNiriState,
   niriReducer,
@@ -38,7 +43,7 @@ import {
   type BarPosition,
   DAIJI,
 } from "@/components/niri/settings"
-import type { AppId, NiriWindow } from "@/components/niri/types"
+import type { AppId, NiriAction, NiriWindow } from "@/components/niri/types"
 import { WallpaperBackground } from "@/components/niri/wallpaper-background"
 import { WallpaperDialog } from "@/components/niri/wallpaper-dialog"
 import { DraggableWindow } from "@/components/widgets/draggable-window"
@@ -114,9 +119,6 @@ const LAUNCHER_APP_IDS: readonly AppId[] = [
 
 const GAP = 6
 const PAD = 6
-
-// The mutually-exclusive overlay panels — at most one open at a time.
-type EnvPanel = "launcher" | "settings" | "wallpaper" | "help"
 
 type Hour = `${number}` & { _brand: "Hour" }
 type Minute = `${number}` & { _brand: "Minute" }
@@ -420,7 +422,29 @@ export function EnvironmentView() {
     safeLocalStorage.setItem(NUDGE_STORAGE_KEYS.visited, NUDGE_FLAG_ON)
   }, [])
 
-  const [state, dispatch] = useReducer(niriReducer, undefined, initialNiriState)
+  const [state, dispatchLayout] = useReducer(
+    niriReducer,
+    undefined,
+    initialNiriState
+  )
+  // Tiling sounds are decided at dispatch, not in an effect: a no-op action
+  // (focus into the edge) returns the same state, React skips the render, and
+  // an effect would never see the bump. The pure reducer is run once more on
+  // the state the queue will have reached (actions dispatched in one tick
+  // chain), then synced back to the committed state after each render.
+  const pendingStateRef = useRef(state)
+  useEffect(() => {
+    pendingStateRef.current = state
+  }, [state])
+  const dispatch = useCallback((action: NiriAction): void => {
+    const prev = pendingStateRef.current
+    const next = niriReducer(prev, action)
+    pendingStateRef.current = next
+    const sound = tilingSound(prev, next, action)
+    if (sound)
+      playSfx(sound.name, sound.step === undefined ? {} : { step: sound.step })
+    dispatchLayout(action)
+  }, [])
   const {
     envSettings: settings,
     setEnvSettings: setSettings,
@@ -459,26 +483,7 @@ export function EnvironmentView() {
     } else {
       hydratedRef.current = true
     }
-  }, [])
-
-  // Workspace / overview sounds. Declared BEFORE the persist effect so the
-  // restore commit still sees hydratedRef === false and stays silent (a
-  // restored layout is not a user action).
-  const soundPrevRef = useRef({
-    active: state.active,
-    overview: state.overview,
-  })
-  useEffect(() => {
-    const prev = soundPrevRef.current
-    soundPrevRef.current = { active: state.active, overview: state.overview }
-    if (!hydratedRef.current) return
-    if (prev.overview !== state.overview) {
-      playSfx(state.overview ? "overview-in" : "overview-out")
-    } else if (prev.active !== state.active) {
-      const index = state.workspaces.findIndex((w) => w.id === state.active)
-      playSfx("ws-switch", { step: index + 1 })
-    }
-  }, [state.active, state.overview, state.workspaces])
+  }, [dispatch])
 
   // Persist layout + each window's cached content on every reducer change. The
   // first change after mount IS the restore itself, so that run just marks
@@ -521,6 +526,13 @@ export function EnvironmentView() {
     []
   )
   const closePanel = useCallback(() => setPanel(null), [])
+  // Open / close sounds follow the panel state, wherever it was changed from.
+  const prevPanelRef = useRef(panel)
+  useEffect(() => {
+    const sound = panelSound(prevPanelRef.current, panel)
+    prevPanelRef.current = panel
+    if (sound) playSfx(sound)
+  }, [panel])
   const [clock, setClock] = useState(clockNowInHHMM)
   const [stripSize, setStripSize] = useState<Viewport>({ height: 0, width: 0 })
   const stripWidth = stripSize.width
@@ -707,6 +719,7 @@ export function EnvironmentView() {
     globalMatrixRunning,
     setGlobalMatrixOptions,
     isIntroComplete,
+    dispatch,
   ])
 
   const launch = (app: AppId) => {
@@ -775,7 +788,7 @@ export function EnvironmentView() {
       ".xterm-helper-textarea, .cm-content"
     )
     ;(inner ?? el).focus({ preventScroll: true })
-  }, [focusedWin, columns, focusedCol, bringToFront])
+  }, [focusedWin, columns, focusedCol, bringToFront, dispatch])
 
   // Bar placement: top/bottom lay out horizontally above/below the strip;
   // left/right lay out vertically beside it.

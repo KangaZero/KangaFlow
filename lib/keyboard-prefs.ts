@@ -5,6 +5,7 @@
 // offset and the extension-key toggle. Stored JSON is `unknown` until this
 // guard has checked it field by field.
 
+import type { TranslationKey } from "@/lib/i18n"
 import { type BoardId, type Half, isBoardId } from "@/lib/keyboards/shared"
 
 export const DOCK_MODES = ["bottom", "float"] as const
@@ -86,6 +87,23 @@ export type KeyboardOptions = {
 export const DEFAULT_KEYBOARD_OPTIONS: KeyboardOptions = {
   board: "torabo-tsuki",
   qwertyMapping: true,
+}
+
+// [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+type QwertyHintKey = Extract<
+  TranslationKey,
+  `widgets.keyboard.qwertyMappingHint.${string}`
+>
+
+/**
+ * The QWERTY toggle's hint says what pressing it declares, so it follows the
+ * state: mapping on offers "I don't use QWERTY!", mapping off "I use QWERTY".
+ * One rule for the capsule button and the Settings switch.
+ */
+export function qwertyHintKey(qwertyMapping: boolean): QwertyHintKey {
+  return qwertyMapping
+    ? "widgets.keyboard.qwertyMappingHint.on"
+    : "widgets.keyboard.qwertyMappingHint.off"
 }
 
 /** Validate stored keyboard options field by field. */

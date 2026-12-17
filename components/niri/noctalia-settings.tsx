@@ -28,6 +28,7 @@ import {
 } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { useEffect, useId, useState } from "react"
+import { BarTooltip } from "@/components/niri/bar-tooltip"
 import { GLASS_SURFACE, WINDOW_ELEVATION } from "@/components/niri/glass"
 import {
   ACCENT_COLORS,
@@ -82,6 +83,7 @@ import {
 } from "@/lib/globalStates"
 import type { TranslationKey } from "@/lib/i18n"
 import { isReducedMotion } from "@/lib/isReducedMotion"
+import { qwertyHintKey } from "@/lib/keyboard-prefs"
 import { BOARD_IDS, type BoardId } from "@/lib/keyboards/shared"
 import {
   SPRING_PANEL,
@@ -90,6 +92,7 @@ import {
   TWEEN_QUICK,
 } from "@/lib/motion"
 import { safeLocalStorage } from "@/lib/safe-storage"
+import type { SfxName } from "@/lib/sfx/catalog"
 import { playSfx } from "@/lib/sfx/play"
 import { THEMES, type Theme } from "@/lib/themes"
 import { cn } from "@/lib/utils"
@@ -240,9 +243,39 @@ function ToggleSwitch(props: {
   checked: boolean
   onToggle: () => void
   stateLabel?: string
+  // Extra words for the switch, shown in the environment's bar tooltip.
+  hint?: string
   reduce: boolean
 }): React.JSX.Element {
-  const { label, checked, onToggle, stateLabel, reduce } = props
+  const { label, checked, onToggle, stateLabel, hint, reduce } = props
+  const control = (
+    <button
+      aria-checked={checked}
+      aria-label={label}
+      className={cn(
+        "group focus-visible:outline-primary relative inline-flex h-6 w-[42px] shrink-0 items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2",
+        checked ? "bg-primary" : "bg-foreground/15",
+        !reduce && "transition-colors duration-200"
+      )}
+      data-env-part="switch"
+      onClick={onToggle}
+      role="switch"
+      type="button"
+    >
+      <span
+        aria-hidden
+        className={cn(
+          "absolute left-0.5 h-5 w-5 rounded-full bg-white shadow-[0_2px_4px_rgba(0,0,0,0.2),0_0_0_0.5px_rgba(0,0,0,0.08)]",
+          checked
+            ? "translate-x-[18px] group-active:translate-x-[13px]"
+            : "translate-x-0",
+          "group-active:w-[25px]",
+          !reduce &&
+            "transition-[translate,width] duration-300 ease-[cubic-bezier(0.32,1.25,0.5,1)]"
+        )}
+      />
+    </button>
+  )
   return (
     <span className="flex items-center gap-2.5">
       {stateLabel ? (
@@ -250,32 +283,13 @@ function ToggleSwitch(props: {
           {stateLabel}
         </span>
       ) : null}
-      <button
-        aria-checked={checked}
-        aria-label={label}
-        className={cn(
-          "group focus-visible:outline-primary relative inline-flex h-6 w-[42px] shrink-0 items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2",
-          checked ? "bg-primary" : "bg-foreground/15",
-          !reduce && "transition-colors duration-200"
-        )}
-        data-env-part="switch"
-        onClick={onToggle}
-        role="switch"
-        type="button"
-      >
-        <span
-          aria-hidden
-          className={cn(
-            "absolute left-0.5 h-5 w-5 rounded-full bg-white shadow-[0_2px_4px_rgba(0,0,0,0.2),0_0_0_0.5px_rgba(0,0,0,0.08)]",
-            checked
-              ? "translate-x-[18px] group-active:translate-x-[13px]"
-              : "translate-x-0",
-            "group-active:w-[25px]",
-            !reduce &&
-              "transition-[translate,width] duration-300 ease-[cubic-bezier(0.32,1.25,0.5,1)]"
-          )}
-        />
-      </button>
+      {hint === undefined ? (
+        control
+      ) : (
+        <BarTooltip label={hint} side="top">
+          {control}
+        </BarTooltip>
+      )}
     </span>
   )
 }
@@ -296,8 +310,11 @@ function Segmented<T extends string | number>(props: {
   value: T
   format: (option: T) => string
   onSelect: (option: T) => void
+  // What a new choice sounds like (the skin switch sounds like a theme change);
+  // null when the change already has its own sound (the theme: SfxSync).
+  sound?: SfxName | null
 }): React.JSX.Element {
-  const { label, options, value, format, onSelect } = props
+  const { label, options, value, format, onSelect, sound = "menu-move" } = props
   // Unique per instance (useId), so the sliding highlight only animates within
   // this control. It was built from the label, but one section can hold several
   // controls with the same label (each widget's "Default position"): Motion then
@@ -316,7 +333,10 @@ function Segmented<T extends string | number>(props: {
             aria-pressed={selected}
             className="focus-visible:outline-primary relative rounded-lg px-3 py-1.5 text-[13px] focus-visible:outline-2"
             key={String(option)}
-            onClick={() => onSelect(option)}
+            onClick={() => {
+              if (!selected && sound !== null) playSfx(sound)
+              onSelect(option)
+            }}
             type="button"
             whileTap={{ scale: 0.94 }}
           >
@@ -590,6 +610,10 @@ export function NoctaliaSettings(props: {
     notes: isNotesOpen,
   }
   const [section, setSection] = useState<SectionId>("appearance")
+  const selectSection = (id: SectionId): void => {
+    if (id !== section) playSfx("menu-tab")
+    setSection(id)
+  }
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const reduce = isReducedMotion(animationPref, useReducedMotion())
 
@@ -687,7 +711,7 @@ export function NoctaliaSettings(props: {
                       return (
                         <DropdownMenuItem
                           key={s.id}
-                          onClick={() => setSection(s.id)}
+                          onClick={() => selectSection(s.id)}
                         >
                           <Icon aria-hidden className="mr-2 size-4" />
                           {translate(s.labelKey)}
@@ -767,7 +791,7 @@ export function NoctaliaSettings(props: {
                             )}
                             data-env-part="nav"
                             key={s.id}
-                            onClick={() => setSection(s.id)}
+                            onClick={() => selectSection(s.id)}
                             type="button"
                           >
                             {active ? (
@@ -850,6 +874,7 @@ export function NoctaliaSettings(props: {
                           label={translate("environment.settings.skin")}
                           onSelect={(skin) => set("skin", skin)}
                           options={ENV_SKINS}
+                          sound="theme-switch"
                           value={settings.skin}
                         />
                       </SettingCard>
@@ -862,6 +887,7 @@ export function NoctaliaSettings(props: {
                           label={translate("environment.settings.theme")}
                           onSelect={(t) => void toggleTheme(t, 250)}
                           options={THEMES}
+                          sound={null}
                           value={activeTheme}
                         />
                       </SettingCard>
@@ -1293,12 +1319,7 @@ export function NoctaliaSettings(props: {
                                   aria-hidden
                                   className="text-muted-foreground size-3.5"
                                 />
-                                <span
-                                  className="flex-1 text-[13px]"
-                                  title={translate(
-                                    "widgets.keyboard.qwertyMappingHint"
-                                  )}
-                                >
+                                <span className="flex-1 text-[13px]">
                                   {translate("widgets.keyboard.qwertyMapping")}
                                 </span>
                                 <ToggleSwitch
@@ -1306,8 +1327,14 @@ export function NoctaliaSettings(props: {
                                     settings.widgetDefaults.keyboard.options
                                       .qwertyMapping
                                   }
+                                  hint={translate(
+                                    qwertyHintKey(
+                                      settings.widgetDefaults.keyboard.options
+                                        .qwertyMapping
+                                    )
+                                  )}
                                   label={translate(
-                                    "widgets.keyboard.qwertyMappingHint"
+                                    "widgets.keyboard.qwertyMapping"
                                   )}
                                   onToggle={() =>
                                     setWidget("keyboard", {

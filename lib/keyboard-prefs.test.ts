@@ -1,11 +1,13 @@
 // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
 import { describe, expect, it } from "vitest"
 
+import { LOCALES, t } from "@/lib/i18n"
 import {
   DEFAULT_KEYBOARD_OPTIONS,
   DEFAULT_KEYBOARD_PREFS,
   parseKeyboardOptions,
   parseKeyboardPrefs,
+  qwertyHintKey,
 } from "@/lib/keyboard-prefs"
 
 describe("parseKeyboardPrefs", () => {
@@ -64,5 +66,22 @@ describe("parseKeyboardOptions", () => {
     expect(
       parseKeyboardOptions({ board: "corne", qwertyMapping: "yes" })
     ).toEqual({ board: "corne", qwertyMapping: true })
+  })
+})
+
+describe("qwertyHintKey", () => {
+  it("offers the opposite declaration of the current state", () => {
+    expect(t(qwertyHintKey(true))).toBe("I don't use QWERTY!")
+    expect(t(qwertyHintKey(false))).toBe("I use QWERTY")
+  })
+
+  it("has two distinct, authored hints in every locale", () => {
+    for (const locale of LOCALES) {
+      const on = t(qwertyHintKey(true), locale)
+      const off = t(qwertyHintKey(false), locale)
+      expect(on).not.toBe(off)
+      expect(on).not.toContain("qwertyMappingHint")
+      expect(off).not.toContain("qwertyMappingHint")
+    }
   })
 })

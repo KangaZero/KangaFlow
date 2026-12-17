@@ -3,9 +3,8 @@ import { describe, expect, it, vi } from "vitest"
 
 import { RARITIES } from "@/lib/achievements"
 import {
-  type AudioLike,
   playUnlockSound,
-  scheduleUnlockSound,
+  unlockCapsulePlan,
   unlockSoundPlan,
 } from "@/lib/unlock-sound"
 
@@ -48,68 +47,15 @@ describe("unlockSoundPlan", () => {
   })
 })
 
-function fakeAudio() {
-  const param = () => ({
-    exponentialRampToValueAtTime: vi.fn(),
-    linearRampToValueAtTime: vi.fn(),
-    setValueAtTime: vi.fn(),
-    value: 0,
-  })
-  const node = () => ({ connect: vi.fn((next: unknown) => next) })
-  const created = {
-    buffers: 0,
-    filters: 0,
-    gains: 0,
-    oscillators: 0,
-    sources: 0,
-  }
-  const audio = {
-    createBiquadFilter: () => {
-      created.filters++
-      return { ...node(), frequency: param(), Q: param(), type: "" }
-    },
-    createBuffer: (_c: number, length: number) => {
-      created.buffers++
-      return { getChannelData: () => new Float32Array(length) }
-    },
-    createBufferSource: () => {
-      created.sources++
-      return { ...node(), buffer: null, start: vi.fn() }
-    },
-    createGain: () => {
-      created.gains++
-      return { ...node(), gain: param() }
-    },
-    createOscillator: () => {
-      created.oscillators++
-      return {
-        ...node(),
-        frequency: param(),
-        start: vi.fn(),
-        stop: vi.fn(),
-        type: "",
-      }
-    },
-    currentTime: 10,
-    destination: {},
-    sampleRate: 48000,
-  }
-  // A structural test double for the narrow AudioLike slice (jsdom has no Web Audio).
-  return { audio: audio as unknown as AudioLike, created }
-}
-
-describe("scheduleUnlockSound / playUnlockSound", () => {
-  it("builds the expected nodes for a legendary unlock", () => {
-    const { audio, created } = fakeAudio()
-    scheduleUnlockSound(audio, unlockSoundPlan("legendary", false))
-    const plan = unlockSoundPlan("legendary", false)
-    const count = (k: string) => plan.filter((e) => e.kind === k).length
-    expect(created.sources).toBe(count("crack"))
-    expect(created.buffers).toBe(count("crack"))
-    expect(created.filters).toBe(count("crack"))
-    expect(created.oscillators).toBe(
-      count("tone") + count("riser") + count("pop") + count("boom")
+describe("unlockCapsulePlan / playUnlockSound", () => {
+  it("keeps only the capsule layers, in the full plan's order", () => {
+    const capsule = unlockCapsulePlan("legendary", false)
+    expect(capsule.map((e) => e.kind)).toEqual(
+      unlockSoundPlan("legendary", false)
+        .map((e) => e.kind)
+        .filter((k) => k === "riser" || k === "crack" || k === "pop")
     )
+    expect(unlockCapsulePlan("mythic", true)).toEqual([])
   })
 
   it("creates nothing (not even a context) when sound is off", () => {

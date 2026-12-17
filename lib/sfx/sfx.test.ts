@@ -10,12 +10,14 @@ import {
 } from "@/lib/sfx/ambience"
 import {
   LOGIN_SFX,
-  lydian,
   peakEventGain,
+  SCALE_STEPS,
   SFX_META,
   SFX_NAMES,
   SFX_RECIPES,
   type SfxEvent,
+  scale,
+  TONIC,
 } from "@/lib/sfx/catalog"
 import {
   createRateLimiter,
@@ -60,9 +62,40 @@ describe("catalog", () => {
   it("boop climbs with the boop count", () => {
     const f = (step: number) =>
       firstFrequency(SFX_RECIPES.boop({ step }).events[0])
-    expect(f(1)).toBe(lydian(4))
+    expect(f(1)).toBe(scale(4))
     expect(f(3)).toBeGreaterThan(f(2))
     expect(f(100)).toBe(f(11))
+  })
+
+  it("is in E♭ major from E♭5", () => {
+    expect(scale(0)).toBe(TONIC)
+    expect(scale(7)).toBeCloseTo(TONIC * 2)
+    expect(scale(-7)).toBeCloseTo(TONIC / 2)
+    // A♭ (the 4th), not lydian's A: the major scale's perfect fourth.
+    expect(scale(3)).toBeCloseTo(TONIC * 2 ** (5 / 12))
+    expect(SCALE_STEPS).toEqual([0, 2, 4, 5, 7, 9, 11])
+  })
+
+  it("tile-send lands on ws-switch's note for the same workspace", () => {
+    for (const step of [1, 2, 3]) {
+      const sent = SFX_RECIPES["tile-send"]({ step }).events.at(-1)
+      const switched = SFX_RECIPES["ws-switch"]({ step }).events[0]
+      expect(firstFrequency(sent)).toBe(firstFrequency(switched))
+    }
+  })
+
+  it("directional sounds go up for +1 and down for −1", () => {
+    for (const name of ["tile-focus", "tile-move", "page-turn"] as const) {
+      const f = (step: number) =>
+        firstFrequency(SFX_RECIPES[name]({ step }).events.find((e) => "f" in e))
+      expect(f(1)).toBeGreaterThan(f(-1))
+    }
+  })
+
+  it("frequent environment sounds stay quieter than their neighbours", () => {
+    // Sounds that can repeat every few tens of ms (held keys, typing).
+    for (const name of ["tile-focus", "key-tap", "tile-resize"] as const)
+      expect(peakEventGain(SFX_RECIPES[name]({}))).toBeLessThanOrEqual(0.045)
   })
 })
 

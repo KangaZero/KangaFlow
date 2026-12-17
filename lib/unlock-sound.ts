@@ -4,15 +4,26 @@
 // Web Audio nodes. Gentle levels; layers grow with rarity:
 //   riser during the capsule rattle → crack + pop at the open → chime
 //   arpeggio at the impact, + low boom from rare, + high shimmer from legendary.
-// playUnlockSound keeps only the capsule layers (riser/crack/pop) and voices
-// the reward with the Magic-menu `unlock-<rarity>` recipe from lib/sfx.
+// playUnlockSound keeps only the capsule layers (riser/crack/pop), played on
+// the Baroque ensemble (harpsichord run + timpani roll, a timpani-and-chord
+// crack, a lute pop), and voices the reward with the `unlock-<rarity>` recipe
+// from lib/sfx.
 
 import { rarityLevel, unlockTimeline } from "@/lib/achievement-unlock"
 import type { Rarity } from "@/lib/achievements"
-import { SFX_RECIPES } from "@/lib/sfx/catalog"
-import { appMaster } from "@/lib/sfx/context"
+import { SFX_RECIPES, scale, TONIC } from "@/lib/sfx/catalog"
+import { SFX_MASTER_GAIN } from "@/lib/sfx/context"
+import {
+  degreeOf,
+  harpsichord,
+  lute,
+  noiseHit,
+  snapToKey,
+  timpani,
+  timpaniRoll,
+} from "@/lib/sfx/instruments"
 import { sfxMaster } from "@/lib/sfx/play"
-import { renderPlan } from "@/lib/sfx/synth"
+import { renderPlan, reverbBus } from "@/lib/sfx/synth"
 
 export type SoundEvent =
   | {
@@ -101,152 +112,95 @@ export function unlockSoundPlan(
   return events
 }
 
-/** The slice of the Web Audio API the scheduler uses (lets tests pass a fake). */
-export type AudioLike = Pick<
-  AudioContext,
-  | "currentTime"
-  | "destination"
-  | "sampleRate"
-  | "createOscillator"
-  | "createGain"
-  | "createBiquadFilter"
-  | "createBuffer"
-  | "createBufferSource"
+export type CapsuleEvent = Extract<
+  SoundEvent,
+  { kind: "riser" | "crack" | "pop" }
 >
 
-function envelope(
-  audio: AudioLike,
-  start: number,
-  peak: number,
-  release: number,
-  output: AudioNode
-): GainNode {
-  const gain = audio.createGain()
-  gain.gain.setValueAtTime(0, start)
-  gain.gain.linearRampToValueAtTime(peak, start + 0.012)
-  gain.gain.exponentialRampToValueAtTime(0.0001, start + release)
-  gain.connect(output)
-  return gain
-}
+const isCapsuleEvent = (event: SoundEvent): event is CapsuleEvent =>
+  event.kind === "riser" || event.kind === "crack" || event.kind === "pop"
 
-function oscillator(
-  audio: AudioLike,
-  type: OscillatorType,
-  frequency: number,
-  start: number,
-  stop: number
-): OscillatorNode {
-  const osc = audio.createOscillator()
-  osc.type = type
-  osc.frequency.setValueAtTime(frequency, start)
-  osc.start(start)
-  osc.stop(stop)
-  return osc
-}
+// Level trims matching the earlier oscillator layers (offline-render calibrated).
+const CAPSULE_TRIM = {
+  crack: 0.1075,
+  pop: 1.6965,
+  riser: 1.0366,
+} as const satisfies Record<CapsuleEvent["kind"], number>
+// The capsule sits in the room with the reward, with a little hall.
+const CAPSULE_HALL = 0.2
 
 /**
- * Build every node for `plan`, offset from the context's current time, into
- * `output`: the app master in the app, the speakers by default.
+ * Build the capsule layers into `master` (the effects bus), offset from
+ * `startAt`. Plan gains were set for the app master directly, so they are
+ * divided by the effects bus's own gain.
  */
-export function scheduleUnlockSound(
-  audio: AudioLike,
-  plan: readonly SoundEvent[],
-  output: AudioNode = audio.destination
+export function renderCapsule(
+  ctx: BaseAudioContext,
+  master: AudioNode,
+  events: readonly CapsuleEvent[],
+  startAt: number
 ): void {
-  const t0 = audio.currentTime
-  for (const event of plan) {
-    const start = t0 + event.at
+  const bus = reverbBus(ctx, master)
+  const out = ctx.createGain()
+  out.connect(bus.dry)
+  const send = ctx.createGain()
+  send.gain.value = CAPSULE_HALL
+  out.connect(send).connect(bus.wet)
+  for (const event of events) {
+    const t = startAt + event.at
+    const gain = (event.gain / SFX_MASTER_GAIN) * CAPSULE_TRIM[event.kind]
     switch (event.kind) {
-      case "tone": {
-        const out = envelope(audio, start, event.gain, event.duration, output)
-        oscillator(
-          audio,
-          event.wave,
-          event.frequency,
-          start,
-          start + event.duration + 0.05
-        ).connect(out)
-        break
-      }
       case "riser": {
-        const gain = audio.createGain()
-        gain.gain.setValueAtTime(0, start)
-        gain.gain.linearRampToValueAtTime(
-          event.gain,
-          start + event.duration * 0.9
-        )
-        gain.gain.linearRampToValueAtTime(0, start + event.duration)
-        gain.connect(output)
-        const osc = oscillator(
-          audio,
-          "sawtooth",
-          event.from,
-          start,
-          start + event.duration + 0.05
-        )
-        osc.frequency.exponentialRampToValueAtTime(
-          event.to,
-          start + event.duration
-        )
-        osc.connect(gain)
+        // A harpsichord run up the scale under a crescendo timpani roll.
+        const from = degreeOf(event.from)
+        const notes = Math.max(4, degreeOf(event.to) - from + 1)
+        for (let k = 0; k < notes; k++) {
+          const p = k / (notes - 1)
+          const at = t + event.duration * p ** 0.7 * 0.95
+          harpsichord(
+            ctx,
+            out,
+            at,
+            scale(from + k),
+            0.12,
+            gain * (0.3 + 0.7 * p)
+          )
+        }
+        timpaniRoll(ctx, out, t, event.duration, gain * 0.6, snapToKey(98, [7]))
         break
       }
-      case "crack": {
-        // Short decaying noise burst through a bandpass: the capsule splitting.
-        const length = Math.floor(audio.sampleRate * 0.14)
-        const buffer = audio.createBuffer(1, length, audio.sampleRate)
-        const data = buffer.getChannelData(0)
-        for (let i = 0; i < length; i++)
-          data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** 2
-        const source = audio.createBufferSource()
-        source.buffer = buffer
-        const band = audio.createBiquadFilter()
-        band.type = "bandpass"
-        band.frequency.value = 1900
-        band.Q.value = 0.9
-        source
-          .connect(band)
-          .connect(envelope(audio, start, event.gain, 0.14, output))
-        source.start(start)
+      case "crack":
+        // The drum on the low tonic and a spread chord: the capsule splits.
+        timpani(ctx, out, t, TONIC / 4, gain)
+        for (const [k, degree] of [-7, -5, -3, 0].entries())
+          harpsichord(ctx, out, t + k * 0.006, scale(degree), 0.5, gain * 0.6)
         break
-      }
-      case "pop": {
-        const out = envelope(audio, start, event.gain, 0.1, output)
-        const osc = oscillator(audio, "sine", 950, start, start + 0.12)
-        osc.frequency.exponentialRampToValueAtTime(180, start + 0.09)
-        osc.connect(out)
+      case "pop":
+        lute(ctx, out, t, scale(7), 0.3, gain)
+        noiseHit(ctx, out, t, 0.02, gain * 0.4, "bandpass", 900, 2)
         break
-      }
-      case "boom": {
-        const out = envelope(audio, start, event.gain, 0.45, output)
-        const osc = oscillator(audio, "sine", 140, start, start + 0.5)
-        osc.frequency.exponentialRampToValueAtTime(45, start + 0.4)
-        osc.connect(out)
-        break
-      }
+      default:
+        event satisfies never
     }
   }
 }
 
 /**
  * The capsule part of an unlock (riser during the rattle, crack + pop at the
- * open), synced to the capsule visuals. The reward itself is the Magic-menu
+ * open), synced to the capsule visuals. The reward itself is the
  * unlock recipe from lib/sfx (played at the impact beat by playUnlockSound).
  */
 export function unlockCapsulePlan(
   rarity: Rarity,
   reduced: boolean
-): SoundEvent[] {
-  return unlockSoundPlan(rarity, reduced).filter(
-    (event) =>
-      event.kind === "riser" || event.kind === "crack" || event.kind === "pop"
-  )
+): CapsuleEvent[] {
+  return unlockSoundPlan(rarity, reduced).filter(isCapsuleEvent)
 }
 
 /**
  * Play only when the user opted in. The context comes from `getAudio`, which is
  * NOT called at all when sound is off, so nothing is created in that case.
- * Capsule events stay timed to the animation; the Magic-menu reward recipe
+ * Capsule events stay timed to the animation; the reward recipe
  * plays at the impact beat (at once under reduced motion: no capsule).
  * Returns whether anything was scheduled.
  */
@@ -264,10 +218,11 @@ export function playUnlockSound({
   if (!enabled) return false
   const audio = getAudio()
   if (!audio) return false
-  scheduleUnlockSound(
+  renderCapsule(
     audio,
+    sfxMaster(audio),
     unlockCapsulePlan(rarity, reduced),
-    appMaster(audio)
+    audio.currentTime
   )
   const impact = reduced ? 0 : unlockTimeline(rarity).impactAt / 1000
   renderPlan(

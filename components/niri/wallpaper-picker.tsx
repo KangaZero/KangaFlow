@@ -7,6 +7,7 @@ import { useTheme } from "next-themes"
 import { WALLPAPERS, type WallpaperId } from "@/components/niri/settings"
 import { WallpaperBackground } from "@/components/niri/wallpaper-background"
 import { SPRING_TAP } from "@/lib/motion"
+import { playSfx } from "@/lib/sfx/play"
 import { DEFAULT_THEME, isTheme } from "@/lib/themes"
 import { cn } from "@/lib/utils"
 import { useLocale } from "@/providers/locale-provider"
@@ -54,7 +55,10 @@ export function WallpaperPicker({
             aria-pressed={selected}
             className="group flex flex-col gap-1.5 text-left focus-visible:outline-none"
             key={w}
-            onClick={() => onChange(w)}
+            onClick={() => {
+              if (!selected) playSfx("wallpaper-set")
+              onChange(w)
+            }}
             type="button"
           >
             <span

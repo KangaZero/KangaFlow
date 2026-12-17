@@ -31,6 +31,7 @@ import { useVimInput } from "@/lib/hooks/use-vim-input"
 import { LOCALES, type Locale } from "@/lib/i18n"
 import { SPRING_REORDER, TWEEN_QUICK } from "@/lib/motion"
 import { asArrayOf, isString, safeLocalStorage } from "@/lib/safe-storage"
+import { playSfx } from "@/lib/sfx/play"
 import { THEMES, type Theme } from "@/lib/themes"
 import { cn } from "@/lib/utils"
 import { Z_LAYERS } from "@/lib/z-order"
@@ -179,6 +180,7 @@ export function NoctaliaLauncher(props: {
           //! Order is important, else it will not open
           onClose()
           setIsLoggedIn("hidden")
+          playSfx("lock")
         },
         sublabel: translate("nav.lock.sublabel"),
       },

@@ -25,6 +25,7 @@ import { interpolate } from "@/lib/i18n"
 import { isCommitEnter } from "@/lib/keyboard-events"
 import { SPRING_LIST, SPRING_TAP } from "@/lib/motion"
 import { asArrayOf, safeLocalStorage } from "@/lib/safe-storage"
+import { playSfx } from "@/lib/sfx/play"
 import { cn } from "@/lib/utils"
 import { useGlobalStates } from "@/providers/global-state-provider"
 import { useLocale } from "@/providers/locale-provider"
@@ -122,6 +123,7 @@ function CaptionLabelPicker({ id }: CaptionLabelProps): React.JSX.Element {
   }
 
   function shiftYear(dir: 1 | -1): void {
+    playSfx("page-turn", { step: dir })
     goToMonth(new Date(year + dir, monthIdx, 1))
   }
 
@@ -215,12 +217,15 @@ export function CalendarWidget(): React.JSX.Element {
       id: crypto.randomUUID(),
       title: newTitle.trim(),
     }
+    playSfx("item-add")
     updateEvents([...events, ev])
     setNewTitle("")
   }
 
-  const deleteEvent = (id: string): void =>
+  const deleteEvent = (id: string): void => {
+    playSfx("item-remove")
     updateEvents(events.filter((e) => e.id !== id))
+  }
 
   // Build a set of dates that have events for the calendar day modifier.
   const eventDates = new Set(events.map((e) => e.date))

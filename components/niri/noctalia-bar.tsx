@@ -16,6 +16,7 @@ import { type BorderRadius, DAIJI } from "@/components/niri/settings"
 import { SystemStatus } from "@/components/niri/system-status"
 import type { Locale } from "@/lib/i18n"
 import { SPRING_PILL } from "@/lib/motion"
+import { playSfx } from "@/lib/sfx/play"
 import { cn } from "@/lib/utils"
 import { useLocale } from "@/providers/locale-provider"
 import { useNotifications } from "@/providers/notifications-provider"
@@ -149,8 +150,24 @@ export function NoctaliaBar(props: {
   // Every bar tooltip opens toward the desktop (one helper, no per-call ternaries).
   const tipSide = barTooltipSide(barPosition)
   const title = activeWindowTitle === "" ? "—" : activeWindowTitle
+  // The title truncates, so the full one is in a tooltip (none for the dash).
+  const titleText = (
+    <span
+      className={cn(
+        "text-muted-foreground truncate",
+        isV ? "max-h-30 [writing-mode:vertical-rl]" : "max-w-55",
+        title.length > TITLE_FADE_FROM && "bar-title-fade text-clip"
+      )}
+      data-env-part="bar-title"
+      data-vertical={isV}
+    >
+      {title}
+    </span>
+  )
 
   function switchLocale(): void {
+    // Up a third to JA, back down to EN.
+    playSfx("lang-switch", { step: otherLayout === "ja" ? 1 : -1 })
     setLocale(otherLayout)
     notify(
       translate(
@@ -203,18 +220,13 @@ export function NoctaliaBar(props: {
             <SiNixos />
           </button>
         </BarTooltip>
-        <span
-          className={cn(
-            "text-muted-foreground truncate",
-            isV ? "max-h-30 [writing-mode:vertical-rl]" : "max-w-55",
-            title.length > TITLE_FADE_FROM && "bar-title-fade text-clip"
-          )}
-          data-env-part="bar-title"
-          data-vertical={isV}
-          title={activeWindowTitle === "" ? undefined : activeWindowTitle}
-        >
-          {title}
-        </span>
+        {activeWindowTitle === "" ? (
+          titleText
+        ) : (
+          <BarTooltip label={activeWindowTitle} side={tipSide}>
+            {titleText}
+          </BarTooltip>
+        )}
       </div>
 
       {/* CENTER: workspace pills, clock, keyboard-layout badge */}

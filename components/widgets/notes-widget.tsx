@@ -21,6 +21,7 @@ import {
   saveOpenIds,
 } from "@/lib/notes"
 import { htmlToPlainText } from "@/lib/rich-text"
+import { playSfx } from "@/lib/sfx/play"
 import { cn } from "@/lib/utils"
 import { useGlobalStates } from "@/providers/global-state-provider"
 import { useLocale } from "@/providers/locale-provider"
@@ -68,11 +69,13 @@ export function NotesWidget(): React.JSX.Element {
 
   const addNote = (): void => {
     const note = createNote(notes.map((n) => n.title))
+    playSfx("item-add")
     persist([note, ...notes])
     openNote(note.id)
   }
 
   const deleteNote = (id: string): void => {
+    playSfx("item-remove")
     persist(notes.filter((n) => n.id !== id))
     closeNote(id)
   }

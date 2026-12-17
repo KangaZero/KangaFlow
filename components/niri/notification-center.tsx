@@ -79,6 +79,7 @@ export function NotificationCenter({
   function handleClearAll() {
     if (clearing || notifications.length === 0) return
     setClearing(true)
+    playSfx("notify-clear")
     const ids = notifications.map((n) => n.id)
     let accumulated = 0
     let interval = 120
@@ -223,7 +224,10 @@ export function NotificationCenter({
                         <motion.button
                           aria-label={translate("notifications.dismiss")}
                           className="text-muted-foreground hover:text-destructive rounded p-1 transition-colors"
-                          onClick={() => dismiss(n.id)}
+                          onClick={() => {
+                            playSfx("notify-dismiss")
+                            dismiss(n.id)
+                          }}
                           transition={SPRING_CARD}
                           type="button"
                           whileTap={{ scale: 0.8 }}
@@ -243,6 +247,7 @@ export function NotificationCenter({
                               key={opt.minutes}
                               onClick={() => {
                                 remind(opt.minutes, n.message, n.target, n.type)
+                                playSfx("notify-dismiss")
                                 dismiss(n.id)
                               }}
                               type="button"

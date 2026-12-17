@@ -263,16 +263,13 @@
      raster): median press cost ~220ms without this, ~75ms with it. */
   will-change: transform;
 }
-/* The grip and the restore button sit inside an AnimatedTooltip wrapper, so their
-   placement (and frameless show/hide) lives on the wrapper, not the button:
-   an absolutely placed button inside the wrapper would lose its anchor. */
-.osk-grip-anchor {
+/* The capsule and grip tooltips are portaled (WidgetTooltip), so every control
+   is placed directly: no wrapper sits between a button and its anchor. */
+.osk-half-grip {
   position: absolute;
   top: 6px;
   left: 50%;
   translate: -50% 0;
-}
-.osk-half-grip {
   display: grid;
   place-items: center;
   width: 64px;
@@ -550,7 +547,7 @@
    at once, so focus can return to the toggle in the same frame. */
 .osk-capsule,
 .osk-foot,
-.osk-grip-anchor {
+.osk-half-grip {
   transition: opacity 0.22s ease;
 }
 .osk-root[data-frameless] .osk-slab {
@@ -559,7 +556,7 @@
   box-shadow: none;
   backdrop-filter: none;
 }
-.osk-root[data-frameless] :is(.osk-capsule, .osk-foot, .osk-grip-anchor) {
+.osk-root[data-frameless] :is(.osk-capsule, .osk-foot, .osk-half-grip) {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -572,17 +569,12 @@
    hidden capsule keeps, so it never covers a key on any board or screen. Its
    own surface keeps the icon readable over the bare wallpaper; skins restyle
    it through --restore-fill / --restore-shadow. */
-.osk-restore-anchor {
+.osk-icon-btn.osk-restore {
   position: absolute;
   right: 0;
   bottom: calc(100% + 6px);
   z-index: 2;
   display: none;
-}
-.osk-root[data-frameless] .osk-restore-anchor {
-  display: flex;
-}
-.osk-icon-btn.osk-restore {
   width: max(26px, var(--target));
   height: max(26px, var(--target));
   color: var(--foreground);
@@ -591,6 +583,9 @@
     color-mix(in oklab, var(--card) 85%, transparent)
   );
   box-shadow: var(--restore-shadow, 0 4px 14px rgb(0 0 0 / 0.3));
+}
+.osk-root[data-frameless] .osk-icon-btn.osk-restore {
+  display: inline-grid;
 }
 .osk-icon-btn.osk-restore:is(:hover, :focus-visible) {
   background: var(--primary);
@@ -606,7 +601,6 @@
     .osk-slab,
     .osk-capsule,
     .osk-foot,
-    .osk-grip-anchor,
     .osk-half-grip,
     .osk-restore,
     .osk-ball,
@@ -665,7 +659,7 @@
     padding: 3px;
     border-radius: calc(var(--target) / 2 + 3px);
   }
-  .osk-capsule > :is(.osk-tabs, .osk-ext-slot) {
+  .osk-capsule > :is(.osk-tabs, .osk-toggle) {
     grid-row: 2;
   }
   /* A fieldset's UA min-inline-size: min-content would widen the grid. */
@@ -677,15 +671,19 @@
     overscroll-behavior-x: contain;
     scrollbar-width: none;
   }
-  .osk-capsule:has(> .osk-ext-slot) > .osk-tabs {
+  .osk-capsule:has(> .osk-toggle) > .osk-tabs {
     grid-column: 1 / -3;
   }
-  .osk-capsule > .osk-ext-slot {
+  .osk-capsule > .osk-toggle {
     grid-column: -3 / -1;
     justify-self: end;
+    align-self: center;
   }
-  .osk-slot > :is(.osk-icon-btn, .osk-grip) {
-    flex: 1;
+  /* Fill the track, height from the ratio. `stretch` must be explicit: a grid
+     item with an aspect-ratio sizes `normal` like `start`, not `stretch`. */
+  .osk-capsule > :is(.osk-icon-btn, .osk-grip) {
+    justify-self: stretch;
+    align-self: center;
     width: auto;
     height: auto;
     aspect-ratio: 1;
@@ -705,7 +703,7 @@
   .osk-board-select {
     min-block-size: var(--target);
   }
-  .osk-grip-anchor {
+  .osk-half-grip {
     display: none;
   }
   .osk-slab {

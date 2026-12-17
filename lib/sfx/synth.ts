@@ -1,27 +1,29 @@
 // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
-// Renders an SfxPlan into Web Audio nodes: the role timbres plus a shared
-// convolution-reverb bus (synthetic impulse responses, a bright hall and a
-// darker short room for negatives). Browser-only; plans are tested instead.
+// Renders an SfxPlan into Web Audio nodes: each event kind is a role played
+// on a Baroque instrument (lib/sfx/instruments.ts), level-matched by a
+// calibrated trim, into a shared convolution-reverb bus (synthetic impulse
+// responses: a bright hall, and a darker short room for negatives).
+// Browser-only; plans and the string model are tested instead.
 
-import { lydian, type SfxEvent, type SfxPlan } from "@/lib/sfx/catalog"
+import { type SfxEvent, type SfxPlan, scale } from "@/lib/sfx/catalog"
+import {
+  buffStop,
+  glissando,
+  harpsichord,
+  krummhorn,
+  lute,
+  organ,
+  organPedal,
+  snapToKey,
+  timpani,
+} from "@/lib/sfx/instruments"
 
-type Bus = { dry: GainNode; wet: ConvolverNode; dark: ConvolverNode }
-const buses = new WeakMap<AudioNode, Bus>()
-const noiseBuffers = new WeakMap<BaseAudioContext, AudioBuffer>()
-
-export function noiseBuffer(ctx: BaseAudioContext): AudioBuffer {
-  const cached = noiseBuffers.get(ctx)
-  if (cached) return cached
-  const buffer = ctx.createBuffer(
-    1,
-    Math.floor(ctx.sampleRate * 2),
-    ctx.sampleRate
-  )
-  const data = buffer.getChannelData(0)
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
-  noiseBuffers.set(ctx, buffer)
-  return buffer
+export type ReverbBus = {
+  dry: GainNode
+  wet: ConvolverNode
+  dark: ConvolverNode
 }
+const buses = new WeakMap<AudioNode, ReverbBus>()
 
 /** Exponentially decaying stereo noise; `dark` smooths it (duller tail). */
 export function makeImpulse(
@@ -46,7 +48,8 @@ export function makeImpulse(
   return buffer
 }
 
-function bus(ctx: BaseAudioContext, master: AudioNode): Bus {
+/** The reverb bus feeding `master`, created once per master node. */
+export function reverbBus(ctx: BaseAudioContext, master: AudioNode): ReverbBus {
   const cached = buses.get(master)
   if (cached) return cached
   const dry = ctx.createGain()
@@ -66,70 +69,35 @@ function bus(ctx: BaseAudioContext, master: AudioNode): Bus {
   return created
 }
 
-function envelope(
-  ctx: BaseAudioContext,
-  t: number,
-  attack: number,
-  peak: number,
-  decay: number,
-  hold = 0
-): GainNode {
-  const gain = ctx.createGain()
-  gain.gain.setValueAtTime(0.0001, t)
-  gain.gain.linearRampToValueAtTime(peak, t + attack)
-  if (hold > 0) gain.gain.setValueAtTime(peak, t + attack + hold)
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + attack + hold + decay)
-  return gain
-}
+/**
+ * Per-role level trims: the Baroque voices are energy-matched to the earlier
+ * oscillator voices, so every recipe's gains keep meaning what they meant.
+ * Measured by an offline render of every event of each role (in E♭).
+ * "drop" is `tone` with a pitch drop (the mythic sub), voiced by the pedal.
+ */
+const TRIM = {
+  bloop: 1.4441,
+  celesta: 3.0031,
+  choir: 0.5545,
+  clicks: 1.6283,
+  crystal: 5.9293,
+  drop: 0.2973,
+  meow: 0.2106,
+  plink: 2.1217,
+  pluck: 2.4026,
+  sparkle: 3.5607,
+  swoosh: 0.4083,
+  thud: 0.4511,
+  tone: 1.1158,
+} as const satisfies Record<SfxEvent["kind"] | "drop", number>
 
-function tone(
-  ctx: BaseAudioContext,
-  out: AudioNode,
-  t: number,
-  f: number,
-  dur: number,
-  gain: number,
-  wave: OscillatorType = "sine",
-  attack = 0.003,
-  to?: number
-): void {
-  const osc = ctx.createOscillator()
-  osc.type = wave
-  osc.frequency.setValueAtTime(f, t)
-  if (to !== undefined)
-    osc.frequency.exponentialRampToValueAtTime(to, t + attack + dur)
-  osc.connect(envelope(ctx, t, attack, gain, dur)).connect(out)
-  osc.start(t)
-  osc.stop(t + attack + dur + 0.05)
-}
-
-function noise(
-  ctx: BaseAudioContext,
-  out: AudioNode,
-  t: number,
-  dur: number,
-  gain: number,
-  filter: BiquadFilterType,
-  from: number,
-  to?: number,
-  q = 1,
-  attack = 0.003
-): void {
-  const source = ctx.createBufferSource()
-  source.buffer = noiseBuffer(ctx)
-  const band = ctx.createBiquadFilter()
-  band.type = filter
-  band.Q.value = q
-  band.frequency.setValueAtTime(from, t)
-  if (to !== undefined)
-    band.frequency.exponentialRampToValueAtTime(to, t + attack + dur)
-  source
-    .connect(band)
-    .connect(envelope(ctx, t, attack, gain, dur))
-    .connect(out)
-  source.start(t, Math.random())
-  source.stop(t + attack + dur + 0.05)
-}
+// The cat's meow as a four-note harpsichord motif (pitches of the old glide).
+const MEOW = [
+  [0, 520],
+  [0.06, 700],
+  [0.12, 780],
+  [0.26, 590],
+] as const
 
 function renderEvent(
   ctx: BaseAudioContext,
@@ -139,219 +107,83 @@ function renderEvent(
 ): void {
   const t = t0 + event.at
   switch (event.kind) {
-    case "celesta": // music box: inharmonic bell partials, fast decay
-      for (const [ratio, amp] of [
-        [1, 1],
-        [2.76, 0.42],
-        [5.4, 0.18],
-        [8.93, 0.07],
-      ] as const)
-        tone(
-          ctx,
-          out,
-          t,
-          event.f * ratio,
-          event.dur / Math.sqrt(ratio),
-          event.gain * amp,
-          "sine",
-          0.0015
-        )
-      return
-    case "crystal": // glass chime: high partials + a detuned shimmer pair
-      for (const [ratio, amp, cents] of [
-        [1, 1, 0],
-        [1, 0.55, 8],
-        [2, 0.32, -6],
-        [3, 0.16, 5],
-        [4.2, 0.07, 0],
-      ] as const)
-        tone(
-          ctx,
-          out,
-          t,
-          event.f * ratio * 2 ** (cents / 1200),
-          event.dur,
-          event.gain * amp,
-          "sine",
-          0.004
-        )
-      return
-    case "pluck": {
-      // harp-ish: triangle through a closing lowpass
-      const osc = ctx.createOscillator()
-      osc.type = "triangle"
-      osc.frequency.value = event.f
-      const lowpass = ctx.createBiquadFilter()
-      lowpass.type = "lowpass"
-      lowpass.frequency.setValueAtTime(Math.min(event.f * 9, 14000), t)
-      lowpass.frequency.exponentialRampToValueAtTime(
-        event.f * 1.1,
-        t + event.dur
-      )
-      osc
-        .connect(lowpass)
-        .connect(envelope(ctx, t, 0.0015, event.gain, event.dur))
-        .connect(out)
-      osc.start(t)
-      osc.stop(t + event.dur + 0.05)
+    case "celesta": {
+      const gain = event.gain * TRIM.celesta
+      harpsichord(ctx, out, t, event.f, event.dur, gain, "coupled")
       return
     }
-    case "bloop":
-      tone(
-        ctx,
-        out,
-        t,
-        event.f,
-        event.dur,
-        event.gain,
-        "sine",
-        0.003,
-        event.f * 2.1
-      )
+    case "crystal": {
+      const gain = event.gain * TRIM.crystal
+      harpsichord(ctx, out, t, event.f, event.dur, gain, "4′")
       return
+    }
+    case "pluck":
+      lute(ctx, out, t, event.f, event.dur, event.gain * TRIM.pluck)
+      return
+    case "bloop": {
+      const dur = Math.min(event.dur * 2, 0.3)
+      lute(ctx, out, t, event.f, dur, event.gain * TRIM.bloop)
+      return
+    }
     case "plink":
-      tone(ctx, out, t, event.f, event.dur, event.gain, "sine", 0.001)
-      tone(
-        ctx,
-        out,
-        t,
-        event.f * 3,
-        event.dur * 0.5,
-        event.gain * 0.3,
-        "sine",
-        0.001
-      )
+      buffStop(ctx, out, t, event.f, event.gain * TRIM.plink)
       return
     case "choir": {
-      // detuned saws → lowpass, gentle vibrato
-      const lowpass = ctx.createBiquadFilter()
-      lowpass.type = "lowpass"
-      lowpass.frequency.value = 1500
-      lowpass.Q.value = 0.3
-      lowpass
-        .connect(envelope(ctx, t, event.attack, event.gain, event.dur))
-        .connect(out)
-      const end = t + event.attack + event.dur + 0.1
-      for (const f of event.freqs) {
-        for (const cents of [-9, 0, 8]) {
-          const osc = ctx.createOscillator()
-          osc.type = "sawtooth"
-          osc.frequency.value = f * 2 ** (cents / 1200)
-          const lfo = ctx.createOscillator()
-          lfo.frequency.value = 4.2 + Math.random() * 1.2
-          const depth = ctx.createGain()
-          depth.gain.value = f * 0.004
-          lfo.connect(depth).connect(osc.frequency)
-          osc.connect(lowpass)
-          osc.start(t)
-          lfo.start(t)
-          osc.stop(end)
-          lfo.stop(end)
-        }
-      }
+      const gain = event.gain * TRIM.choir
+      organ(ctx, out, t, event.freqs, event.attack, event.dur, gain)
       return
     }
-    case "sparkle": // ✨ high pings + bright noise ticks, randomised per play
+    case "sparkle":
+      // High 4′ notes scattered over the spread, randomised per play.
       for (let i = 0; i < event.count; i++) {
-        const tt = t + Math.random() * event.spread
-        tone(
+        const f = scale(14 + Math.floor(Math.random() * 7))
+        const gain = event.gain * TRIM.sparkle * (0.5 + Math.random() * 0.5)
+        harpsichord(
           ctx,
           out,
-          tt,
-          lydian(14 + Math.floor(Math.random() * 7)),
-          0.16,
-          event.gain * (0.5 + Math.random() * 0.5),
-          "sine",
-          0.001
+          t + Math.random() * event.spread,
+          f,
+          0.12,
+          gain,
+          "4′"
         )
-        if (i % 2 === 0)
-          noise(
-            ctx,
-            out,
-            tt,
-            0.03,
-            event.gain * 0.55,
-            "bandpass",
-            7600,
-            undefined,
-            4
-          )
       }
       return
-    case "thud": // hollow wooden knock
-      tone(ctx, out, t, event.f, 0.18, event.gain, "sine", 0.002, event.f * 0.5)
-      tone(
-        ctx,
-        out,
-        t,
-        event.f * 2.31,
-        0.06,
-        event.gain * 0.3,
-        "triangle",
-        0.001
-      )
-      noise(ctx, out, t, 0.05, event.gain * 0.45, "bandpass", 420, undefined, 3)
+    case "thud":
+      timpani(ctx, out, t, event.f, event.gain * TRIM.thud)
       return
     case "swoosh":
-      noise(
-        ctx,
-        out,
-        t,
-        event.dur,
-        event.gain,
-        "bandpass",
-        event.from,
-        event.to,
-        1.1,
-        event.dur * 0.35
-      )
+      glissando(ctx, out, t, { ...event, gain: event.gain * TRIM.swoosh })
       return
-    case "meow": {
-      // saw through a gliding bandpass formant
-      const saw = ctx.createOscillator()
-      saw.type = "sawtooth"
-      saw.frequency.setValueAtTime(520, t)
-      saw.frequency.linearRampToValueAtTime(780, t + 0.15)
-      saw.frequency.linearRampToValueAtTime(590, t + 0.38)
-      const formant = ctx.createBiquadFilter()
-      formant.type = "bandpass"
-      formant.Q.value = 6
-      formant.frequency.setValueAtTime(700, t)
-      formant.frequency.linearRampToValueAtTime(1150, t + 0.15)
-      formant.frequency.linearRampToValueAtTime(780, t + 0.38)
-      saw
-        .connect(formant)
-        .connect(envelope(ctx, t, 0.04, event.gain, 0.32))
-        .connect(out)
-      saw.start(t)
-      saw.stop(t + 0.42)
+    case "meow":
+      for (const [at, f] of MEOW)
+        harpsichord(
+          ctx,
+          out,
+          t + at,
+          snapToKey(f),
+          0.35,
+          event.gain * TRIM.meow
+        )
       return
-    }
     case "tone":
-      tone(
-        ctx,
-        out,
-        t,
-        event.f,
-        event.dur,
-        event.gain,
-        event.wave,
-        0.01,
-        event.to
-      )
+      if (event.to === undefined)
+        krummhorn(ctx, out, t, event.f, event.dur, event.gain * TRIM.tone)
+      else organPedal(ctx, out, t, event.dur, event.gain * TRIM.drop)
       return
     case "clicks":
+      // Damped buff-stop ticks at random pitches: quills on felt.
       for (let i = 0; i < event.count; i++)
-        noise(
+        buffStop(
           ctx,
           out,
           t + i * event.spacing,
-          0.02,
-          event.gain,
-          "highpass",
-          2600
+          600 + Math.random() * 800,
+          event.gain * TRIM.clicks
         )
       return
+    default:
+      event satisfies never
   }
 }
 
@@ -375,7 +207,7 @@ export function renderPlan(
   plan: SfxPlan,
   startAt: number
 ): void {
-  const b = bus(ctx, master)
+  const b = reverbBus(ctx, master)
   const out = ctx.createGain()
   out.connect(b.dry)
   if (plan.wet > 0) {
