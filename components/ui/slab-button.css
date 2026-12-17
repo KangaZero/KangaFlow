@@ -1,0 +1,39 @@
+/* [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+   The square slab icon button in the header dock's language: skewed, accent
+   frame, gold slab shadow, pressed = pushed into its shadow. Shared by the
+   header's master volume (components/master-volume.tsx) and the title
+   screen's theme switch (components/intro/title-intro.tsx). Children are
+   counter-skewed so icons stand upright. Tokens: --qa-* (app/globals.css). */
+
+.slab-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  padding: 0;
+  color: var(--qa-ink);
+  background: var(--qa-slab);
+  border: 2px solid var(--qa-hi);
+  box-shadow: 4px 4px 0 var(--qa-gold);
+  cursor: var(--cursor-pointer);
+  transform: skewX(-10deg);
+}
+.slab-button > * {
+  transform: skewX(10deg);
+}
+.slab-button:active,
+.slab-button[data-state="open"] {
+  translate: 2px 2px;
+  box-shadow: 2px 2px 0 var(--qa-gold);
+}
+.slab-button:focus-visible {
+  outline: 3px solid var(--qa-hi);
+  outline-offset: 3px;
+}
+/* Gated on the resolved preference (site setting + OS), per globals.css. */
+:root:not([data-animations="off"]) .slab-button {
+  transition:
+    translate 0.12s,
+    box-shadow 0.12s;
+}

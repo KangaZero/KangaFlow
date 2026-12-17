@@ -14,6 +14,7 @@
 // fill-on-hover, press scale and filled pressed state), so the controls feel
 // like one family. VolumeSlab and useMasterVolume are shared with the piano.
 
+import "@/components/ui/slab-button.css"
 import "@/components/master-volume.css"
 
 import { useReducedMotion } from "motion/react"
@@ -178,9 +179,7 @@ export function MasterVolume({
       <button
         aria-label={label}
         className={
-          variant === "header"
-            ? "volume-trigger"
-            : cn(BAR_ICON_BUTTON, className)
+          variant === "header" ? "slab-button" : cn(BAR_ICON_BUTTON, className)
         }
         data-env-part={variant === "bar" ? "bar-btn" : undefined}
         type="button"

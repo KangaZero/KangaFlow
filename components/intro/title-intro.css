@@ -637,6 +637,25 @@
     transform: skewX(var(--kf-skew));
   }
 
+  /* Theme switch: the header volume's slab button, top-right (mirrors the
+     keycaps' corner offsets). One face per theme; the class next-themes sets
+     on <html> before first paint picks the one shown. */
+  & .theme-switch {
+    position: absolute;
+    inset-block-start: 14px;
+    inset-inline-end: 16px;
+  }
+
+  & .theme-face {
+    display: none;
+  }
+
+  :root.light & .theme-face[data-when="light"],
+  :root.dark & .theme-face[data-when="dark"],
+  :root.terminal & .theme-face[data-when="terminal"] {
+    display: grid;
+  }
+
   & .keys button:focus-visible {
     outline: 3px solid var(--qa-hi);
     outline-offset: 2px;

@@ -1,7 +1,7 @@
 "use client"
 // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
 
-import { Moon, Sun, Terminal } from "lucide-react"
+import { type LucideIcon, Moon, Sun, Terminal } from "lucide-react"
 import { useTheme } from "next-themes"
 import type * as React from "react"
 
@@ -11,11 +11,12 @@ import { useIsClient } from "@/lib/hooks/use-is-client"
 import { DEFAULT_THEME, isTheme, nextTheme, type Theme } from "@/lib/themes"
 import { useLocale } from "@/providers/locale-provider"
 
-const THEME_ICON: Record<Theme, React.ComponentType> = {
+// One icon per theme, shared with the title screen's theme switch.
+export const THEME_ICON = {
   dark: Moon,
   light: Sun,
   terminal: Terminal,
-}
+} as const satisfies Record<Theme, LucideIcon>
 
 // Render prop: the toggle owns theme state and hands the caller the icon for the
 // active theme plus the icon for the theme it will cycle to next, so the caller

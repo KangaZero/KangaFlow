@@ -27,9 +27,11 @@
 // deck, the keycaps, activation keys) do not count.
 
 import "@/components/ui/slab-motion.css"
+import "@/components/ui/slab-button.css"
 import "@/components/intro/title-intro.css"
 import "@/components/intro/intro-transition.css"
 
+import { useTheme } from "next-themes"
 import {
   addTransitionType,
   type KeyboardEvent,
@@ -47,11 +49,14 @@ import {
   IntroScreen,
   IntroWordmark,
 } from "@/components/intro/intro-view-transitions"
+import { THEME_ICON } from "@/components/theme-toggle"
 import { useIntroMusic } from "@/hooks/use-intro-music"
 import { useOsReducedMotion } from "@/lib/hooks/use-os-reduced-motion"
 import { INTRO_EXIT_TRANSITION } from "@/lib/intro/transition"
 import { isReducedMotion } from "@/lib/isReducedMotion"
 import { playSfx } from "@/lib/sfx/play"
+import { useThemeTransition } from "@/lib/theme-transition"
+import { DEFAULT_THEME, isTheme, nextTheme, THEMES } from "@/lib/themes"
 import { Z_LAYERS } from "@/lib/z-order"
 import { useGlobalStates } from "@/providers/global-state-provider"
 import { useLocale } from "@/providers/locale-provider"
@@ -72,10 +77,10 @@ const SELF_ACTING_KEYS: ReadonlySet<string> = new Set([
   "Meta",
   "CapsLock",
 ])
-/** Click targets that act on their own (leave, language switch, deck controls, keycaps). */
-const SELF_ACTING = ".enter, .language, .deck, .keys, [popover]"
-/** Key targets whose keys act on their own (sliders, toolbar, keycaps). */
-const SELF_ACTING_KEY_TARGETS = ".deck, .keys, [popover]"
+/** Click targets that act on their own (leave, language switch, deck controls, keycaps, theme switch). */
+const SELF_ACTING = ".enter, .language, .deck, .keys, .theme-switch, [popover]"
+/** Key targets whose keys act on their own (sliders, toolbar, keycaps, theme switch). */
+const SELF_ACTING_KEY_TARGETS = ".deck, .keys, .theme-switch, [popover]"
 
 // Three stops: Enter, the language switch and the deck's ▶. → goes to the
 // language switch, ↓ to the deck, ↑/← come back to Enter.
@@ -149,6 +154,8 @@ function TitleScreen() {
   const { animationPref, setIsIntroComplete } = useGlobalStates()
   const motionAllowed = !isReducedMotion(animationPref, useOsReducedMotion())
   const music = useIntroMusic()
+  const { theme, setTheme } = useTheme()
+  const themeTransition = useThemeTransition(setTheme)
   const [motionPaused, setMotionPaused] = useState(false)
   // While motion runs, the meter follows the music and the score scrolls;
   // otherwise the meter rests and the score turns pages.
@@ -264,6 +271,16 @@ function TitleScreen() {
     const turningOn = music.muted
     music.setMuted(!music.muted)
     requestAnimationFrame(() => playSfx(turningOn ? "toggle-on" : "toggle-off"))
+  }
+
+  // The theme switch: the site's wipe (lib/theme-transition), or an instant
+  // swap with motion off. No sound here (SfxSync plays theme-switch on every
+  // theme change), and no Eos: the achievements provider only counts theme
+  // changes once the intro is complete.
+  function switchTheme(): void {
+    const next = nextTheme(isTheme(theme) ? theme : DEFAULT_THEME)
+    if (motionAllowed) void themeTransition(next)
+    else setTheme(next)
   }
 
   // Enter, Esc and any other close request call this. The music fades at
@@ -405,6 +422,27 @@ function TitleScreen() {
             {translate(music.muted ? "settings.off" : "settings.on")}
           </button>
         </div>
+
+        {/* Top-right, in the header volume's slab (components/ui/slab-button).
+            Shows the CURRENT theme like the header's toggle. The server cannot
+            know the theme, so every face renders and CSS shows the one for the
+            class next-themes puts on <html> before first paint (no hydration
+            mismatch; hidden faces drop out of the accessible name). */}
+        <button
+          className="slab-button theme-switch"
+          onClick={switchTheme}
+          type="button"
+        >
+          {THEMES.map((current) => {
+            const Icon = THEME_ICON[current]
+            return (
+              <span className="theme-face" data-when={current} key={current}>
+                <Icon aria-hidden="true" className="size-[18px]" />
+                <span className="sr-only">{translate(`theme.${current}`)}</span>
+              </span>
+            )
+          })}
+        </button>
       </div>
     </dialog>
   )

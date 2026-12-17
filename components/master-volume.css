@@ -1,43 +1,10 @@
 /* [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
-   Master volume (components/master-volume.tsx): the header trigger in the
-   dock's slab language (skewed, accent frame, gold slab shadow), the pulse
-   ring, and the volume slab. Tokens are the shared --qa-* set (globals.css),
+   Master volume (components/master-volume.tsx): the header trigger's icon
+   and pulse ring (the trigger itself is components/ui/slab-button.css), and
+   the volume slab. Tokens are the shared --qa-* set (globals.css),
    which the dock's own --dock-* values mirror. */
 
-/* ── Header trigger ── */
-.volume-trigger {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  inline-size: 40px;
-  block-size: 40px;
-  padding: 0;
-  color: var(--qa-ink);
-  background: var(--qa-slab);
-  border: 2px solid var(--qa-hi);
-  box-shadow: 4px 4px 0 var(--qa-gold);
-  cursor: var(--cursor-pointer);
-  transform: skewX(-10deg);
-}
-.volume-trigger > * {
-  transform: skewX(10deg);
-}
-.volume-trigger:active,
-.volume-trigger[data-state="open"] {
-  translate: 2px 2px;
-  box-shadow: 2px 2px 0 var(--qa-gold);
-}
-.volume-trigger:focus-visible {
-  outline: 3px solid var(--qa-hi);
-  outline-offset: 3px;
-}
-/* Gated on the resolved preference (site setting + OS), per globals.css. */
-:root:not([data-animations="off"]) .volume-trigger {
-  transition:
-    translate 0.12s,
-    box-shadow 0.12s;
-}
-
+/* ── Header trigger: the shared slab button (components/ui/slab-button.css) ── */
 .volume-trigger-icon {
   display: grid;
   place-items: center;
