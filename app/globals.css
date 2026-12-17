@@ -69,6 +69,26 @@
   );
 }
 
+/* [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md. */
+@utility tooltip-shape-bottom-end {
+  /* tip on the top edge, near the end (26px in: the centre of a 40px trigger
+     the plate hangs from, allowing for its skew) → AnimatedTooltip
+     align="end", the bottom shape's bolt moved, same 15px tip zone */
+  clip-path: polygon(
+    0 18px,
+    calc(100% - 36px) 16px,
+    calc(100% - 29px) 7px,
+    calc(100% - 34px) 8px,
+    calc(100% - 23px) 0,
+    calc(100% - 25px) 8px,
+    calc(100% - 20px) 7px,
+    calc(100% - 16px) 15px,
+    calc(100% - 6px) 15px,
+    100% 94%,
+    4% 100%
+  );
+}
+
 @utility tooltip-shape-top {
   /* tip on bottom edge → tooltip sits above the trigger */
   clip-path: polygon(
@@ -563,6 +583,16 @@
   --qa-gold-ink: var(--qa-gold);
   --qa-seal-ink: var(--qa-seal);
   --prism-l: 0.82;
+}
+
+/* [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+   Volume sliders (components/ElasticSlider): the filled level and the empty
+   track. The track is the foreground at half strength, 3.4–5:1 on the popover
+   across the themes (bg-muted, the old track, was ~1.1:1; a control needs
+   3:1). Rows that paint the slider on an accent fill override both. */
+:root {
+  --volume-fill: var(--qa-hi);
+  --volume-track: color-mix(in oklab, var(--foreground) 50%, transparent);
 }
 
 /* Dark ink themes shade the xterm viewport (see --xterm-viewport-tint).

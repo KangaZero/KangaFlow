@@ -7,18 +7,21 @@ import { useEffect, useRef, useState } from "react"
 
 import { isReducedMotion } from "@/lib/isReducedMotion"
 import { stopAmbience, syncAmbience } from "@/lib/sfx/ambience"
+import { setAppMasterLevel } from "@/lib/sfx/context"
 import { playSfx, setSfxGate } from "@/lib/sfx/play"
+import { volumeGain } from "@/lib/volume"
 import { useGlobalStates } from "@/providers/global-state-provider"
 
 /**
  * Bridges React state to the framework-agnostic lib/sfx: the soundEffects /
- * reduced-motion gate, the first-user-gesture unlock (nothing is created or
+ * reduced-motion gate, the master volume + mute (the app master's level), the first-user-gesture unlock (nothing is created or
  * played before it), app-wide toggle + theme-switch sounds, and the opt-in
  * ambience (crossfades on theme change, paused while the tab is hidden).
  * Renders nothing.
  */
 export function SfxSync() {
-  const { soundEffects, ambience, animationPref } = useGlobalStates()
+  const { soundEffects, ambience, animationPref, masterVolume, masterMuted } =
+    useGlobalStates()
   const reduced = isReducedMotion(animationPref, useReducedMotion())
   const { resolvedTheme } = useTheme()
   const [gestured, setGestured] = useState(false)
@@ -27,6 +30,10 @@ export function SfxSync() {
   useEffect(() => {
     setSfxGate({ enabled: soundEffects, reducedMotion: reduced })
   }, [soundEffects, reduced])
+
+  useEffect(() => {
+    setAppMasterLevel(masterMuted ? 0 : volumeGain(masterVolume))
+  }, [masterVolume, masterMuted])
 
   // Autoplay policy: audio may only start after a user gesture.
   useEffect(() => {

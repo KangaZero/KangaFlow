@@ -7,6 +7,7 @@ import { LayoutGroup, motion } from "motion/react"
 import type * as React from "react"
 import { SiNixos } from "react-icons/si"
 import { Counter } from "@/components/Counter"
+import { MasterVolume } from "@/components/master-volume"
 import { BAR_ICON_BUTTON } from "@/components/niri/bar-styles"
 import { BarTooltip, barTooltipSide } from "@/components/niri/bar-tooltip"
 import { MediaMiniPill } from "@/components/niri/media-mini-pill"
@@ -335,6 +336,7 @@ export function NoctaliaBar(props: {
         />
         <BarSeparator vertical={isV} />
         <SystemStatus vertical={isV} />
+        <MasterVolume tooltipSide={tipSide} variant="bar" />
         <BarTooltip
           label={translate("environment.settings.wallpaper")}
           side={tipSide}

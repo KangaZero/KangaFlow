@@ -6,6 +6,7 @@ import { useTheme } from "next-themes"
 import {
   createContext,
   type ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -48,6 +49,7 @@ import {
 } from "@/lib/globalStates"
 import { animationsAttribute } from "@/lib/isReducedMotion"
 import { parseKeyboardOptions } from "@/lib/keyboard-prefs"
+import type { SettingsTab } from "@/lib/menu-navigation"
 import { DEFAULT_ONEKO_OPTIONS } from "@/lib/oneko"
 import { pageFromPathname } from "@/lib/pages"
 import { safeLocalStorage } from "@/lib/safe-storage"
@@ -60,6 +62,12 @@ import {
 import type { MatrixOptions } from "@/lib/terminal/cmatrix"
 import { useThemeTransition } from "@/lib/theme-transition"
 import { DEFAULT_THEME, isTheme } from "@/lib/themes"
+import {
+  clampVolume,
+  DEFAULT_MASTER_VOLUME,
+  DEFAULT_PIANO_VOLUME,
+  parseVolume,
+} from "@/lib/volume"
 
 const DEFAULT_ACHIEVEMENT_LAYOUT: AchievementLayout = "binder"
 const ACHIEVEMENT_LAYOUT_STORAGE_KEY = "kangaflow:achievementLayout"
@@ -85,6 +93,10 @@ function loadSoundEffects(): boolean {
 }
 
 const AMBIENCE_STORAGE_KEY = "kangaflow:ambience"
+// [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+const MASTER_VOLUME_STORAGE_KEY = "kangaflow:masterVolume"
+const MASTER_MUTED_STORAGE_KEY = "kangaflow:masterMuted"
+const PIANO_VOLUME_STORAGE_KEY = "kangaflow:pianoVolume"
 const CURSOR_STORAGE_KEY = "kangaflow:cursor"
 
 function loadCursorPref(): CursorPref {
@@ -323,11 +335,14 @@ const DEFAULT_GLOBAL_STATES: GlobalStatesContextValue = {
   isSettingsOpen: false,
   isTerminalOpen: false,
   isTrackListOpen: false,
+  masterMuted: false,
+  masterVolume: DEFAULT_MASTER_VOLUME,
   mediaCurrentIndex: null,
   noteLineNumbers: "off",
   onekoEnabled: DEFAULT_ONEKO_ENABLED,
   onekoFollowCursor: DEFAULT_ONEKO_FOLLOW_CURSOR,
   onekoInverted: false,
+  pianoVolume: DEFAULT_PIANO_VOLUME,
   setAchievementLayout: () => {},
   setAmbience: () => {},
   setAnimationPref: () => {},
@@ -347,15 +362,20 @@ const DEFAULT_GLOBAL_STATES: GlobalStatesContextValue = {
   setIsSettingsOpen: () => {},
   setIsTerminalOpen: () => {},
   setIsTrackListOpen: () => {},
+  setMasterMuted: () => {},
+  setMasterVolume: () => {},
   setMediaCurrentIndex: () => {},
   setNoteLineNumbers: () => {},
   setOnekoEnabled: () => {},
   setOnekoFollowCursor: () => {},
   setOnekoInverted: () => {},
+  setPianoVolume: () => {},
+  setSettingsTab: () => {},
   setShortcuts: () => {},
   setShowChromeInEnvironment: () => {},
   setSoundEffects: () => {},
   setTerminalFile: () => {},
+  settingsTab: "controls",
   setVimMode: () => {},
   shortcuts: [...DEFAULT_SHORTCUTS],
   showChromeInEnvironment: false,
@@ -391,6 +411,7 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
   const [isJavascriptFlipTechIconFlipped, setIsJavascriptFlipTechIconFlipped] =
     useState(false)
   const [isSettingsOpen, setIsSettingsOpen] = useState(false)
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>("controls")
   const [isMediaPlayerOpen, setIsMediaPlayerOpen] = useState(false)
   const [isMediaPlayerPlaying, setIsMediaPlayerPlaying] = useState(false)
   const [mediaCurrentIndex, setMediaCurrentIndex] = useState<number | null>(
@@ -434,6 +455,18 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
   const [vimMode, setVimMode] = useState(false)
   const [soundEffects, setSoundEffects] = useState(DEFAULT_SOUND_EFFECTS)
   const [ambience, setAmbience] = useState(false)
+  const [masterVolume, setMasterVolumeState] = useState(DEFAULT_MASTER_VOLUME)
+  const [masterMuted, setMasterMuted] = useState(false)
+  const [pianoVolume, setPianoVolumeState] = useState(DEFAULT_PIANO_VOLUME)
+  // Clamped here, once, so no caller can store a level outside 0–100.
+  const setMasterVolume = useCallback(
+    (volume: number) => setMasterVolumeState(clampVolume(volume)),
+    []
+  )
+  const setPianoVolume = useCallback(
+    (volume: number) => setPianoVolumeState(clampVolume(volume)),
+    []
+  )
   const [onekoEnabled, setOnekoEnabled] = useState(DEFAULT_ONEKO_ENABLED)
   const [onekoFollowCursor, setOnekoFollowCursor] = useState(
     DEFAULT_ONEKO_FOLLOW_CURSOR
@@ -453,6 +486,19 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
     setVimMode(loadVimMode())
     setSoundEffects(loadSoundEffects())
     setAmbience(loadAmbience())
+    setMasterVolumeState(
+      parseVolume(
+        safeLocalStorage.getItem(MASTER_VOLUME_STORAGE_KEY),
+        DEFAULT_MASTER_VOLUME
+      )
+    )
+    setMasterMuted(loadBoolean(MASTER_MUTED_STORAGE_KEY, false))
+    setPianoVolumeState(
+      parseVolume(
+        safeLocalStorage.getItem(PIANO_VOLUME_STORAGE_KEY),
+        DEFAULT_PIANO_VOLUME
+      )
+    )
     setOnekoEnabled(
       loadBoolean(ONEKO_ENABLED_STORAGE_KEY, DEFAULT_ONEKO_ENABLED)
     )
@@ -533,6 +579,24 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (hydrated) {
+      safeLocalStorage.setItem(MASTER_VOLUME_STORAGE_KEY, String(masterVolume))
+    }
+  }, [hydrated, masterVolume])
+
+  useEffect(() => {
+    if (hydrated) {
+      safeLocalStorage.setItem(MASTER_MUTED_STORAGE_KEY, String(masterMuted))
+    }
+  }, [hydrated, masterMuted])
+
+  useEffect(() => {
+    if (hydrated) {
+      safeLocalStorage.setItem(PIANO_VOLUME_STORAGE_KEY, String(pianoVolume))
+    }
+  }, [hydrated, pianoVolume])
+
+  useEffect(() => {
+    if (hydrated) {
       safeLocalStorage.setItem(ONEKO_ENABLED_STORAGE_KEY, String(onekoEnabled))
     }
   }, [hydrated, onekoEnabled])
@@ -602,11 +666,14 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
       isSettingsOpen,
       isTerminalOpen,
       isTrackListOpen,
+      masterMuted,
+      masterVolume,
       mediaCurrentIndex,
       noteLineNumbers,
       onekoEnabled,
       onekoFollowCursor,
       onekoInverted,
+      pianoVolume,
       setAchievementLayout,
       setAmbience,
       setAnimationPref,
@@ -626,15 +693,20 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
       setIsSettingsOpen,
       setIsTerminalOpen,
       setIsTrackListOpen,
+      setMasterMuted,
+      setMasterVolume,
       setMediaCurrentIndex,
       setNoteLineNumbers,
       setOnekoEnabled,
       setOnekoFollowCursor,
       setOnekoInverted,
+      setPianoVolume,
+      setSettingsTab,
       setShortcuts,
       setShowChromeInEnvironment,
       setSoundEffects,
       setTerminalFile,
+      settingsTab,
       setVimMode,
       shortcuts,
       showChromeInEnvironment,
@@ -656,6 +728,12 @@ function GlobalStatesProvider({ children }: { children: ReactNode }) {
       showChromeInEnvironment,
       soundEffects,
       ambience,
+      masterVolume,
+      masterMuted,
+      pianoVolume,
+      setMasterVolume,
+      setPianoVolume,
+      settingsTab,
       vimMode,
       isAlarmOpen,
       isCalendarOpen,

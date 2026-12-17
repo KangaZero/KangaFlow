@@ -7,6 +7,8 @@
 //
 // The strip is one tab stop (roving tabindex): ←/→ move between keys,
 // Enter/Space or a press plays, like the rest of the site's keyboard UI.
+// It is the same instrument as the full-screen piano, so it plays at the
+// piano's own volume (Settings → Audio, or the piano's Volume button).
 
 import Image from "next/image"
 import { type KeyboardEvent as ReactKeyboardEvent, useState } from "react"
@@ -15,6 +17,7 @@ import { PianoScreen } from "@/components/about/piano-screen"
 import { usePianoVoices } from "@/hooks/use-piano-voices"
 import { person } from "@/lib/person"
 import { musicalKey, noteName, PIANO_KEYS } from "@/lib/piano"
+import { useGlobalStates } from "@/providers/global-state-provider"
 import { useLocale } from "@/providers/locale-provider"
 import "@/components/about/about-sections.css"
 
@@ -30,7 +33,8 @@ const C_MAJOR = musicalKey(0, "major")
 
 export function OriginCard({ reduced }: { reduced: boolean }) {
   const { translate } = useLocale()
-  const voices = usePianoVoices("grand", 2)
+  const { pianoVolume } = useGlobalStates()
+  const voices = usePianoVoices("grand", pianoVolume)
   const [focused, setFocused] = useState(STRIP_FIRST)
   const [down, setDown] = useState<ReadonlySet<number>>(new Set())
 

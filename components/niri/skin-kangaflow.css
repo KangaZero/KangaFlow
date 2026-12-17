@@ -881,7 +881,9 @@
     border-radius: 0;
     background: color-mix(in oklab, var(--qa-slab) 60%, transparent);
     transform: skewX(var(--kf-skew));
-    & > svg {
+    /* An icon wrapped for its own animation (the master volume's speaker)
+       marks its slot bar-icon, so it stands upright like a bare svg. */
+    & > :is(svg, [data-env-part="bar-icon"]) {
       transform: skewX(calc(var(--kf-skew) * -1));
     }
     &:hover {

@@ -16,6 +16,7 @@ import type { ComponentType, ReactNode } from "react"
 
 import { HeaderDate } from "@/components/header-date"
 import { HeaderStatus } from "@/components/header-status"
+import { MasterVolume } from "@/components/master-volume"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { AnimatedTooltip } from "@/components/ui/animated-tooltip"
 import { Button } from "@/components/ui/button"
@@ -148,6 +149,10 @@ export function SiteHeader() {
       <HeaderDate />
 
       <HeaderStatus className="ml-auto hidden sm:block" />
+
+      {/* WCAG 1.4.2: the master volume, first thing in the top-right corner
+          (after the status text on wide screens; alone on phones). */}
+      <MasterVolume className="max-sm:ml-auto sm:ml-5" variant="header" />
 
       {/* The dock sits in the settings pause menu's slab (site-header.css):
           skewed, accent frame, gold slab shadow and corner brackets. It

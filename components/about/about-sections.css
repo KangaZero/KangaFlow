@@ -430,6 +430,36 @@
   outline: 2px solid var(--qa-gold);
   outline-offset: 3px;
 }
+
+/* [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+   Volume button (PianoVolume): the Settings toggle's slab, always shown, with
+   the speaker as its icon. Ring in the accent ink: the gold ring above is
+   under 3:1 on the light background. */
+.pz-volume {
+  padding: 6px 14px;
+  border: 0;
+  color: var(--qa-ink);
+  font: italic 800 13px var(--font-mono);
+  background: var(--qa-slab);
+  box-shadow: var(--qa-edge);
+  cursor: var(--cursor-pointer);
+  transform: skewX(-12deg);
+}
+.pz-volume[data-state="open"] {
+  box-shadow:
+    4px 4px 0 var(--qa-gold),
+    var(--qa-edge);
+}
+.pz-volume:focus-visible {
+  outline: 3px solid var(--qa-hi);
+  outline-offset: 3px;
+}
+.pz-volume-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transform: skewX(12deg);
+}
 .pz-body {
   display: grid;
   grid-template-columns: minmax(260px, 420px) 1fr;
@@ -514,6 +544,20 @@
 :is(.pz-options, .pz-stepper) button:focus-visible {
   outline: 2px solid var(--qa-gold);
   outline-offset: 2px;
+}
+
+/* Volume row: the slider fills the value column; on the current row (an
+   accent bar) it takes the row's ink over a dimmed-foreground track. */
+.pz-slider {
+  inline-size: 200px;
+}
+.pz-row[data-current="true"] .elastic-slider {
+  --volume-fill: var(--background);
+  --volume-track: color-mix(in oklab, var(--foreground) 55%, transparent);
+  --elastic-focus: var(--background);
+}
+.pz-row[data-current="true"] .elastic-value {
+  color: var(--background);
 }
 
 /* Readout */
@@ -729,6 +773,17 @@
    height; an open quest is ~500px tall, so -6deg would stick out ~26px on
    each side of a phone screen. The small chips keep their slant. */
 @container (max-width: 560px) {
+  /* The header already fills a phone: Volume and Settings go icon-only (their
+     names stay for screen readers: the label text, and the toggle's
+     aria-label). */
+  :is(.pz-volume-label, .pz-settings-label) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   :is(.qa-quest, .qa-origin),
   :is(.qa-quest, .qa-origin) > * {
     transform: none;

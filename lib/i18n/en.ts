@@ -794,12 +794,17 @@ const en = {
       select: "Select",
       tab: "Tab",
     },
+    masterVolume: "Master volume",
+    masterVolumeHint: "Scales every site sound except the media player.",
     menuTitle: "Settings",
     nekoDismiss: "Dismiss neko",
     nekoSummon: "Summon neko",
     nekoToggle: "Toggle neko",
     off: "Off",
     on: "On",
+    pianoVolume: "Piano volume",
+    pianoVolumeHint:
+      "The piano's own level. It plays even with Sound effects off.",
     resetToDefaults: "Reset to defaults",
     showChromeInEnvironment: "Show header on the environment page",
     soundEffects: "Sound effects",
@@ -854,6 +859,10 @@ const en = {
     },
     viewSource: "View source",
     visitSite: "Visit site",
+  },
+  volume: {
+    mute: "Mute",
+    test: "Test sound",
   },
   weather: {
     // Descriptions keyed by WMO weather-interpretation code (Open-Meteo). Only

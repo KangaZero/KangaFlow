@@ -20,12 +20,10 @@ import {
 import { AudioLinesIcon } from "@/components/animate-ui/icons/audio-lines"
 import { ListIcon } from "@/components/animate-ui/icons/list"
 import { OrbitIcon } from "@/components/animate-ui/icons/orbit"
-import { Volume1Icon } from "@/components/animate-ui/icons/volume-1"
-import { Volume2Icon } from "@/components/animate-ui/icons/volume-2"
-import { VolumeOffIcon } from "@/components/animate-ui/icons/volume-off"
 import { ElasticSlider } from "@/components/ElasticSlider"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
+import { VolumeIcon } from "@/components/volume-icon"
 import { DraggableWindow } from "@/components/widgets/draggable-window"
 import { TrackList } from "@/components/widgets/track-list"
 import {
@@ -536,67 +534,32 @@ export function MediaPlayer() {
               </WidgetTooltip>
             </motion.div>
             <Popover>
-              <PopoverTrigger>
-                <motion.div
-                  transition={SPRING_TAP}
-                  whileHover={{ scale: 1.15, x: -2 }}
-                  whileTap={{ scale: 0.85 }}
+              {/* The trigger IS the button (asChild): a <Button> inside the
+                  trigger's own <button> was invalid nested interactive HTML. */}
+              <motion.div
+                transition={SPRING_TAP}
+                whileHover={{ scale: 1.15, x: -2 }}
+                whileTap={{ scale: 0.85 }}
+              >
+                <WidgetTooltip
+                  label={translate("mediaPlayer.volume")}
+                  side="top"
                 >
-                  <WidgetTooltip
-                    label={translate("mediaPlayer.volume")}
-                    side="top"
-                  >
+                  <PopoverTrigger asChild>
                     <Button
                       aria-label={translate("mediaPlayer.volume")}
-                      onClick={() => {}}
                       size="icon"
                       variant="ghost"
                     >
-                      <AnimatePresence mode="wait">
-                        {wd.options.currentVolume <= 0 ? (
-                          <motion.span
-                            animate={{ opacity: 1, scale: 1 }}
-                            className="flex"
-                            exit={{ opacity: 0.5, scale: 0.6 }}
-                            initial={{ opacity: 0.5, scale: 0.6 }}
-                            key="mute"
-                            transition={TWEEN_FAST}
-                          >
-                            <VolumeOffIcon animateOnHover className="size-4" />
-                          </motion.span>
-                        ) : wd.options.currentVolume < 70 ? (
-                          <motion.span
-                            animate={{ opacity: 1, scale: 1 }}
-                            className="flex"
-                            exit={{ opacity: 0.5, scale: 0.6 }}
-                            initial={{ opacity: 0.5, scale: 0.6 }}
-                            key="low"
-                            transition={TWEEN_FAST}
-                          >
-                            <Volume1Icon animateOnHover className="size-4" />
-                          </motion.span>
-                        ) : (
-                          <motion.span
-                            animate={{ opacity: 1, scale: 1 }}
-                            className="flex"
-                            exit={{ opacity: 0.5, scale: 0.6 }}
-                            initial={{ opacity: 0.5, scale: 0.6 }}
-                            key="high"
-                            transition={TWEEN_FAST}
-                          >
-                            <Volume2Icon animateOnHover className="size-4" />
-                          </motion.span>
-                        )}
-                      </AnimatePresence>
+                      <VolumeIcon volume={wd.options.currentVolume} />
                     </Button>
-                  </WidgetTooltip>
-                </motion.div>
-              </PopoverTrigger>
+                  </PopoverTrigger>
+                </WidgetTooltip>
+              </motion.div>
               <PopoverContent>
                 <div className="bg-none px-3.5">
                   <ElasticSlider
-                    isStepped={false}
-                    maxValue={100}
+                    label={translate("mediaPlayer.volume")}
                     // TODO: Consider using immer to make life easier
                     setValue={(value) => {
                       setEnvSettings({
@@ -613,7 +576,6 @@ export function MediaPlayer() {
                         },
                       })
                     }}
-                    startingValue={0}
                     value={wd.options.currentVolume}
                   />
                 </div>

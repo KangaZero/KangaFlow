@@ -10,6 +10,7 @@
 import { rarityLevel, unlockTimeline } from "@/lib/achievement-unlock"
 import type { Rarity } from "@/lib/achievements"
 import { SFX_RECIPES } from "@/lib/sfx/catalog"
+import { appMaster } from "@/lib/sfx/context"
 import { sfxMaster } from "@/lib/sfx/play"
 import { renderPlan } from "@/lib/sfx/synth"
 
@@ -117,13 +118,14 @@ function envelope(
   audio: AudioLike,
   start: number,
   peak: number,
-  release: number
+  release: number,
+  output: AudioNode
 ): GainNode {
   const gain = audio.createGain()
   gain.gain.setValueAtTime(0, start)
   gain.gain.linearRampToValueAtTime(peak, start + 0.012)
   gain.gain.exponentialRampToValueAtTime(0.0001, start + release)
-  gain.connect(audio.destination)
+  gain.connect(output)
   return gain
 }
 
@@ -142,17 +144,21 @@ function oscillator(
   return osc
 }
 
-/** Build every node for `plan`, offset from the context's current time. */
+/**
+ * Build every node for `plan`, offset from the context's current time, into
+ * `output`: the app master in the app, the speakers by default.
+ */
 export function scheduleUnlockSound(
   audio: AudioLike,
-  plan: readonly SoundEvent[]
+  plan: readonly SoundEvent[],
+  output: AudioNode = audio.destination
 ): void {
   const t0 = audio.currentTime
   for (const event of plan) {
     const start = t0 + event.at
     switch (event.kind) {
       case "tone": {
-        const out = envelope(audio, start, event.gain, event.duration)
+        const out = envelope(audio, start, event.gain, event.duration, output)
         oscillator(
           audio,
           event.wave,
@@ -170,7 +176,7 @@ export function scheduleUnlockSound(
           start + event.duration * 0.9
         )
         gain.gain.linearRampToValueAtTime(0, start + event.duration)
-        gain.connect(audio.destination)
+        gain.connect(output)
         const osc = oscillator(
           audio,
           "sawtooth",
@@ -198,19 +204,21 @@ export function scheduleUnlockSound(
         band.type = "bandpass"
         band.frequency.value = 1900
         band.Q.value = 0.9
-        source.connect(band).connect(envelope(audio, start, event.gain, 0.14))
+        source
+          .connect(band)
+          .connect(envelope(audio, start, event.gain, 0.14, output))
         source.start(start)
         break
       }
       case "pop": {
-        const out = envelope(audio, start, event.gain, 0.1)
+        const out = envelope(audio, start, event.gain, 0.1, output)
         const osc = oscillator(audio, "sine", 950, start, start + 0.12)
         osc.frequency.exponentialRampToValueAtTime(180, start + 0.09)
         osc.connect(out)
         break
       }
       case "boom": {
-        const out = envelope(audio, start, event.gain, 0.45)
+        const out = envelope(audio, start, event.gain, 0.45, output)
         const osc = oscillator(audio, "sine", 140, start, start + 0.5)
         osc.frequency.exponentialRampToValueAtTime(45, start + 0.4)
         osc.connect(out)
@@ -256,7 +264,11 @@ export function playUnlockSound({
   if (!enabled) return false
   const audio = getAudio()
   if (!audio) return false
-  scheduleUnlockSound(audio, unlockCapsulePlan(rarity, reduced))
+  scheduleUnlockSound(
+    audio,
+    unlockCapsulePlan(rarity, reduced),
+    appMaster(audio)
+  )
   const impact = reduced ? 0 : unlockTimeline(rarity).impactAt / 1000
   renderPlan(
     audio,

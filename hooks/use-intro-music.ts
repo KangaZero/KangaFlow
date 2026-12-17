@@ -31,7 +31,7 @@ import {
   INTRO_REPEAT_GAIN,
   resumePoint,
 } from "@/lib/intro/music"
-import { getSharedAudio } from "@/lib/sfx/context"
+import { appMaster, getSharedAudio } from "@/lib/sfx/context"
 import { useGlobalStates } from "@/providers/global-state-provider"
 
 /** How long a context that will not start may hold up the screen before we give up and stay silent. */
@@ -149,7 +149,7 @@ export function useIntroMusic(): IntroMusic {
     meter.fftSize = 512
     meter.smoothingTimeConstant = 0.75
     ctx.createMediaElementSource(element).connect(pass)
-    pass.connect(master).connect(ctx.destination)
+    pass.connect(master).connect(appMaster(ctx))
     pass.connect(meter)
 
     // timeupdate (~4 Hz) is plenty: the loop point sits 3 s inside the tail.

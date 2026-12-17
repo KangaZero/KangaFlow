@@ -12,6 +12,9 @@
 // sustain, volume), a readout naming the note / interval / chord in the
 // chosen key (lib/piano), the 88 keys, and computer-keyboard play. On
 // narrow screens the rows slide in from the side behind a Settings toggle.
+// The header's Volume button opens the piano + master sliders: this modal
+// covers the site header's master volume, and on phones the Volume row sits
+// behind Settings, so the button keeps volume one tap away.
 
 import { Maximize2, SlidersHorizontal } from "lucide-react"
 import { AnimatePresence, motion } from "motion/react"
@@ -21,14 +24,25 @@ import {
   type PointerEvent as ReactPointerEvent,
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
 } from "react"
 import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/animate-ui/components/radix/popover"
+import { ElasticSlider } from "@/components/ElasticSlider"
+import {
+  useMasterVolume,
+  VolumeField,
+  VolumeSlab,
+} from "@/components/master-volume"
+import { VolumeIcon } from "@/components/volume-icon"
+import {
   PIANO_SOUNDS,
-  PIANO_VOLUMES,
   type PianoSound,
-  type PianoVolume,
   usePianoVoices,
 } from "@/hooks/use-piano-voices"
 import { interpolate } from "@/lib/i18n"
@@ -54,6 +68,8 @@ import {
   pitchClass,
   pitchName,
 } from "@/lib/piano"
+import { combinedVolume, stepVolume } from "@/lib/volume"
+import { useGlobalStates } from "@/providers/global-state-provider"
 import { useLocale } from "@/providers/locale-provider"
 
 const LAYOUT_ID = "piano-screen"
@@ -77,7 +93,6 @@ type Settings = {
   mode: ModeId
   octave: Octave
   sustain: boolean
-  volume: PianoVolume
 }
 const DEFAULTS: Settings = {
   labels: "notes",
@@ -86,7 +101,6 @@ const DEFAULTS: Settings = {
   sound: "grand",
   sustain: false,
   tonic: 0,
-  volume: 2,
 }
 
 /** Step `value` by `delta` through `list` (wrapping or clamped). */
@@ -135,6 +149,7 @@ export function PianoScreen({ reduced }: { reduced: boolean }) {
 
 function PianoPanel({ reduced }: { reduced: boolean }) {
   const { translate } = useLocale()
+  const { pianoVolume, setPianoVolume } = useGlobalStates()
   const [settings, setSettings] = useState<Settings>(DEFAULTS)
   const [row, setRow] = useState<RowId>("sound")
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -144,7 +159,7 @@ function PianoPanel({ reduced }: { reduced: boolean }) {
   const downRef = useRef<ReadonlySet<number>>(down)
   const [reading, setReading] = useState<Reading | null>(null)
   const [hits, setHits] = useState(0)
-  const voices = usePianoVoices(settings.sound, settings.volume)
+  const voices = usePianoVoices(settings.sound, pianoVolume)
   const panelRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const keyHeld = useRef(new Set<number>())
@@ -257,8 +272,7 @@ function PianoPanel({ reduced }: { reduced: boolean }) {
       },
       volume: {
         label: translate("about.piano.volume"),
-        step: (d) =>
-          update("volume", stepIn(PIANO_VOLUMES, settings.volume, d, false)),
+        step: (d) => setPianoVolume(stepVolume(pianoVolume, d > 0 ? 1 : -1)),
       },
     }
 
@@ -293,6 +307,13 @@ function PianoPanel({ reduced }: { reduced: boolean }) {
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return
+    // A focused slider (the Volume row, or the volume slab, whose keys bubble
+    // here through the React portal) keeps its own arrows.
+    if (
+      event.target instanceof HTMLInputElement &&
+      event.key.startsWith("Arrow")
+    )
+      return
     const onControl = event.target instanceof HTMLButtonElement
     if (isBoundCode(event.code)) {
       event.preventDefault()
@@ -429,6 +450,7 @@ function PianoPanel({ reduced }: { reduced: boolean }) {
                 ピアノ
               </span>
               <div className="pz-head-actions">
+                <PianoVolume />
                 <button
                   aria-expanded={settingsOpen}
                   aria-label={translate(
@@ -444,7 +466,9 @@ function PianoPanel({ reduced }: { reduced: boolean }) {
                     aria-hidden
                     className="inline size-4 align-[-3px]"
                   />{" "}
-                  {translate("about.piano.settings")}
+                  <span className="pz-settings-label">
+                    {translate("about.piano.settings")}
+                  </span>
                 </button>
                 <Dialog.Close
                   aria-label={translate("about.piano.closeLabel")}
@@ -544,14 +568,11 @@ function PianoPanel({ reduced }: { reduced: boolean }) {
                   label={rows.volume.label}
                   onFocus={() => setRow("volume")}
                 >
-                  <Options
+                  <ElasticSlider
+                    className="pz-slider"
                     label={rows.volume.label}
-                    onChange={(value) => update("volume", value)}
-                    options={PIANO_VOLUMES.map((id) => ({
-                      id,
-                      label: String(id),
-                    }))}
-                    value={settings.volume}
+                    setValue={setPianoVolume}
+                    value={pianoVolume}
                   />
                 </SettingRow>
               </ul>
@@ -642,6 +663,62 @@ function PianoPanel({ reduced }: { reduced: boolean }) {
         </motion.div>
       </Dialog.Content>
     </Dialog.Portal>
+  )
+}
+
+/**
+ * The header's Volume button: the speaker shows what the piano sounds like
+ * (master × piano, crossed out when muted) and opens the piano + master
+ * sliders. Always there, unlike the site's master control: the piano is an
+ * instrument and plays with Sound effects off. Below 560px only the icon
+ * shows (the label stays for screen readers).
+ */
+function PianoVolume() {
+  const { translate } = useLocale()
+  const { pianoVolume, setPianoVolume } = useGlobalStates()
+  const master = useMasterVolume()
+  const titleId = useId()
+  const pianoLabel = translate("settings.pianoVolume")
+  const masterLabel = translate("settings.masterVolume")
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button className="pz-volume" type="button">
+          <span className="pz-volume-in">
+            <VolumeIcon
+              muted={master.muted}
+              volume={combinedVolume(master.volume, pianoVolume)}
+            />
+            <span className="pz-volume-label">
+              {translate("about.piano.volume")}
+            </span>
+          </span>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        aria-labelledby={titleId}
+        className="volume-slab"
+        sideOffset={10}
+      >
+        <VolumeSlab titleId={titleId}>
+          <VolumeField label={pianoLabel}>
+            <ElasticSlider
+              label={pianoLabel}
+              setValue={setPianoVolume}
+              value={pianoVolume}
+            />
+          </VolumeField>
+          <VolumeField label={masterLabel}>
+            <ElasticSlider
+              label={masterLabel}
+              setValue={master.setVolume}
+              value={master.volume}
+            />
+          </VolumeField>
+        </VolumeSlab>
+      </PopoverContent>
+    </Popover>
   )
 }
 

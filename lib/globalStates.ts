@@ -1,9 +1,11 @@
 import type { Dispatch, SetStateAction } from "react"
 import type { EnvSettings } from "@/components/niri/settings"
+import type { SettingsTab } from "@/lib/menu-navigation"
 import type { PageHref } from "@/lib/pages"
 import type { Shortcut } from "@/lib/shortcuts"
 import type { MatrixOptions } from "@/lib/terminal/cmatrix"
 import type { Theme } from "@/lib/themes"
+import type { Volume } from "@/lib/volume"
 
 // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
 // Achievements collection layout — lifted to global state so the "cycle
@@ -47,6 +49,11 @@ export type GlobalStatesContextValue = {
   // Settings dialog open state (ephemeral — not persisted).
   isSettingsOpen: boolean
   setIsSettingsOpen: (state: boolean) => void
+  // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+  // The settings tab (ephemeral), lifted out of the dialog so another surface
+  // can open the menu on a given tab (the volume slab's Settings → Audio).
+  settingsTab: SettingsTab
+  setSettingsTab: (tab: SettingsTab) => void
   // Media-player floating panel open state (ephemeral — not persisted).
   isMediaPlayerOpen: boolean
   setIsMediaPlayerOpen: (state: boolean) => void
@@ -109,6 +116,17 @@ export type GlobalStatesContextValue = {
   /** Opt-in background ambience (dark theme: deep sea). Off by default. */
   ambience: boolean
   setAmbience: (on: boolean) => void
+  // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+  // Master volume (persisted, 0–100) and its mute: scale every site sound
+  // except the media player, through lib/sfx/context's app master. Setters
+  // clamp to lib/volume's range.
+  masterVolume: Volume
+  setMasterVolume: (volume: number) => void
+  masterMuted: boolean
+  setMasterMuted: (muted: boolean) => void
+  // The piano's own level (persisted, 0–100), under the master volume.
+  pianoVolume: Volume
+  setPianoVolume: (volume: number) => void
   // Note-editor line-number gutter (persisted): off, absolute, or vim-style
   // relative (distance from the caret line).
   noteLineNumbers: NoteLineNumbers

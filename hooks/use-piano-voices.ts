@@ -4,11 +4,10 @@ import { useCallback, useEffect, useRef } from "react"
 import { frequency } from "@/lib/piano"
 import { getSharedAudio } from "@/lib/sfx/context"
 import { sfxMaster } from "@/lib/sfx/play"
+import { type Volume, volumeGain } from "@/lib/volume"
 
 export const PIANO_SOUNDS = ["grand", "celesta", "chip"] as const
 export type PianoSound = (typeof PIANO_SOUNDS)[number]
-export const PIANO_VOLUMES = [0, 1, 2, 3] as const
-export type PianoVolume = (typeof PIANO_VOLUMES)[number]
 
 // Each voice: additive partials (wave, frequency multiple, level) and how
 // long the note takes to fall to a quarter of its attack.
@@ -36,7 +35,6 @@ const VOICES: Record<
     ],
   },
 }
-const VOLUME_GAIN: Record<PianoVolume, number> = { 0: 0, 1: 0.35, 2: 0.7, 3: 1 }
 const RELEASE_S = 0.35
 
 type Voice = { release: () => void }
@@ -46,11 +44,12 @@ type Voice = { release: () => void }
  * master gain but deliberately NOT behind the Sound effects gate: a piano
  * key is an instrument the user is playing, not an effect, so it always
  * sounds. Every note starts from a key/pointer press, which is itself the
- * user gesture the autoplay policy asks for. The piano's own Volume row
- * (0 = mute) is its off switch. start/stop are stable; the current sound
- * and volume are read when a note starts.
+ * user gesture the autoplay policy asks for. `volume` is the piano's own
+ * 0–100 level (0 = its off switch); the app master volume then scales it
+ * like every other site sound. start/stop are stable; the current sound and
+ * volume are read when a note starts.
  */
-export function usePianoVoices(sound: PianoSound, volume: PianoVolume) {
+export function usePianoVoices(sound: PianoSound, volume: Volume) {
   const voices = useRef(new Map<number, Voice>())
   const settings = useRef({ sound, volume })
   settings.current = { sound, volume }
@@ -64,7 +63,7 @@ export function usePianoVoices(sound: PianoSound, volume: PianoVolume) {
     if (voices.current.has(midi)) return
     // Volume 0 is a real mute: schedule nothing (rather than a note at a
     // near-zero gain, which exponential ramps can't reach 0 from anyway).
-    const level = VOLUME_GAIN[settings.current.volume]
+    const level = volumeGain(settings.current.volume)
     if (level === 0) return
     const ctx = getSharedAudio()
     if (!ctx) return

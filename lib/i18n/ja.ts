@@ -797,12 +797,17 @@ const ja = {
       select: "決定",
       tab: "タブ",
     },
+    masterVolume: "全体の音量",
+    masterVolumeHint:
+      "メディアプレーヤー以外の、サイトのすべての音に効きます。",
     menuTitle: "設定",
     nekoDismiss: "ネコを帰す",
     nekoSummon: "ネコを呼ぶ",
     nekoToggle: "ネコの表示切り替え",
     off: "オフ",
     on: "オン",
+    pianoVolume: "ピアノの音量",
+    pianoVolumeHint: "ピアノ自体の音量です。効果音がオフでも鳴ります。",
     resetToDefaults: "デフォルトに戻す",
     showChromeInEnvironment: "環境ページでヘッダーを表示",
     soundEffects: "効果音",
@@ -855,6 +860,10 @@ const ja = {
     },
     viewSource: "ソースを見る",
     visitSite: "サイトを見る",
+  },
+  volume: {
+    mute: "ミュート",
+    test: "試聴",
   },
   weather: {
     conditions: {

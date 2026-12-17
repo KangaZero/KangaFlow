@@ -6,7 +6,7 @@
 // Policy: allowed under reduced motion when opted in (it is sound, not
 // motion); paused while the tab is hidden; crossfades on theme change.
 
-import { getSharedAudio, SFX_MASTER_GAIN } from "@/lib/sfx/context"
+import { appMaster, getSharedAudio, SFX_MASTER_GAIN } from "@/lib/sfx/context"
 import { makeImpulse, noiseBuffer } from "@/lib/sfx/synth"
 
 export const AMBIENCE_KINDS = ["deepSea"] as const
@@ -297,7 +297,7 @@ export function syncAmbience(
     if (!ambienceMaster || ambienceMaster.context !== ctx) {
       ambienceMaster = ctx.createGain()
       ambienceMaster.gain.value = SFX_MASTER_GAIN
-      ambienceMaster.connect(ctx.destination)
+      ambienceMaster.connect(appMaster(ctx))
     }
     current = {
       handle: createAmbience(ctx, ambienceMaster, transition.start),

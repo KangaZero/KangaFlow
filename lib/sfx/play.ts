@@ -10,7 +10,7 @@ import {
   type SfxName,
   type SfxOptions,
 } from "@/lib/sfx/catalog"
-import { getSharedAudio, SFX_MASTER_GAIN } from "@/lib/sfx/context"
+import { appMaster, getSharedAudio, SFX_MASTER_GAIN } from "@/lib/sfx/context"
 import { planDuration, renderPlan } from "@/lib/sfx/synth"
 
 const MAX_VOICES = 12
@@ -62,14 +62,26 @@ const allowRate = createRateLimiter()
 let activeVoices = 0
 let master: GainNode | null = null
 
-/** Master gain on the shared context, created once (shared with ambience). */
+/** Effects bus on the shared context, created once; feeds the app master. */
 export function sfxMaster(ctx: AudioContext): GainNode {
   if (!master || master.context !== ctx) {
     master = ctx.createGain()
     master.gain.value = SFX_MASTER_GAIN
-    master.connect(ctx.destination)
+    master.connect(appMaster(ctx))
   }
   return master
+}
+
+// [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+// Listeners told whenever an effect is scheduled (the volume icon pulses).
+const playedListeners = new Set<(name: SfxName) => void>()
+
+/** Subscribe to scheduled effects; returns the unsubscribe function. */
+export function onSfxPlayed(listener: (name: SfxName) => void): () => void {
+  playedListeners.add(listener)
+  return () => {
+    playedListeners.delete(listener)
+  }
 }
 
 /**
@@ -100,5 +112,6 @@ export function playSfx(
     },
     (planDuration(plan) + (options.delay ?? 0)) * 1000
   )
+  for (const listener of playedListeners) listener(name)
   return true
 }

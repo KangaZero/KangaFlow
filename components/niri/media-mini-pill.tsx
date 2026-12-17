@@ -17,12 +17,10 @@ import {
 } from "@/components/animate-ui/components/radix/popover"
 import { ListIcon } from "@/components/animate-ui/icons/list"
 import { OrbitIcon } from "@/components/animate-ui/icons/orbit"
-import { Volume1Icon } from "@/components/animate-ui/icons/volume-1"
-import { Volume2Icon } from "@/components/animate-ui/icons/volume-2"
-import { VolumeOffIcon } from "@/components/animate-ui/icons/volume-off"
 import { ElasticSlider } from "@/components/ElasticSlider"
 import { BarTooltip, barTooltipSide } from "@/components/niri/bar-tooltip"
 import type { BorderRadius } from "@/components/niri/settings"
+import { VolumeIcon } from "@/components/volume-icon"
 import { PLAYLIST, stepIndex, type Track } from "@/components/widgets/tracks"
 import { SPRING_PILL, TWEEN_FAST } from "@/lib/motion"
 import { trackProgress } from "@/lib/niri-bar"
@@ -119,10 +117,6 @@ export function MediaMiniPill({
     },
     [setEnvSettings]
   )
-
-  const VolumeIcon =
-    volume <= 0 ? VolumeOffIcon : volume < 70 ? Volume1Icon : Volume2Icon
-  const volumeKey = volume <= 0 ? "mute" : volume < 70 ? "low" : "high"
 
   // Disabled capsule: same footprint, so the bar never reflows when playback
   // starts. Nothing to control yet, so it is not focusable.
@@ -384,28 +378,15 @@ export function MediaMiniPill({
                         className={TRANSPORT}
                         type="button"
                       >
-                        <AnimatePresence initial={false} mode="wait">
-                          <motion.span
-                            animate={{ opacity: 1, scale: 1 }}
-                            className="flex"
-                            exit={{ opacity: 0.5, scale: 0.6 }}
-                            initial={{ opacity: 0.5, scale: 0.6 }}
-                            key={volumeKey}
-                            transition={TWEEN_FAST}
-                          >
-                            <VolumeIcon animateOnHover className="size-3" />
-                          </motion.span>
-                        </AnimatePresence>
+                        <VolumeIcon className="size-3" volume={volume} />
                       </button>
                     </PopoverTrigger>
                   </BarTooltip>
                   <PopoverContent side={tipSide}>
                     <div className="px-3.5">
                       <ElasticSlider
-                        isStepped={false}
-                        maxValue={100}
+                        label={translate("mediaPlayer.volume")}
                         setValue={setVolume}
-                        startingValue={0}
                         value={volume}
                       />
                     </div>

@@ -17,6 +17,8 @@ import {
 } from "react"
 
 import { LiquidButton } from "@/components/animate-ui/components/buttons/liquid"
+import { ElasticSlider } from "@/components/ElasticSlider"
+import { useMasterVolume } from "@/components/master-volume"
 import { GlitchError } from "@/components/settings/glitch-error"
 import { SettingsTitle } from "@/components/settings/settings-title"
 import { StorageWarning } from "@/components/storage-warning"
@@ -42,6 +44,7 @@ import {
   shortcutProblem,
 } from "@/lib/shortcuts"
 import { THEMES } from "@/lib/themes"
+import { stepVolume, type Volume } from "@/lib/volume"
 import { Z_LAYERS } from "@/lib/z-order"
 import { useGlobalStates } from "@/providers/global-state-provider"
 import { useLocale } from "@/providers/locale-provider"
@@ -72,6 +75,16 @@ type MenuItem =
       set: (on: boolean) => void
     }
   | { kind: "choice"; id: string; label: string; options: readonly Option[] }
+  | {
+      // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+      // A 0–100 level (ElasticSlider). ←/→ on the row step it by VOLUME_STEP.
+      kind: "slider"
+      id: string
+      label: string
+      hint: string | null
+      value: Volume
+      set: (value: number) => void
+    }
   | {
       kind: "action"
       id: string
@@ -121,15 +134,28 @@ export function SettingsDialog() {
     setSoundEffects,
     ambience,
     setAmbience,
+    pianoVolume,
+    setPianoVolume,
+    settingsTab: tab,
+    setSettingsTab: setTab,
     theme,
     toggleTheme,
     setIsIntroComplete,
   } = useGlobalStates()
   const reduced = isReducedMotion(animationPref, useReducedMotion())
+  const master = useMasterVolume()
 
-  const [tab, setTab] = useState<SettingsTab>("controls")
   const [direction, setDirection] = useState<"next" | "prev">("next")
-  const [index, setIndex] = useState(0)
+  // [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+  // The cursor row belongs to the tab it was set on, so any tab change starts
+  // at the top: the menu's own Q/E, and the volume slab opening it on Audio
+  // (derived, so no effect has to reset it after the fact).
+  const [cursorAt, setCursorAt] = useState<{
+    tab: SettingsTab
+    index: number
+  }>({ index: 0, tab })
+  const index = cursorAt.tab === tab ? cursorAt.index : 0
+  const setIndex = (next: number) => setCursorAt({ index: next, tab })
   const [capturing, setCapturing] = useState<ShortcutAction | null>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const panelId = useId()
@@ -191,6 +217,22 @@ export function SettingsDialog() {
             label: translate("settings.soundEffects"),
             on: soundEffects,
             set: setSoundEffects,
+          },
+          {
+            hint: translate("settings.masterVolumeHint"),
+            id: "masterVolume",
+            kind: "slider",
+            label: translate("settings.masterVolume"),
+            set: master.setVolume,
+            value: master.volume,
+          },
+          {
+            hint: translate("settings.pianoVolumeHint"),
+            id: "pianoVolume",
+            kind: "slider",
+            label: translate("settings.pianoVolume"),
+            set: setPianoVolume,
+            value: pianoVolume,
           },
           {
             hint: translate("settings.ambienceHint"),
@@ -319,7 +361,7 @@ export function SettingsDialog() {
     const from = SETTINGS_TABS.indexOf(tab)
     setDirection(SETTINGS_TABS.indexOf(next) > from ? "next" : "prev")
     setTab(next)
-    setIndex(0)
+    setCursorAt({ index: 0, tab: next })
     setCapturing(null)
     playSfx("menu-tab")
   }
@@ -348,6 +390,9 @@ export function SettingsDialog() {
       case "shortcut":
         setCapturing(item.id)
         playSfx("toggle-on")
+        return
+      case "slider":
+        // Its handle is the value; ←/→ change it (runIntent).
         return
       case "action":
         if (item.disabled) {
@@ -382,6 +427,10 @@ export function SettingsDialog() {
         if (item?.kind === "choice")
           cycleChoice(item.options, intent === "left" ? -1 : 1)
         else if (item?.kind === "toggle") activate(item)
+        else if (item?.kind === "slider") {
+          item.set(stepVolume(item.value, intent === "left" ? -1 : 1))
+          playSfx("menu-move")
+        }
         return
       case "select":
         if (item) activate(item)
@@ -412,6 +461,14 @@ export function SettingsDialog() {
     const intent = menuIntentFromKey(event)
     // A Tab-focused button handles its own Enter/Space natively.
     if (intent === "select" && event.target instanceof HTMLButtonElement) return
+    // A focused slider steps itself on ←/→ (ElasticSlider); handling them here
+    // too would move it twice per press.
+    if (
+      (intent === "left" || intent === "right") &&
+      event.target instanceof HTMLInputElement &&
+      event.target.type === "range"
+    )
+      return
     if (intent) {
       event.preventDefault()
       runIntent(intent)
@@ -745,6 +802,15 @@ function MenuRow({
           {item.button ?? item.label}
         </LiquidButton>
       )
+      break
+    case "slider":
+      value = (
+        <ElasticSlider
+          label={item.label}
+          setValue={item.set}
+          value={item.value}
+        />
+      )
   }
 
   return (
@@ -775,7 +841,7 @@ function MenuRow({
       ) : null}
       <span>
         <span className="pm-label">{item.label}</span>
-        {item.kind === "toggle" && item.hint ? (
+        {(item.kind === "toggle" || item.kind === "slider") && item.hint ? (
           <span className="pm-hint">{item.hint}</span>
         ) : null}
       </span>

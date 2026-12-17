@@ -1,209 +1,154 @@
+"use client"
+// [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+// react-bits ElasticSlider, rebuilt on a native <input type="range">. The
+// original was a pointer-only <div>: no role, name, keys or value for
+// assistive tech (WCAG 2.1.1 / 4.1.2). Here the transparent native range
+// does the semantics and the dragging (keyboard, touch and screen readers
+// come free), and a decorative track underneath keeps the react-bits look:
+// it thickens on hover/focus and stretches like rubber when dragged past an
+// end (decay() below), springing back on release. Reduced motion keeps the
+// thickening as a plain state change and drops the stretch.
+
+import "@/components/elastic-slider.css"
+
 import {
   animate,
   motion,
   useMotionValue,
-  useMotionValueEvent,
+  useReducedMotion,
   useTransform,
 } from "motion/react"
-import type React from "react"
-import { useRef, useState } from "react"
+import {
+  type ChangeEvent,
+  type KeyboardEvent,
+  type PointerEvent,
+  useRef,
+  useState,
+} from "react"
 
+import { isReducedMotion } from "@/lib/isReducedMotion"
+import { cn } from "@/lib/utils"
+import { VOLUME_MAX, VOLUME_MIN, VOLUME_STEP } from "@/lib/volume"
+import { useGlobalStates } from "@/providers/global-state-provider"
+
+// Furthest the track stretches past an end, in px (react-bits' value).
 const MAX_OVERFLOW = 50
 
-interface ElasticSliderProps {
+type ElasticSliderProps = {
   value: number
   setValue: (value: number) => void
-  startingValue?: number
-  maxValue?: number
+  /** Accessible name; the slider draws no label of its own. */
+  label: string
+  min?: number
+  max?: number
+  /** One ←/→ press (dragging is continuous). */
+  keyStep?: number
   className?: string
-  isStepped?: boolean
-  stepSize?: number
-  // leftIcon?: JSX.Element
 }
 
-const ElasticSlider: React.FC<ElasticSliderProps> = ({
+function ElasticSlider({
   value,
   setValue,
-  startingValue = 0,
-  maxValue = 100,
-  className = "",
-  isStepped = false,
-  stepSize = 1,
-  // leftIcon = <>-</>,
-}) => {
+  label,
+  min = VOLUME_MIN,
+  max = VOLUME_MAX,
+  keyStep = VOLUME_STEP,
+  className,
+}: ElasticSliderProps) {
+  const { animationPref } = useGlobalStates()
+  const reduced = isReducedMotion(animationPref, useReducedMotion())
+  const [dragging, setDragging] = useState(false)
+  const width = useRef(1)
+  const overflow = useMotionValue(0)
+  const origin = useMotionValue("left")
+  const scaleX = useTransform(overflow, (past) => 1 + past / width.current)
+  const scaleY = useTransform(overflow, [0, MAX_OVERFLOW], [1, 0.8])
+  const percent = max === min ? 0 : ((value - min) / (max - min)) * 100
+  const clamp = (next: number) => Math.min(max, Math.max(min, next))
+
+  const onChange = (event: ChangeEvent<HTMLInputElement>) =>
+    setValue(Number(event.currentTarget.value))
+
+  // ←/→ move by `keyStep`; ↑/↓, Home/End and Page keys stay native.
+  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    const direction = horizontalStep(event.key)
+    if (direction === 0) return
+    event.preventDefault()
+    setValue(clamp(value + direction * keyStep))
+  }
+
+  const onPointerDown = (event: PointerEvent<HTMLInputElement>) => {
+    width.current = event.currentTarget.getBoundingClientRect().width
+    // Keep the moves coming once the pointer leaves the slider, for the stretch.
+    event.currentTarget.setPointerCapture(event.pointerId)
+    setDragging(true)
+  }
+
+  const onPointerMove = (event: PointerEvent<HTMLInputElement>) => {
+    if (reduced || event.buttons === 0) return
+    const { left, right } = event.currentTarget.getBoundingClientRect()
+    const past =
+      event.clientX < left
+        ? left - event.clientX
+        : Math.max(0, event.clientX - right)
+    origin.set(event.clientX < (left + right) / 2 ? "right" : "left")
+    overflow.jump(decay(past, MAX_OVERFLOW))
+  }
+
+  const release = () => {
+    setDragging(false)
+    if (overflow.get() !== 0)
+      animate(overflow, 0, { bounce: 0.5, type: "spring" })
+  }
+
   return (
     <div
-      className={`flex flex-col items-center justify-center gap-4 ${className}`}
+      className={cn("elastic-slider", className)}
+      data-dragging={dragging}
+      data-reduced={reduced}
+      style={{ "--elastic-percent": `${percent}%` }}
     >
-      <Slider
-        isStepped={isStepped}
-        // leftIcon={leftIcon}
-        maxValue={maxValue}
-        setValue={setValue}
-        startingValue={startingValue}
-        stepSize={stepSize}
+      <motion.span
+        aria-hidden="true"
+        className="elastic-track"
+        style={{ scaleX, scaleY, transformOrigin: origin }}
+      />
+      <input
+        aria-label={label}
+        aria-valuetext={`${Math.round(value)}%`}
+        className="elastic-input"
+        max={max}
+        min={min}
+        onChange={onChange}
+        onKeyDown={onKeyDown}
+        onLostPointerCapture={release}
+        onPointerCancel={release}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={release}
+        step={1}
+        type="range"
         value={value}
       />
+      <span aria-hidden="true" className="elastic-value">
+        {Math.round(value)}
+      </span>
     </div>
   )
 }
 
-interface SliderProps {
-  value: number
-  startingValue: number
-  setValue: (value: number) => void
-  maxValue: number
-  isStepped: boolean
-  stepSize: number
-  // leftIcon: JSX.Element
+function horizontalStep(key: string): -1 | 0 | 1 {
+  if (key === "ArrowLeft") return -1
+  if (key === "ArrowRight") return 1
+  return 0
 }
 
-const Slider: React.FC<SliderProps> = ({
-  value,
-  setValue,
-  startingValue,
-  maxValue,
-  isStepped,
-  stepSize,
-  // leftIcon,
-}) => {
-  const sliderRef = useRef<HTMLDivElement>(null)
-  const [_region, setRegion] = useState<"left" | "middle" | "right">("middle")
-  const clientX = useMotionValue(0)
-  const overflow = useMotionValue(0)
-  const scale = useMotionValue(1)
-
-  useMotionValueEvent(clientX, "change", (latest: number) => {
-    if (sliderRef.current) {
-      const { left, right } = sliderRef.current.getBoundingClientRect()
-      let newValue: number
-      if (latest < left) {
-        setRegion("left")
-        newValue = left - latest
-      } else if (latest > right) {
-        setRegion("right")
-        newValue = latest - right
-      } else {
-        setRegion("middle")
-        newValue = 0
-      }
-      overflow.jump(decay(newValue, MAX_OVERFLOW))
-    }
-  })
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.buttons > 0 && sliderRef.current) {
-      const { left, width } = sliderRef.current.getBoundingClientRect()
-      let newValue =
-        startingValue +
-        ((e.clientX - left) / width) * (maxValue - startingValue)
-      if (isStepped) {
-        newValue = Math.round(newValue / stepSize) * stepSize
-      }
-      newValue = Math.min(Math.max(newValue, startingValue), maxValue)
-      setValue(newValue)
-      clientX.jump(e.clientX)
-    }
-  }
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    handlePointerMove(e)
-    e.currentTarget.setPointerCapture(e.pointerId)
-  }
-
-  const handlePointerUp = () => {
-    animate(overflow, 0, { bounce: 0.5, type: "spring" })
-  }
-
-  const getRangePercentage = (): number => {
-    const totalRange = maxValue - startingValue
-    if (totalRange === 0) return 0
-    return ((value - startingValue) / totalRange) * 100
-  }
-
-  return (
-    <>
-      <motion.div
-        className="flex w-full touch-none items-center justify-center gap-4 select-none"
-        onHoverEnd={() => animate(scale, 1)}
-        onHoverStart={() => animate(scale, 1.2)}
-        onTouchEnd={() => animate(scale, 1)}
-        onTouchStart={() => animate(scale, 1.2)}
-        style={{
-          opacity: useTransform(scale, [1, 1.2], [0.7, 1]),
-          scale,
-        }}
-      >
-        {/*<motion.div
-           animate={{
-             scale: region === "left" ? [1, 1.4, 1] : 1,
-             transition: { duration: 0.25 },
-           }}
-           style={{
-             x: useTransform(() =>
-               region === "left" ? -overflow.get() / scale.get() : 0
-             ),
-           }}
-         >
-           {leftIcon}
-         </motion.div>
-        */}
-        <div
-          className="relative flex w-full max-w-xs grow cursor-(--cursor-grab) touch-none items-center py-4 select-none"
-          onLostPointerCapture={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          ref={sliderRef}
-        >
-          <motion.div
-            className="flex grow"
-            style={{
-              height: useTransform(scale, [1, 1.2], [6, 12]),
-              marginBottom: useTransform(scale, [1, 1.2], [0, -3]),
-              marginTop: useTransform(scale, [1, 1.2], [0, -3]),
-              scaleX: useTransform(() => {
-                if (sliderRef.current) {
-                  const { width } = sliderRef.current.getBoundingClientRect()
-                  return 1 + overflow.get() / width
-                }
-                return 1
-              }),
-              scaleY: useTransform(overflow, [0, MAX_OVERFLOW], [1, 0.8]),
-              transformOrigin: useTransform(() => {
-                if (sliderRef.current) {
-                  const { left, width } =
-                    sliderRef.current.getBoundingClientRect()
-                  return clientX.get() < left + width / 2 ? "right" : "left"
-                }
-                return "center"
-              }),
-            }}
-          >
-            <div className="bg-muted relative h-full grow overflow-hidden rounded-full">
-              <div
-                className="bg-primary absolute h-full rounded-full"
-                style={{ width: `${getRangePercentage()}%` }}
-              />
-            </div>
-          </motion.div>
-        </div>
-      </motion.div>
-      <p className="text-muted-foreground absolute -translate-y-4 transform text-xs font-medium tracking-wide">
-        {Math.round(value)}
-      </p>
-    </>
-  )
-}
-
+/** Rubber-band falloff: grows with `value` but never past `max`. */
 function decay(value: number, max: number): number {
-  if (max === 0) {
-    return 0
-  }
+  if (max === 0) return 0
   const entry = value / max
   const sigmoid = 2 * (1 / (1 + Math.exp(-entry)) - 0.5)
   return sigmoid * max
 }
 
-export { ElasticSlider }
+export { ElasticSlider, type ElasticSliderProps }

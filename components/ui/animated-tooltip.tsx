@@ -30,7 +30,21 @@ import {
 } from "@/lib/rebel-motion"
 import { cn } from "@/lib/utils"
 
-export interface AnimatedTooltipProps {
+/**
+ * Where the tooltip appears relative to the trigger. "responsive" shows it
+ * above on mobile and below at `sm+` — matching a nav that sits at the bottom
+ * on small screens and the top on larger ones. `align: "end"` (below only)
+ * hangs the plate from the trigger's right edge instead of centring it, for a
+ * trigger at the viewport's right edge where a centred plate would run off.
+ */
+type AnimatedTooltipPlacement =
+  | {
+      side?: "top" | "bottom" | "right" | "left" | "responsive"
+      align?: "center"
+    }
+  | { side: "bottom"; align: "end" }
+
+export type AnimatedTooltipProps = AnimatedTooltipPlacement & {
   /** Text shown in the floating tooltip. */
   label: string
   /**
@@ -42,12 +56,11 @@ export interface AnimatedTooltipProps {
   /** The trigger (e.g. an icon button). */
   children: React.ReactNode
   /**
-   * Where the tooltip appears relative to the trigger. "responsive" shows it
-   * above on mobile and below at `sm+` — matching a nav that sits at the bottom
-   * on small screens and the top on larger ones.
+   * Keep the tooltip closed, e.g. while the trigger's own popover is open
+   * (it does not close on click the way a Radix tooltip does).
    */
-  side?: "top" | "bottom" | "right" | "left" | "responsive"
-  className?: string
+  disabled?: boolean
+  className?: string | undefined
 }
 
 // `tooltip-shape-*` (globals.css) are real utilities, so the `responsive` side
@@ -87,6 +100,17 @@ const SIDE_STYLES = {
   },
 } as const
 
+// [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+// The end-aligned plate. It is positioned against the wrapper itself (the
+// centred plates hang from a zero-width anchor at the wrapper's start), at the
+// same height as theirs, so the bolt still bites into the trigger's lower half.
+const END_STYLE = {
+  className: "top-1/2 right-0 mt-0.5",
+  origin: "origin-top-right",
+  pad: "px-4 pt-[25px] pb-2.5",
+  shape: "tooltip-shape-bottom-end",
+} as const
+
 /*
  * Entrance = diagonal wipe + slam, run together (presets in lib/rebel-motion):
  * - a diagonal clip-path wipe reveals shard + plate;
@@ -104,6 +128,8 @@ export function AnimatedTooltip({
   shortcut,
   children,
   side = "bottom",
+  align = "center",
+  disabled = false,
   className,
 }: AnimatedTooltipProps) {
   const [open, setOpen] = useState(false)
@@ -114,8 +140,9 @@ export function AnimatedTooltip({
     useTransform(x, [-50, 50], [-24, 24]),
     springConfig
   )
-  const placement = SIDE_STYLES[side]
-  const isHorizontal = side === "left" || side === "right"
+  const end = align === "end"
+  const placement = end ? END_STYLE : SIDE_STYLES[side]
+  const centred = !(end || side === "left" || side === "right")
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: presentational wrapper; the real control is the interactive child, this only drives the decorative tooltip.
@@ -131,18 +158,18 @@ export function AnimatedTooltip({
       }}
     >
       <AnimatePresence>
-        {open && (
-          <div className="relative">
+        {open && !disabled && (
+          <div className={end ? undefined : "relative"}>
             {/* Layer 1: position + mouse-follow tilt. */}
             <motion.div
               className={cn(
                 "pointer-events-none absolute z-50 w-max",
                 placement.origin,
-                isHorizontal ? "" : "left-1/2",
+                centred && "left-1/2",
                 placement.className
               )}
               data-slot="tooltip-content"
-              style={{ rotate, translateX, x: isHorizontal ? 0 : "-50%" }}
+              style={{ rotate, translateX, x: centred ? "-50%" : 0 }}
             >
               {/* Layer 2: slam in, slice out. */}
               <motion.div

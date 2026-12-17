@@ -1,0 +1,108 @@
+/* [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+   ElasticSlider (components/ElasticSlider.tsx): a transparent native range on
+   top of a decorative track, sharing one grid cell. The track is drawn 12px
+   tall and scaled to 6px at rest, so the hover thickening animates `scale`
+   (compositor) instead of height; Motion's stretch writes `transform`, which
+   composes with it. Colours come from --volume-fill / --volume-track
+   (globals.css); --elastic-focus lets a row on an accent fill swap the ring. */
+
+.elastic-slider {
+  --elastic-focus: var(--qa-hi);
+
+  display: grid;
+  grid-template-areas:
+    "track"
+    "value";
+  justify-items: center;
+  row-gap: 2px;
+  inline-size: 100%;
+  min-inline-size: 120px;
+  opacity: 0.7;
+}
+.elastic-slider:is(:hover, :focus-within, [data-dragging="true"]) {
+  opacity: 1;
+}
+
+.elastic-track,
+.elastic-input {
+  grid-area: track;
+}
+
+.elastic-track {
+  align-self: center;
+  inline-size: 100%;
+  block-size: 12px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--volume-fill) var(--elastic-percent),
+    var(--volume-track) var(--elastic-percent)
+  );
+  pointer-events: none;
+  scale: 1 0.5;
+}
+.elastic-slider:is(:hover, :focus-within, [data-dragging="true"])
+  .elastic-track {
+  scale: 1;
+}
+
+/* The real control: transparent, full height for an easy pointer target. */
+.elastic-input {
+  appearance: none;
+  inline-size: 100%;
+  block-size: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: var(--cursor-grab);
+  outline: none;
+  touch-action: none;
+}
+.elastic-slider[data-dragging="true"] .elastic-input {
+  cursor: var(--cursor-grabbing);
+}
+/* A 1px invisible thumb, so the value under the pointer matches the drawn
+   fill right up to both ends. Separate blocks: one unknown selector would
+   drop the whole rule in the other engine. */
+.elastic-input::-webkit-slider-runnable-track {
+  border: 0;
+  background: transparent;
+}
+.elastic-input::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: 1px;
+  block-size: 28px;
+  border: 0;
+  background: transparent;
+}
+.elastic-input::-moz-range-track {
+  border: 0;
+  background: transparent;
+}
+.elastic-input::-moz-range-thumb {
+  inline-size: 1px;
+  block-size: 28px;
+  border: 0;
+  background: transparent;
+}
+.elastic-slider:has(.elastic-input:focus-visible) {
+  border-radius: 6px;
+  outline: 3px solid var(--elastic-focus);
+  outline-offset: 3px;
+}
+
+.elastic-value {
+  grid-area: value;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Motion only for a slider that may animate (site preference + OS setting). */
+.elastic-slider[data-reduced="false"] {
+  transition: opacity 0.2s;
+}
+.elastic-slider[data-reduced="false"] .elastic-track {
+  transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
