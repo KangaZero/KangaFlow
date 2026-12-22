@@ -90,10 +90,6 @@ export function SettingsTitle({ reduced }: { reduced: boolean }) {
               onClick={toggleNeko}
               style={{
                 "--c": index,
-                transform: `rotateY(${flips * 360}deg)`,
-                transition: reduced
-                  ? "none"
-                  : "transform 0.6s cubic-bezier(0.3, 1.5, 0.5, 1)",
               }}
               type="button"
             >
