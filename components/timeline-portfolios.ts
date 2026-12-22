@@ -13,11 +13,7 @@ import kangaFlowImg from "@/assets/timeline/05-kangaflow.webp"
 import type { PlaceholderKey } from "@/lib/image-placeholders"
 
 export type PortfolioSlug =
-  | "personalPortfolio"
-  | "myPage"
-  | "kangaWorks"
-  | "portfolio"
-  | "kangaFlow"
+  "personalPortfolio" | "myPage" | "kangaWorks" | "portfolio" | "kangaFlow"
 
 export type Portfolio = {
   slug: PortfolioSlug

@@ -101,15 +101,7 @@ export type PromptSegment = {
 }
 
 export type SegmentId =
-  | "user"
-  | "shell"
-  | "path"
-  | "git"
-  | "exit"
-  | "cpu"
-  | "ram"
-  | "exec"
-  | "clock"
+  "user" | "shell" | "path" | "git" | "exit" | "cpu" | "ram" | "exec" | "clock"
 
 // What can be trimmed, least important first. Each step either removes a
 // segment or shortens one; user + path always stay.

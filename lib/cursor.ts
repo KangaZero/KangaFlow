@@ -65,9 +65,7 @@ type PressedKeyword = (typeof PRESSED_KEYWORDS)[number]
 
 /** One drawing per keyword (`auto` reuses `default`) plus the pressed pair. */
 export type OrbGlyph =
-  | Exclude<CursorKeyword, "auto">
-  | "pressed"
-  | "pointer-pressed"
+  Exclude<CursorKeyword, "auto"> | "pressed" | "pointer-pressed"
 
 const PRESSED_GLYPH = {
   auto: "pressed",

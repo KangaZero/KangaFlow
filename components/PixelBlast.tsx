@@ -36,12 +36,7 @@ import { cn } from "@/lib/utils"
 import { useGlobalStates } from "@/providers/global-state-provider"
 
 export type PixelBlastVariant =
-  | "square"
-  | "circle"
-  | "triangle"
-  | "diamond"
-  | "cross"
-  | "ring"
+  "square" | "circle" | "triangle" | "diamond" | "cross" | "ring"
 export type PixelBlastHoverEffect = "reveal" | "grow" | "none"
 
 export interface PixelBlastProps {

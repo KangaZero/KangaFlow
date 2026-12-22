@@ -46,8 +46,7 @@ export const SHIFTED_SYMBOL = {
 } as const satisfies Record<UnshiftedSymbol, string>
 
 export type ShiftedChar =
-  | Uppercase<Letter>
-  | (typeof SHIFTED_SYMBOL)[UnshiftedSymbol]
+  Uppercase<Letter> | (typeof SHIFTED_SYMBOL)[UnshiftedSymbol]
 export type PrintableChar = UnshiftedChar | ShiftedChar
 
 function isLetter(char: PrintableChar): char is Letter {

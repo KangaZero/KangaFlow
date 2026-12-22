@@ -29,8 +29,7 @@ interface SanitizerProcessingInstruction {
 
 type SanitizerElement = string | SanitizerElementNamespace
 type SanitizerElementWithAttributes =
-  | string
-  | SanitizerElementNamespaceWithAttributes
+  string | SanitizerElementNamespaceWithAttributes
 type SanitizerPI = string | SanitizerProcessingInstruction
 type SanitizerAttribute = string | SanitizerAttributeNamespace
 

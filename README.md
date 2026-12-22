@@ -30,11 +30,11 @@ terminal. Shipped fully static to GitHub Pages.
 
 [![Deploy](https://github.com/KangaZero/KangaFlow/actions/workflows/deploy.yml/badge.svg)](https://github.com/KangaZero/KangaFlow/actions/workflows/deploy.yml)
 ![Last commit](https://img.shields.io/github/last-commit/KangaZero/KangaFlow?style=flat-square&color=58839b)
-![Next.js](https://img.shields.io/badge/Next.js-16.4-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-16.5-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-149eca?style=flat-square&logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7-3178c6?style=flat-square&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-38bdf8?style=flat-square&logo=tailwindcss&logoColor=white)
-![Biome](https://img.shields.io/badge/Biome-2.6.5-60a5fb?style=flat-square&logo=biome&logoColor=white)
+![Biome](https://img.shields.io/badge/Biome-2.6.11-60a5fb?style=flat-square&logo=biome&logoColor=white)
 
 <br/>
 
@@ -93,10 +93,10 @@ terminal. Shipped fully static to GitHub Pages.
 
 ## Tech Stack
 
-- **Next.js 16.4** (App Router, `output: "export"`) · **React 19** · **Tailwind CSS v4**
+- **Next.js 16.5** (App Router, `output: "export"`) · **React 19** · **Tailwind CSS v4**
 - **TypeScript 7** (the Go-native `tsc`), strict — `noUncheckedIndexedAccess`,
   `exactOptionalPropertyTypes`, and friends
-- **[Biome](https://biomejs.dev/) 2.6.5** — one binary for the git hook, CI, and `just` (no ESLint/Prettier)
+- **[Biome](https://biomejs.dev/) 2.6.11** — one binary for the git hook, CI, and `just` (no ESLint/Prettier)
 - **shadcn/ui** ("radix-mira") + **[animate-ui](https://animate-ui.com/)** + **Motion**
 - **[xterm.js](https://xtermjs.org/)** (terminal) + **CodeMirror** (editor) for the desktop apps
 - **Vitest** for unit tests · **Nix flake** + **just** for a reproducible toolchain
@@ -104,7 +104,7 @@ terminal. Shipped fully static to GitHub Pages.
 ## Requirements
 
 > [!IMPORTANT]
-> KangaFlow rides the bleeding edge on purpose: **Next.js 16.4** and
+> KangaFlow rides the bleeding edge on purpose: **Next.js 16.5** and
 > **TypeScript 7** (Go-native `tsc`). Next.js 16.2 crashes on TS 7; from 16.3
 > on, `next build` type-checks with the project-local `tsc` CLI by default.
 

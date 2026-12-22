@@ -8,11 +8,7 @@ import { safeLocalStorage } from "@/lib/safe-storage"
 
 // What kind of event produced a notification (drives the list icon + accent).
 export type NotificationType =
-  | "info"
-  | "alarm"
-  | "timer"
-  | "stopwatch"
-  | "success"
+  "info" | "alarm" | "timer" | "stopwatch" | "success"
 
 // Which widget a notification opens when clicked (null = not actionable).
 export type NotificationTarget = WidgetId | null

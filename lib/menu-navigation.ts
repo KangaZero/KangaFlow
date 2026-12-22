@@ -6,13 +6,7 @@ export const SETTINGS_TABS = ["controls", "audio", "display", "system"] as const
 export type SettingsTab = (typeof SETTINGS_TABS)[number]
 
 export type MenuIntent =
-  | "up"
-  | "down"
-  | "left"
-  | "right"
-  | "nextTab"
-  | "prevTab"
-  | "select"
+  "up" | "down" | "left" | "right" | "nextTab" | "prevTab" | "select"
 
 // Arrows and vim's hjkl always work (the menu has no text fields, so bare keys
 // are safe here); q/e and [/] page between tabs like a game's shoulder buttons.

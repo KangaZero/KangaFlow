@@ -93,22 +93,30 @@ run the `modern-web-guidance` skill (search → retrieve) and follow it.
 
 ## Toolchain (verified facts — do not regress)
 
-- **Biome 2.6.5 only** (exact-pinned to the nixpkgs version). No
-  ESLint/Prettier. One binary for the git hook, CI, and `just` — run from
-  `node_modules/.bin/biome`. Strictness = `rules.preset: "recommended"` +
+- **Biome 2.6.11 only** (exact-pinned in `package.json`; the flake ships no
+  Biome, so npm is the single source). No ESLint/Prettier. One binary for the
+  git hook, CI, and `just` — run from `node_modules/.bin/biome`. On a bump, run
+  `biome migrate --write` so `biome.json`'s `$schema` matches, then
+  `just fix` (patch releases change formatter output). Strictness = `rules.preset: "recommended"` +
   `nursery.preset: "recommended"` + `linter.domains` all +
   `useTailwindSortedClasses` (error; class fns in top-level `tailwind`).
   `noUnresolvedImports` / `useImportExtensions` are OFF (they live in
   `correctness`), and Tailwind v4 needs `css.parser.tailwindDirectives: true`.
   2.6 also formats/lints Markdown, HTML, YAML and SVG — `pnpm-lock.yaml` and
   `.playwright-mcp` are excluded in `files.includes`.
-- **TypeScript 7** (Go-native `tsc`) from `node_modules`. **Next 16.4** stable
+- **TypeScript 7** (Go-native `tsc`) from `node_modules`. **Next 16.5** stable
   runs the project-local `tsc` CLI by default (`experimental.useTypeScriptCli`
   defaults on — do not set it to `false`). Next 16.2 crashes on TS7.
 - **Node 26**, **pnpm 12** (version from `packageManager`, matches nixpkgs),
   **just**. `nodejs_26` in the flake; matches CI. pnpm 12 is a native binary:
   a pnpm 11 install cannot self-switch to it (runs the ELF through node and
   crashes) — use the flake's pnpm (`nix develop`).
+- **pnpm `minimumReleaseAge`** holds back releases younger than a day. Never
+  add a `minimumReleaseAgeExclude` entry (pnpm writes one on an explicit
+  `pnpm add pkg@<too-new>`) — wait for the release to age in.
+- **Pending bump:** `@types/three` → `^0.188.0` to match `three` 0.188
+  (published 2026-12-21T18:35Z; installable after 2026-12-22T18:35Z). Remove
+  this line once done.
 - Imports use the `@/` alias, **extensionless**, no relative `./`.
 
 ## Static-export constraints
