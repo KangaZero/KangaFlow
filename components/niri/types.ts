@@ -5,7 +5,7 @@
 import type { MatrixOptions } from "@/lib/terminal/cmatrix"
 
 // Runnable "apps" that can occupy a window.
-export type AppId = "terminal" | "editor" | "about" | "browser"
+export type AppId = "terminal" | "editor" | "about" | "browser" | "kosu"
 
 // Per-window content that survives workspace switches / unmounts and is stored
 // under `kangaflow:niriWorkspaces`. Pure serializable data only — terminal

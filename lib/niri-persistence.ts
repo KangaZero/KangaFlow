@@ -41,11 +41,18 @@ import { isRecord } from "@/lib/typescript-hooks/is-record"
 
 export const NIRI_WORKSPACES_STORAGE_KEY = "kangaflow:niriWorkspaces"
 
-const APP_IDS: readonly AppId[] = ["about", "browser", "editor", "terminal"]
+const APP_IDS: readonly AppId[] = [
+  "about",
+  "browser",
+  "editor",
+  "terminal",
+  "kosu",
+]
 const DEFAULT_TITLES: Record<AppId, string> = {
   about: "About",
   browser: "Browser",
   editor: "Editor",
+  kosu: "KOSU",
   terminal: "Terminal",
 }
 const MATRIX_THEMES = ["light", "dark", "terminal"] as const

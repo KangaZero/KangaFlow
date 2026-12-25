@@ -398,6 +398,10 @@ const en = {
         name: "Editor",
         subtitle: "nvim on repo source",
       },
+      kosu: {
+        name: "KOSU",
+        subtitle: "Rhythm Game",
+      },
       terminal: {
         name: "Terminal",
         subtitle: "kitty · zsh + nvim",
@@ -579,7 +583,10 @@ const en = {
     title: "Environment",
     window: {
       close: "Close window",
+      enterFullscreen: "Enter fullscreen",
+      exitFullscreen: "Exit fullscreen",
       fullscreen: "Toggle fullscreen",
+      openInNewTab: "Open in a new tab",
     },
   },
   environmentNudge: {

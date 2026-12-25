@@ -28,6 +28,7 @@ const DEFAULT_TITLES: Record<AppId, string> = {
   about: "About",
   browser: "Browser",
   editor: "Editor",
+  kosu: "KOSU",
   terminal: "Terminal",
 }
 
@@ -40,11 +41,33 @@ export const FULLSCREEN_WIDTH = 0.99
 // Hard cap on total open windows across all workspaces.
 const WINDOW_MAX = 20
 
+// Apps that may hold at most one window across all workspaces; launching one
+// again focuses the existing window instead of spawning a second.
+const SINGLE_INSTANCE_APPS: ReadonlySet<AppId> = new Set<AppId>(["kosu"])
+
 function totalWindows(state: NiriState): number {
   return state.workspaces.reduce(
     (n, ws) => n + ws.columns.reduce((m, col) => m + col.windows.length, 0),
     0
   )
+}
+
+// Where a window sits: exactly the fields `focusAt` takes, derived from the
+// action so the two cannot drift apart.
+type WindowLocation = Omit<Extract<NiriAction, { type: "focusAt" }>, "type">
+
+// First window of `app` across all workspaces (floated columns included), or
+// null when none is open.
+function findApp(state: NiriState, app: AppId): WindowLocation | null {
+  for (const ws of state.workspaces) {
+    for (const [column, col] of ws.columns.entries()) {
+      const windowIndex = col.windows.findIndex((win) => win.app === app)
+      if (windowIndex !== -1) {
+        return { column, window: windowIndex, workspace: ws.id }
+      }
+    }
+  }
+  return null
 }
 
 // ---------------------------------------------------------------------------
@@ -163,6 +186,10 @@ export function niriReducer(state: NiriState, action: NiriAction): NiriState {
 function reduce(state: NiriState, action: NiriAction): NiriState {
   switch (action.type) {
     case "spawn": {
+      if (SINGLE_INSTANCE_APPS.has(action.app)) {
+        const existing = findApp(state, action.app)
+        if (existing) return reduce(state, { type: "focusAt", ...existing })
+      }
       if (totalWindows(state) >= WINDOW_MAX) return state
       const window: NiriWindow = {
         app: action.app,

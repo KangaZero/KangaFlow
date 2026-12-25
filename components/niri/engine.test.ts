@@ -62,6 +62,42 @@ describe("spawn", () => {
     expect(ws.focused).toBe(1)
     expect(ws.columns[1]?.windows[0]?.app).toBe("browser")
   })
+
+  it("focuses the open single-instance app instead of spawning another", () => {
+    let state = initialNiriState()
+    state = niriReducer(state, { app: "kosu", type: "spawn" })
+    state = niriReducer(state, { app: "terminal", type: "spawn" })
+    expect(getActiveWorkspace(state).focused).toBe(1)
+
+    state = niriReducer(state, { app: "kosu", type: "spawn" })
+    const ws = getActiveWorkspace(state)
+    expect(ws.columns).toHaveLength(2)
+    expect(ws.focused).toBe(0)
+    expect(getFocusedWindow(state)?.app).toBe("kosu")
+  })
+
+  it("switches to the workspace holding the single-instance app", () => {
+    let state = initialNiriState()
+    state = niriReducer(state, { app: "kosu", type: "spawn" })
+    state = niriReducer(state, { id: 2, type: "focusWorkspace" })
+    expect(state.active).toBe(2)
+
+    state = niriReducer(state, { app: "kosu", type: "spawn" })
+    expect(state.active).toBe(1)
+    expect(getFocusedWindow(state)?.app).toBe("kosu")
+    const kosuCount = state.workspaces
+      .flatMap((w) => w.columns)
+      .flatMap((col) => col.windows)
+      .filter((win) => win.app === "kosu").length
+    expect(kosuCount).toBe(1)
+  })
+
+  it("still allows several windows of ordinary apps", () => {
+    let state = initialNiriState()
+    state = niriReducer(state, { app: "terminal", type: "spawn" })
+    state = niriReducer(state, { app: "terminal", type: "spawn" })
+    expect(getActiveWorkspace(state).columns).toHaveLength(2)
+  })
 })
 
 describe("focus movement", () => {

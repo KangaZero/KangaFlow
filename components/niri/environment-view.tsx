@@ -18,8 +18,8 @@ import {
   useRef,
   useState,
 } from "react"
-import { AboutWindow } from "@/components/niri/apps/about-window"
 import { BrowserWindow } from "@/components/niri/apps/browser-window"
+import { KosuOpenLink, KosuWindow } from "@/components/niri/apps/kosu-window"
 import {
   type EnvPanel,
   panelSound,
@@ -46,6 +46,7 @@ import {
 import type { AppId, NiriAction, NiriWindow } from "@/components/niri/types"
 import { WallpaperBackground } from "@/components/niri/wallpaper-background"
 import { WallpaperDialog } from "@/components/niri/wallpaper-dialog"
+import { WindowFullscreenButton } from "@/components/niri/window-fullscreen-button"
 import { DraggableWindow } from "@/components/widgets/draggable-window"
 import { NUDGE_FLAG_ON, NUDGE_STORAGE_KEYS } from "@/lib/environment-nudge"
 import { useStoredString } from "@/lib/hooks/use-safe-storage"
@@ -113,8 +114,8 @@ const CodeEditor = dynamic(
 const LAUNCHER_APP_IDS: readonly AppId[] = [
   "terminal",
   "editor",
-  "about",
   "browser",
+  "kosu",
 ]
 
 const GAP = 6
@@ -390,8 +391,8 @@ function WindowContent({
           value={Object.values(files)[0] ?? "// no source"}
         />
       )
-    case "about":
-      return <AboutWindow />
+    case "kosu":
+      return <KosuWindow />
     case "browser":
       return <BrowserWindow windowId={win.id} />
     default:
@@ -569,6 +570,7 @@ export function EnvironmentView() {
       about: translate("environment.apps.about.name"),
       browser: "Firefox",
       editor: "nvim",
+      kosu: "KOSU",
       terminal: "kitty",
     }),
     [translate]
@@ -991,6 +993,7 @@ export function EnvironmentView() {
                                       : "bg-card",
                                   isFocused ? "border-primary" : "border-border"
                                 )}
+                                data-app={win.app}
                                 data-env-surface="window"
                                 data-focused={isFocused}
                                 data-win-id={win.id}
@@ -1090,6 +1093,12 @@ export function EnvironmentView() {
                                       className="text-muted-foreground size-3.5 hover:scale-110"
                                     />
                                   </button>
+                                  {win.app === "kosu" ? (
+                                    <>
+                                      <KosuOpenLink />
+                                      <WindowFullscreenButton winId={win.id} />
+                                    </>
+                                  ) : null}
                                 </div>
                                 <div className="relative min-h-0 flex-1 overflow-hidden">
                                   {trueGlass ? (

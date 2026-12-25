@@ -11,6 +11,7 @@ import {
   Languages,
   LockKeyhole,
   type LucideIcon,
+  Metronome,
   Music,
   NotebookPen,
   Pin,
@@ -57,6 +58,7 @@ const APP_ICONS: Record<AppId, LucideIcon> = {
   about: User,
   browser: Globe,
   editor: FileCode2,
+  kosu: Metronome,
   terminal: SquareTerminal,
 }
 

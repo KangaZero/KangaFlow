@@ -24,6 +24,13 @@
   @media (forced-colors: active) {
     display: none;
   }
+
+  /* KOSU draws its own cursor: no trail while its desktop window is focused.
+     The trail sits in the top layer, outside the window, so ask the whole
+     document (environment-view sets data-app / data-focused on each window). */
+  :root:has([data-app="kosu"][data-focused="true"]) & {
+    visibility: hidden;
+  }
 }
 
 .orb-trail-halo,

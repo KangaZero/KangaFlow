@@ -396,6 +396,10 @@ const ja = {
         name: "エディター",
         subtitle: "リポジトリのソースを nvim で",
       },
+      kosu: {
+        name: "KOSU",
+        subtitle: "音ゲー",
+      },
       terminal: {
         name: "ターミナル",
         subtitle: "kitty · zsh + nvim",
@@ -579,7 +583,10 @@ const ja = {
     title: "環境",
     window: {
       close: "ウィンドウを閉じる",
+      enterFullscreen: "全画面表示",
+      exitFullscreen: "全画面表示を終了",
       fullscreen: "フルスクリーン切り替え",
+      openInNewTab: "新しいタブで開く",
     },
   },
   environmentNudge: {
