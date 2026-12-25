@@ -1,0 +1,79 @@
+/* [!IMPORTANT] Human review needed — AI-generated, unreviewed. See AI_POLICY.md.
+   Bar media capsule (components/niri/media-mini-pill.tsx): the transport folds
+   open on hover / keyboard focus and folds shut the same way. The transport
+   stays mounted; its grid track goes 0fr ↔ 1fr, which interpolates in both
+   directions (unmounting it could only snap the capsule shut).
+   The open state only flips the --fold-* values; each axis decides where
+   they go, so there is one open rule and no specificity contest. */
+
+.media-transport {
+  /* Folded: no track, the capsule's gap-1.5 cancelled (so the last 6px fold
+     with the rest instead of snapping), no ring room. */
+  --fold: 0fr;
+  --fold-gap: -0.375rem;
+  --fold-pad: 0;
+  display: grid;
+  grid-template-columns: var(--fold);
+  margin-inline-start: var(--fold-gap);
+  opacity: 0;
+  /* Folded buttons leave the tab order and the a11y tree. */
+  visibility: hidden;
+
+  & > .media-transport-row {
+    min-inline-size: 0;
+    /* Clip only the folding axis (clip, unlike hidden, may pair with
+       visible); the padding keeps the end buttons' focus rings inside it. */
+    overflow-x: clip;
+    padding-inline: var(--fold-pad);
+  }
+}
+
+[data-orientation="vertical"] > .media-transport {
+  grid-template-columns: none;
+  grid-template-rows: var(--fold);
+  margin-block-start: var(--fold-gap);
+  margin-inline-start: 0;
+
+  & > .media-transport-row {
+    min-block-size: 0;
+    min-inline-size: auto;
+    overflow-x: visible;
+    overflow-y: clip;
+    padding-block: var(--fold-pad);
+    padding-inline: 0;
+  }
+}
+
+/* Open: pointer over the capsule, keyboard focus on it or inside it, or the
+   volume popover open (its content is portaled outside the capsule, so moving
+   the pointer onto it must not fold the trigger away). */
+[data-env-part="bar-media"]:is(
+    :hover,
+    :focus-visible,
+    :has(:focus-visible, [aria-expanded="true"])
+  )
+  > .media-transport {
+  --fold: 1fr;
+  --fold-gap: 0rem;
+  --fold-pad: 0.125rem;
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Motion is opt-in: html[data-animations="off"] mirrors the site setting
+   (which already folds in the OS reduced-motion preference). Visibility
+   interpolates as a step that stays visible for the whole fold, so the
+   buttons stay painted until it ends. */
+:root:not([data-animations="off"]) .media-transport {
+  --media-fold: 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    grid-template-columns var(--media-fold),
+    grid-template-rows var(--media-fold),
+    margin var(--media-fold),
+    opacity 160ms ease-out,
+    visibility var(--media-fold);
+
+  & > .media-transport-row {
+    transition: padding var(--media-fold);
+  }
+}
